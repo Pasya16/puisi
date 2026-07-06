@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Goresan Luka — Puisyaa</title>
+  <link rel="icon" type="image/png" href="picture/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap">
+  
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #2a3347;
+      --ink-soft: #4a5568;
+      --cream: #f0f4fa;
+      --parch: #dde6f5;
+      --blue: #7a9bbf;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Jost', system-ui, sans-serif;
+      
+      /* Warna khusus notes kertas (sedikit redup/sad vibes) */
+      --paper-bg: rgba(255, 255, 255, 0.45);
+      --paper-border: rgba(123, 155, 191, .25);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    html,
+    body {
+      background: var(--cream);
+    }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      overflow-x: hidden;
+      cursor: none;
+      line-height: 1.6;
+      padding-top: 100px; /* Supaya tidak tertutup NAV */
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* ── CURSOR ── */
+    #cur {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 8000;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, background .3s;
+    }
+
+    #cur-r {
+      position: fixed;
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(123, 155, 191, .35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 7999;
+      transform: translate(-50%, -50%);
+      transition: width .5s cubic-bezier(.22, 1, .36, 1),
+        height .5s cubic-bezier(.22, 1, .36, 1), border-color .4s;
+    }
+
+    body.hov #cur {
+      width: 12px;
+      height: 12px;
+      background: var(--ink);
+    }
+
+    body.hov #cur-r {
+      width: 56px;
+      height: 56px;
+      border-color: rgba(42, 51, 71, .25);
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 500;
+      padding: 22px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(240, 244, 250, .92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(123, 155, 191, .18);
+    }
+
+    .logo {
+      font-family: var(--serif);
+      font-size: 1.25em;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 44px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: .68em;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(42, 51, 71, .45);
+      text-decoration: none;
+      transition: color .3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--blue);
+      transition: width .4s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid rgba(42, 51, 71, .18);
+      color: var(--ink);
+      padding: 7px 14px;
+      font-size: .7em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+    }
+
+    /* ── HEADER HALAMAN & SEARCH ── */
+    .content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 56px 60px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .page-eyebrow {
+      font-size: .65em;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(3em, 6vw, 5em);
+      font-weight: 300;
+      font-style: italic;
+      line-height: .95;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    .search-wrap {
+      max-width: 450px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(123, 155, 191, .25);
+      font-family: var(--sans);
+      color: var(--ink);
+      font-size: 0.8em;
+      letter-spacing: 1px;
+      outline: none;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* ── SECTION RULE LINE ── */
+    .s-rule {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin: 40px 0 48px;
+    }
+
+    .s-rule-label {
+      font-size: .62em;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .s-rule-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(123, 155, 191, .25), transparent);
+    }
+
+    /* ── NOTES GRID (KERTAS-KERTAS KUTIPAN) ── */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+    }
+
+    .note-card {
+      background: var(--paper-bg);
+      border: 1px solid var(--paper-border);
+      padding: 32px 28px;
+      backdrop-filter: blur(5px);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      aspect-ratio: 1 / 1; /* Biar bentuknya kotak presisi mirip kertas memo */
+      box-shadow: 0 4px 20px rgba(42, 51, 71, 0.02);
+      transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s;
+    }
+
+    /* Efek sudut kecil dekoratif khas kertas */
+    .note-card::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(123, 155, 191, 0.2); /* Mirip bekas pin/bolongan kecil */
+    }
+
+    .note-card:hover {
+      transform: translateY(-6px) rotate(0.5deg);
+      box-shadow: 0 12px 30px rgba(42, 51, 71, 0.05);
+      border-color: rgba(123, 155, 191, .5);
+    }
+
+    .note-text {
+      font-family: var(--serif);
+      font-size: 1.2em;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      display: -webkit-box;
+      -webkit-line-clamp: 4; /* Potong teks kalau terlalu panjang di halaman utama */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* PERBAIKAN DI SINI: Memberikan tinggi minimum agar letak garis selalu sejajar gimanapun isinya */
+    .note-footer {
+      margin-top: 20px;
+      border-top: 1px solid rgba(123, 155, 191, 0.15);
+      padding-top: 12px;
+      min-height: 52px; 
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .note-drama {
+      font-size: 0.75em;
+      font-weight: 400;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      line-height: 1.3;
+    }
+
+    .note-char {
+      font-size: 0.7em;
+      font-style: italic;
+      color: rgba(42, 51, 71, 0.4);
+      margin-top: 2px;
+    }
+
+    /* Sembunyikan elemen info jika kosong total */
+    .note-char:empty,
+    .note-drama:empty {
+      display: none;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-family: var(--serif);
+      font-style: italic;
+      color: rgba(42, 51, 71, 0.4);
+      padding: 40px 0;
+      display: none;
+    }
+
+    /* ── DETAIl MODAL (SAAT DIKLIK) ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(240, 244, 250, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: #fff;
+      border: 1px solid var(--paper-border);
+      max-width: 550px;
+      width: 90%;
+      padding: 56px 44px;
+      box-shadow: 0 20px 50px rgba(42, 51, 71, 0.08);
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.4s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .modal-overlay.open .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: 0.7em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(42, 51, 71, 0.4);
+      cursor: none;
+      transition: color 0.3s;
+    }
+
+    .modal-close:hover {
+      color: var(--ink);
+    }
+
+    .modal-q-mark {
+      font-family: var(--serif);
+      font-size: 4em;
+      color: rgba(123, 155, 191, 0.2);
+      line-height: 0.1;
+      margin-bottom: 10px;
+    }
+
+    .modal-full-text {
+      font-family: var(--serif);
+      font-size: 1.6em;
+      font-style: italic;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 32px;
+    }
+
+    .modal-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(123, 155, 191, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .modal-meta-label {
+      font-size: 0.58em;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(123, 155, 191, .6);
+      margin-bottom: 4px;
+    }
+
+    .modal-drama-title {
+      font-family: var(--serif);
+      font-size: 1.3em;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .modal-char-name {
+      font-size: 0.75em;
+      letter-spacing: 1px;
+      color: var(--ink-soft);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 36px 56px;
+      margin-top: 120px;
+      border-top: 1px solid rgba(123, 155, 191, .15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.1em;
+      color: rgba(42, 51, 71, .28);
+      text-decoration: none;
+      transition: color .3s;
+    }
+
+    .footer-logo:hover {
+      color: var(--ink);
+    }
+
+    .footer-copy {
+      font-size: .65em;
+      letter-spacing: 2px;
+      color: rgba(42, 51, 71, .2);
+    }
+
+    /* ── RESPONSIVE MOBILE ── */
+    @media (max-width: 768px) {
+      #cur, #cur-r { display: none; }
+      body { cursor: auto; }
+      nav { padding: 16px 24px; }
+      
+      .nav-links {
+        position: fixed;
+        inset: 0;
+        background: rgba(240, 244, 250, .97);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 36px;
+        transform: translateX(100%);
+        transition: transform .5s cubic-bezier(.76, 0, .24, 1);
+        z-index: 490;
+      }
+
+      .nav-links.open { transform: translateX(0); }
+      .menu-btn { display: block; cursor: pointer; }
+      .content { padding: 32px 24px 60px; }
+      .notes-grid { gap: 20px; }
+      .modal-content { padding: 40px 28px; }
+      footer { flex-direction: column; gap: 10px; text-align: center; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cur"></div>
+  <div id="cur-r"></div>
+
+  <nav>
+    <a href="index.html" class="logo">Puisyaa</a>
+    <button class="menu-btn" id="menuBtn">Menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="newjeans.html">NewJeans</a></li>
+      <li><a href="index.html">Beranda</a></li>
+      <li><a href="index.html#koleksi">Koleksi</a></li>
+      <li><a href="tentang.html">Tentang</a></li>
+      <li><a href="#" class="active">Quotes</a></li>      
+      <li><a href="kdrama.html">Kdrama</a></li>
+      <li><a href="pokemon.html">Pokédex</a></li>
+    </ul>
+  </nav>
+
+  <div class="content">
+    
+    <header class="page-header">
+      <div class="page-eyebrow">Arsip Perasaan</div>
+      <h1 class="page-title">Kalimat yang membekas</h1>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari potongan kata, tokoh, atau judul drama">
+      </div>
+    </header>
+
+    <div class="s-rule">
+      <span class="s-rule-label">Kumpulan Notes</span>
+      <div class="s-rule-line"></div>
+    </div>
+
+    <main class="notes-grid" id="notesGrid">
+      <!-- Welcome to Samdal-ri -->
+      <article class="note-card" data-quote="Kita semua melalui badai masing-masing dalam hidup. Kamu tidak boleh berpikiran bodoh setiap terjebak di salah satunya." data-drama="Welcome to Samdal-ri" data-character="Cho Yong-Pil">
+        <p class="note-text">"Kita semua melalui badai masing-masing dalam hidup. Kamu tidak boleh berpikiran bodoh setiap terjebak di salah satunya."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Yong-Pil</div>
+        </div>
+      </article>
+
+       <article class="note-card" data-quote="Ada kalanya mimpi akan menjadi indah jika ia tetap menjadi sebuah mimpi saja." data-drama="Welcome to Samdal-ri" data-character="Cho Yong-Pil">
+        <p class="note-text">"Ada kalanya mimpi akan menjadi indah jika ia tetap menjadi sebuah mimpi saja."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Yong-Pil</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Harga dirimu seharusnya tidak terluka saat bertemu teman-temanmu. Tidak penting bagi kami alasanmu kembali, kami hanya senang bertemu teman kami." data-drama="Welcome to Samdal-ri" data-character="Cho Yong-Pil">
+        <p class="note-text">"Harga dirimu seharusnya tidak terluka saat bertemu teman-temanmu. Tidak penting bagi kami alasanmu kembali, kami hanya senang bertemu teman kami."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Yong-Pil</div>
+        </div>
+      </article>
+
+       <article class="note-card" data-quote="Tanpa tahu kebenaran yang terjadi, orang-orang tega berkata seenaknya. Hanya karena mereka bisa muncul tanpa nama." data-drama="Welcome to Samdal-ri" data-character="Cho Yong-Pil">
+        <p class="note-text">"Tanpa tahu kebenaran yang terjadi, orang-orang tega berkata seenaknya. Hanya karena mereka bisa muncul tanpa nama."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Yong-Pil</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Bagai burung-burung migran yang berpetualangan mencari iklim hangat, kami pergi untuk menggapai mimpi." data-drama="Welcome to Samdal-ri" data-character="Cho Sam-dal">
+        <p class="note-text">"Bagai burung-burung migran yang berpetualangan mencari iklim hangat, kami pergi untuk menggapai mimpi."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Sam-Dal</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Kalian sebagai temanku harusnya penasaran, apa yang digosipkan benar-benar karena aku. Jika memang benar, kalian harusnya bertanya apa alasanku melakukannya." data-drama="Welcome to Samdal-ri" data-character="Cho Sam-dal">
+        <p class="note-text">"Kalian sebagai temanku harusnya penasaran, apa yang digosipkan benar-benar karena aku. Jika memang benar, kalian harusnya bertanya apa alasanku melakukannya."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Sam-Dal</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Kalian sebagai temanku harusnya penasaran, apa yang digosipkan benar-benar karena aku. Jika memang benar, kalian harusnya bertanya apa alasanku melakukannya." data-drama="Welcome to Samdal-ri" data-character="Cho Sam-dal">
+        <p class="note-text">"Orang yang tak perlu kujelaskan terus bertanya. Namun, mereka yang ingin kuajak bicara tak mau mendengarkanku. Mereka bahkan tak bertanya apa pun."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Sam-Dal</div>
+        </div>
+      </article>
+
+       <article class="note-card" data-quote="Jika kalian benar-benar temanku, seharusnya kalian tidak peduli aku gagal dan kembali pulang." data-drama="Welcome to Samdal-ri" data-character="Cho Sam-dal">
+        <p class="note-text">"Jika kalian benar-benar temanku, seharusnya kalian tidak peduli aku gagal dan kembali pulang."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-ri</div>
+          <div class="note-char">— Cho Sam-Dal</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Punya tempat untuk pulang adalah kelegaan luar biasa di tengah hancurnya dunia." data-drama="Welcome to Samdal-Ri" data-character="">
+        <p class="note-text">"Punya tempat untuk pulang adalah kelegaan luar biasa."</p>
+        <div class="note-footer">
+          <div class="note-drama">Welcome to Samdal-Ri</div>
+        </div>
+      </article>
+
+      <!-- Daily Dose of Sunshine -->
+      <article class="note-card" data-quote="Jangan menanggung kesalahan orang lain. Aku harap kau bisa lebih mencintai diri sendiri." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Jangan menanggung kesalahan orang lain. Aku harap kau bisa lebih mencintai diri sendiri."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Bahkan gelombang kecil bisa menggores dan melukai kita. Begitulah lemahnya manusia." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Bahkan gelombang kecil bisa menggores dan melukai kita. Begitulah lemahnya manusia."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Manusia saling memengaruhi. Terkadang membuat sedih, saling melukai, bahkan saling membuat sakit." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Manusia saling memengaruhi. Terkadang membuat sedih, saling melukai, bahkan saling membuat sakit."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Apa yang mungkin kita perlukan saat ini adalah keberanian untuk menghadapi kebencian yang ditujukan kepada kita. Namun kerinduan kita untuk dicintai oleh orang lain, kebutuhan kita akan persetujuan, menyebabkan kita menikam jiwa kita dan mengukir apa yang kita ingin orang lain lihat. Itulah alasan kami selalu menanggung ketidakbahagiaan dan kesakitan." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Apa yang mungkin kita perlukan saat ini adalah keberanian untuk menghadapi kebencian yang ditujukan kepada kita. Namun kerinduan kita untuk dicintai oleh orang lain, kebutuhan kita akan persetujuan, menyebabkan kita menikam jiwa kita dan mengukir apa yang kita ingin orang lain lihat. Itulah alasan kami selalu menanggung ketidakbahagiaan dan kesakitan."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Saya harap kamu bisa lebih mencintai diri sendiri di masa depan." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Saya harap kamu bisa lebih mencintai diri sendiri di masa depan."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Aku pikir kita semua terjebak di dalam sangkar. Seolah semua orang sedang memperhatikan kita. Bahkan orang yang tidak mengenalmu. Itu menyesakkan, menegangkan, dan memalukan." data-drama="Daily Dose of Sunshine" data-character="Jung Da-Eun">
+        <p class="note-text">"Aku pikir kita semua terjebak di dalam sangkar. Seolah semua orang sedang memperhatikan kita. Bahkan orang yang tidak mengenalmu. Itu menyesakkan, menegangkan, dan memalukan."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Jung Da-Eun</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Kebahagiaan tidaklah rumit. Bebas melakukan yang kamu suka, itulah kebahagiaan." data-drama="Daily Dose of Sunshine" data-character="Song Yu-Chan">
+        <p class="note-text">"Kebahagiaan tidaklah rumit. Bebas melakukan yang kamu suka, itulah kebahagiaan."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Song Yu-Chan</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Hanya ada satu cara untuk menghilangkan kecemasan. Menemukan mekanisme keamanan diri sendiri. Seseorang yang dapat kamu izinkan masuk. Seseorang yang dapat kamu datangi untuk meminta bantuan. Salah satu yang menemani kamu saat kamu membutuhkannya. Untuk menemukan lubang untuk bernafas dalam kesibukan sehari-hari yang monoton." data-drama="Daily Dose of Sunshine" data-character="Song Yu-Chan">
+        <p class="note-text">"Hanya ada satu cara untuk menghilangkan kecemasan. Menemukan mekanisme keamanan diri sendiri. Seseorang yang dapat kamu izinkan masuk. Seseorang yang dapat kamu datangi untuk meminta bantuan. Salah satu yang menemani kamu saat kamu membutuhkannya. Untuk menemukan lubang untuk bernafas dalam kesibukan sehari-hari yang monoton."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Song Yu-Chan</div>
+        </div>
+      </article>
+
+      <article class="note-card" data-quote="Tidak ada jaminan kamu akan lulus, meskipun kamu sudah berusaha semaksimal mungkin. Namun sulit untuk berhenti ketika kamu sudah mencobanya begitu lama. Sepertinya passing harus berada dalam jangkauan kamu. Dan kemudian kamu terjebak dalam siklus itu." data-drama="Daily Dose of Sunshine" data-character="Kim Seo-Wan">
+        <p class="note-text">"Tidak ada jaminan kamu akan lulus, meskipun kamu sudah berusaha semaksimal mungkin. Namun sulit untuk berhenti ketika kamu sudah mencobanya begitu lama. Sepertinya passing harus berada dalam jangkauan kamu. Dan kemudian kamu terjebak dalam siklus itu."</p>
+        <div class="note-footer">
+          <div class="note-drama">Daily Dose of Sunshine</div>
+          <div class="note-char">— Kim Seo-Wan</div>
+        </div>
+      </article>
+
+      <div id="noResults" class="no-results">Tidak ada ingatan atau kutipan yang cocok...</div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose">Tutup ×</button>
+      <div class="modal-q-mark">“</div>
+      <p class="modal-full-text" id="modalText">Isi lengkap quote akan muncul di sini saat salah satu kertas memo ditekan.</p>
+      <div class="modal-divider"></div>
+      <div class="modal-meta-label">Dikutip Dari</div>
+      <div class="modal-drama-title" id="modalDrama">Judul Drakor</div>
+      <div class="modal-char-name" id="modalChar">— Nama Tokoh</div>
+    </div>
+  </div>
+
+  <footer>
+    <a href="index.html" class="footer-logo">Puisyaa</a>
+    <span class="footer-copy">© 2026 — Semua rasa tersimpan di sini</span>
+  </footer>
+
+  <script>
+    // 1. Custom Cursor Loop & Hover Effect
+    const cur = document.getElementById('cur'), curR = document.getElementById('cur-r');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+    (function loop() { rx += (mx - rx) * .1; ry += (my - ry) * .1; curR.style.left = rx + 'px'; curR.style.top = ry + 'px'; requestAnimationFrame(loop); })();
+    
+    function applyHoverEffects() {
+      document.querySelectorAll('a, .note-card, .modal-close, .search-input').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+      });
+    }
+    applyHoverEffects();
+
+    // 2. Mobile Nav Menu Toggle
+    document.getElementById('menuBtn').addEventListener('click', () =>
+      document.getElementById('navLinks').classList.toggle('open'));
+
+    // 3. Live Search Filtering Feature
+    const searchInput = document.getElementById('searchInput');
+    const noteCards = document.querySelectorAll('.note-card');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', function() {
+      const filter = searchInput.value.toLowerCase();
+      let hasMatch = false;
+
+      noteCards.forEach(card => {
+        const quoteFull = card.getAttribute('data-quote').toLowerCase();
+        const dramaFull = card.getAttribute('data-drama').toLowerCase();
+        const charFull = card.getAttribute('data-character').toLowerCase();
+
+        if (quoteFull.includes(filter) || dramaFull.includes(filter) || charFull.includes(filter)) {
+          card.style.display = "flex";
+          hasMatch = true;
+        } else {
+          card.style.display = "none";
+        }
+      });
+      noResults.style.display = hasMatch ? "none" : "block";
+    });
+
+    // 4. Modal Open & Close Detail Feature + Perbaikan Cek Nama Karakter Kosong
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalText = document.getElementById('modalText');
+    const modalDrama = document.getElementById('modalDrama');
+    const modalChar = document.getElementById('modalChar');
+    const modalClose = document.getElementById('modalClose');
+
+    noteCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const fullQuote = card.getAttribute('data-quote');
+        const dramaTitle = card.getAttribute('data-drama');
+        const charName = card.getAttribute('data-character');
+
+        modalText.textContent = `"${fullQuote}"`;
+        modalDrama.textContent = dramaTitle;
+                if (charName && charName.trim() !== "") {
+          modalChar.textContent = `— ${charName}`;
+          modalChar.style.display = "block";
+        } else {
+          modalChar.style.display = "none";
+        }
+
+        modalOverlay.classList.add('open');
+      });
+    });
+
+    modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) modalOverlay.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
