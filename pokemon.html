@@ -7,37 +7,37 @@
   <link rel="icon" type="image/png" href="picture/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
 
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      /* pastel palette */
-      --bg:       #fdf6ff;
-      --bg2:      #f5edff;
+      /* blue palette */
+      --bg:       #eff6ff;
+      --bg2:      #dbeafe;
       --surface:  #ffffff;
-      --ink:      #3d2b4e;
-      --ink2:     rgba(61,43,78,.5);
-      --ink3:     rgba(61,43,78,.28);
-      --border:   rgba(61,43,78,.09);
+      --ink:      #1e293b;
+      --ink2:     rgba(30,41,59,.55);
+      --ink3:     rgba(30,41,59,.28);
+      --border:   rgba(30,41,59,.09);
 
       /* type accent — overridden per type */
-      --ta:  #c084fc;
-      --tb:  #e879f9;
-      --tc:  #fdf4ff;
-      --tsh: rgba(192,132,252,.28);
+      --ta:  #2563eb;
+      --tb:  #60a5fa;
+      --tc:  #eff6ff;
+      --tsh: rgba(37,99,235,.28);
 
-      --display: 'Nunito', sans-serif;
-      --body:    'Quicksand', sans-serif;
-      --mono:    'Space Mono', monospace;
+      --display: 'Sora', sans-serif;
+      --body:    'Plus Jakarta Sans', sans-serif;
+      --mono:    'JetBrains Mono', monospace;
 
       --radius-card: 20px;
       --radius-pill: 100px;
     }
 
     html { scroll-behavior: smooth; }
-    html, body { background: var(--bg); }
+    html, body { background: linear-gradient(180deg, #eff6ff 0%, #ffffff 55%); }
 
     body {
       font-family: var(--body);
@@ -156,7 +156,7 @@
     .hero-eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
       background: var(--tc);
-      border: 1px solid rgba(192,132,252,.25);
+      border: 1px solid rgba(37,99,235,.25);
       border-radius: var(--radius-pill);
       padding: 6px 16px;
       font-family: var(--mono);
@@ -171,7 +171,7 @@
       width: 6px; height: 6px; border-radius: 50%;
       background: var(--ta);
       display: inline-block;
-      box-shadow: 0 0 0 3px rgba(192,132,252,.3);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.3);
       transition: background .5s, box-shadow .5s;
     }
     .hero-title {
@@ -371,21 +371,6 @@
     .type-pill.dark     { background: linear-gradient(135deg,#6b7280,#374151); }
     .type-pill.steel    { background: linear-gradient(135deg,#94a3b8,#475569); }
     .type-pill.fairy    { background: linear-gradient(135deg,#f9a8d4,#ec4899); }
-
-    /* TIP BOX */
-    .dex-tip {
-      margin-top: 52px; padding: 22px 28px; border-radius: 18px;
-      background: var(--tc);
-      border: 1.5px dashed rgba(192,132,252,.4);
-      font-size: .85em; font-weight: 500;
-      color: var(--ink2);
-      transition: background .5s, border-color .5s;
-    }
-    .dex-tip code {
-      font-family: var(--mono); font-size: .88em;
-      background: rgba(255,255,255,.7);
-      padding: 1px 7px; border-radius: 6px; color: var(--ink);
-    }
 
     /* FOOTER */
     footer {
@@ -640,12 +625,11 @@
 
   <!-- HERO -->
   <section class="hero">
-    <div class="hero-eyebrow">Koleksi Pribadi</div>
     <h1 class="hero-title">Pokémon <span class="grad">favorit</span></h1>
-    <p class="hero-sub">Klik tab elemen buat filter, klik kartu buat lihat detail & stats lengkap.</p>
+    <p class="hero-sub">Pokémon favorit ya!</p>
 
     <div class="type-tabs" id="typeTabs">
-      <button class="type-tab active" data-type="all"><span class="dot" style="background:linear-gradient(135deg,#c084fc,#e879f9)"></span>Semua</button>
+      <button class="type-tab active" data-type="all"><span class="dot" style="background:linear-gradient(135deg,#2563eb,#60a5fa)"></span>Semua</button>
       <button class="type-tab" data-type="normal"><span class="dot" style="background:#a8a8a0"></span>Normal</button>
       <button class="type-tab" data-type="fire"><span class="dot" style="background:linear-gradient(135deg,#fb923c,#ef4444)"></span>Fire</button>
       <button class="type-tab" data-type="water"><span class="dot" style="background:linear-gradient(135deg,#38bdf8,#6366f1)"></span>Water</button>
@@ -670,10 +654,6 @@
   <!-- GRID -->
   <section class="dex-section">
     <div class="dex-grid" id="dexGrid"></div>
-    <div class="dex-tip">
-      Taruh gambar Pokémon di folder <code>pokepics/</code> sesuai nama field <code>img</code>
-      (contoh: <code>pokepics/charizard.png</code>). Kalau belum ada, kartu akan menampilkan nama sementara.
-    </div>
   </section>
 
   <footer>
@@ -808,7 +788,7 @@
 
     /* TYPE THEMES — subtle pastel per type, color modifies blobs & accents */
     const TYPE_THEME = {
-      all:      { a:'#c084fc', b:'#e879f9', c:'#fdf4ff', sh:'rgba(192,132,252,.28)' },
+      all:      { a:'#2563eb', b:'#60a5fa', c:'#eff6ff', sh:'rgba(37,99,235,.28)' },
       normal:   { a:'#9ca3af', b:'#d1d5db', c:'#f9fafb', sh:'rgba(156,163,175,.25)' },
       fire:     { a:'#f97316', b:'#fb923c', c:'#fff7ed', sh:'rgba(249,115,22,.25)' },
       water:    { a:'#3b82f6', b:'#7dd3fc', c:'#eff6ff', sh:'rgba(59,130,246,.25)' },
