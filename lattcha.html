@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lattcha Cafe — Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF9F3;
+      --sage-wash: #EAF1E2;
+      --pastel-green: #BFDCAB;
+      --pastel-green-soft: #D7E9C9;
+      --green: #6E9456;
+      --green-deep: #47603A;
+      --ink: #33402B;
+      --ink-soft: #5C6B52;
+      --brown: #93714C;
+      --gold: #C9973F;
+      --line: rgba(51, 64, 43, 0.14);
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* ============= HERO ============= */
+    .hero {
+      position: relative;
+      min-height: 96vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      padding: 7vh 6vw 6vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--sage-wash) 0%, var(--cream) 78%);
+    }
+
+    /* decorative blobs behind everything, motion moment */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob-a {
+      width: 420px;
+      height: 420px;
+      background: var(--pastel-green);
+      top: -8%;
+      left: -6%;
+      animation: floatA 16s ease-in-out infinite alternate;
+    }
+
+    .blob-b {
+      width: 300px;
+      height: 300px;
+      background: var(--gold);
+      opacity: 0.18;
+      bottom: -8%;
+      left: 38%;
+      animation: floatB 13s ease-in-out infinite alternate;
+    }
+
+    .blob-c {
+      width: 260px;
+      height: 260px;
+      background: var(--brown);
+      opacity: 0.14;
+      top: 30%;
+      right: 4%;
+      animation: floatA 18s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatA {
+      from {
+        transform: translate(0, 0);
+      }
+
+      to {
+        transform: translate(24px, 30px);
+      }
+    }
+
+    @keyframes floatB {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+
+      to {
+        transform: translate(-18px, -22px) scale(1.08);
+      }
+    }
+
+    /* dotted texture ring, small brown detail */
+    .ring {
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border: 1.5px dashed var(--brown);
+      border-radius: 50%;
+      opacity: 0.35;
+      top: 12%;
+      right: 32%;
+      animation: spin 40s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hero-text {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--brown);
+      margin: 0 0 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--brown);
+      display: inline-block;
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: clamp(3rem, 8vw, 6.4rem);
+      line-height: 0.94;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-title .latt {
+      color: var(--ink);
+    }
+
+    .hero-title .cha {
+      color: var(--green);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--ink-soft);
+      max-width: 30ch;
+      margin: 1.5rem 0 2.4rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--ink-soft);
+    }
+
+    .hero-meta strong {
+      display: block;
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.88rem;
+      margin-bottom: 0.15rem;
+    }
+
+    /* ---- hero photo slot: taruh foto PNG transparan cafe di sini ---- */
+    .hero-photo-wrap {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-photo-frame {
+      position: relative;
+      width: min(420px, 100%);
+      aspect-ratio: 4/5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* lingkaran pastel sebagai backdrop foto */
+    .hero-photo-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6% 4% 10% 4%;
+      background: radial-gradient(circle at 40% 30%, var(--pastel-green-soft), var(--pastel-green) 70%);
+      border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+      z-index: 0;
+    }
+
+    /* GANTI src di bawah dengan foto cafe kamu (PNG transparan disarankan) */
+    .hero-photo-frame img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 30px rgba(51, 64, 43, 0.28));
+      animation: bobbing 6s ease-in-out infinite;
+    }
+
+    @keyframes bobbing {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .hero-photo-caption {
+      position: absolute;
+      bottom: 2%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      background: var(--cream);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .blob,
+      .ring,
+      .hero-photo-frame img {
+        animation: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* ============= NAV ============= */
+    .catnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      background: rgba(251, 249, 243, 0.92);
+      backdrop-filter: blur(6px);
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .catnav-inner {
+      position: relative;
+      display: flex;
+    }
+
+    /* animated gradient bar bergerak pelan di bawah navbar */
+    .catnav::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pastel-green), var(--gold), var(--green), var(--pastel-green));
+      background-size: 300% 100%;
+      animation: gradientMove 8s linear infinite;
+    }
+
+    @keyframes gradientMove {
+      0% {
+        background-position: 0% 0;
+      }
+
+      100% {
+        background-position: 300% 0;
+      }
+    }
+
+    .catnav a {
+      position: relative;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      text-decoration: none;
+      padding: 1rem 1.3rem;
+      white-space: nowrap;
+      transition: color .25s ease;
+    }
+
+    .catnav a::before {
+      content: "";
+      position: absolute;
+      left: 1.3rem;
+      right: 1.3rem;
+      bottom: 0.6rem;
+      height: 2px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s ease;
+    }
+
+    .catnav a:hover,
+    .catnav a:focus-visible {
+      color: var(--green-deep);
+    }
+
+    .catnav a:hover::before,
+    .catnav a:focus-visible::before {
+      transform: scaleX(1);
+    }
+
+    /* ============= MENU SECTIONS ============= */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .category {
+      padding: 5.5rem 0 1rem;
+      scroll-margin-top: 4.2rem;
+    }
+
+    .category-head {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.6rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.1rem;
+    }
+
+    .category-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      color: var(--green-deep);
+    }
+
+    .category-head h2 {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      margin: 0;
+    }
+
+    .category-head span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      opacity: 0.75;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 2.4rem 1.8rem;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .item-photo {
+      position: relative;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius);
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(251, 249, 243, 0.95);
+      overflow: hidden;
+      background: linear-gradient(155deg, var(--pastel-green-soft), var(--pastel-green));
+      transition: transform .35s ease, box-shadow .35s ease;
+    }
+
+    /* Ganti div .item-photo dengan <img src="images/nama-foto.jpg" alt="..."> jika sudah punya foto asli */
+    .item-photo svg {
+      width: 30%;
+      height: 30%;
+      color: var(--green-deep);
+      opacity: 0.8;
+      transition: transform .35s ease, color .35s ease;
+    }
+
+    .item:hover .item-photo {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 26px rgba(71, 96, 58, 0.22);
+    }
+
+    .item:hover .item-photo svg {
+      transform: scale(1.12) rotate(-4deg);
+      color: var(--gold);
+    }
+
+    /* variasi warna tone tetap hijau pastel, coklat hanya aksen kecil */
+    .tone-b .item-photo {
+      background: linear-gradient(155deg, var(--sage-wash), var(--pastel-green));
+    }
+
+    .badge {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--cream);
+      color: var(--brown);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.55rem 0.32rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      z-index: 2;
+    }
+
+    .badge svg {
+      width: 12px;
+      height: 12px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .item-row h3 {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 600;
+      font-size: 1.02rem;
+      margin: 0;
+      white-space: nowrap;
+      transition: color .25s ease;
+    }
+
+    .item:hover .item-row h3 {
+      color: var(--green-deep);
+    }
+
+    .dots {
+      flex: 1;
+      border-bottom: 1px dotted var(--line);
+      transform: translateY(-4px);
+    }
+
+    .price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.92rem;
+      color: var(--brown);
+      white-space: nowrap;
+    }
+
+    .desc {
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+      margin: 0.35rem 0 0;
+    }
+
+    /* ============= FOOTER ============= */
+    footer {
+      margin-top: 6rem;
+      background: var(--green-deep);
+      color: var(--sage-wash);
+      padding: 4rem 1.5rem 2.5rem;
+      text-align: center;
+    }
+
+    footer .foot-title {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+
+    footer .foot-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      opacity: 0.78;
+      line-height: 1.9;
+    }
+
+    footer .rule {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 1.6rem auto;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 5vh;
+      }
+
+      .hero-eyebrow {
+        justify-content: center;
+      }
+
+      .hero-meta {
+        justify-content: center;
+      }
+
+      .hero-photo-wrap {
+        margin-top: 2.5rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero {
+        min-height: auto;
+      }
+
+      .category {
+        padding-top: 3.6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="hero">
+    <div class="blob blob-a" aria-hidden="true"></div>
+    <div class="blob blob-b" aria-hidden="true"></div>
+    <div class="blob blob-c" aria-hidden="true"></div>
+    <div class="ring" aria-hidden="true"></div>
+
+    <div class="hero-text">
+      <p class="hero-eyebrow">Coffee &amp; Matcha House</p>
+      <h1 class="hero-title"><span class="latt">Latt</span><span class="cha">cha</span></h1>
+      <p class="hero-sub">Tempat kopi hangat dan matcha segar bertemu di satu meja yang sama.</p>
+      <div class="hero-meta">
+        <div><strong>Jam Buka</strong>08.00 — 21.00 WIB</div>
+        <div><strong>Lokasi</strong>Jl. Contoh No. 12, Kota Anda</div>
+        <div><strong>Kontak</strong>@lattcha.cafe</div>
+      </div>
+    </div>
+
+    <div class="hero-photo-wrap">
+      <div class="hero-photo-frame">
+        <!-- GANTI src ini dengan foto cafe kamu, idealnya PNG transparan -->
+        <img src="images/hero-cafe.png" alt="Suasana Lattcha Cafe" onerror="this.style.display='none'">
+        <p class="hero-photo-caption">Lattcha, sejak hari ini</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="catnav">
+    <div class="catnav-inner">
+      <a href="#kopi">Kopi &amp; Latte</a>
+      <a href="#matcha">Matcha &amp; Teh</a>
+      <a href="#makanan">Makanan Ringan</a>
+      <a href="#dessert">Dessert</a>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ================= KOPI ================= -->
+    <section class="category" id="kopi">
+      <div class="category-head">
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+          <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+          <path d="M7 2c0 1-1 1-1 2s1 1 1 2M11 2c0 1-1 1-1 2s1 1 1 2" />
+        </svg>
+        <h2>Kopi &amp; Latte</h2>
+        <span>— espresso based</span>
+      </div>
+      <div class="menu-grid">
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/cake.jpg" alt="cake">
+          </div>
+          <div class="item-row">
+            <h3>Espresso</h3><span class="dots"></span><span class="price">Rp 18.000</span>
+          </div>
+          <p class="desc">Single shot, pekat dan bold.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Cafe Latte</h3><span class="dots"></span><span class="price">Rp 26.000</span>
+          </div>
+          <p class="desc">Espresso dengan susu steamed lembut.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Cappuccino</h3><span class="dots"></span><span class="price">Rp 26.000</span>
+          </div>
+          <p class="desc">Foam tebal, rasio susu seimbang.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z" />
+              </svg>Best Seller</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+            </svg>
+          </div>
+          <div class="item-row">
+            <h3>Kopi Susu Gula Aren</h3><span class="dots"></span><span class="price">Rp 24.000</span>
+          </div>
+          <p class="desc">Signature lokal, manis karamel gula aren.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Americano</h3><span class="dots"></span><span class="price">Rp 20.000</span>
+          </div>
+          <p class="desc">Panas atau es, ringan dan bersih.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 8h13a3 3 0 0 1 0 6h-1" />
+              <path d="M3 8v6a4 4 0 0 0 4 4h5a4 4 0 0 0 4-4V8" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Mocha</h3><span class="dots"></span><span class="price">Rp 28.000</span>
+          </div>
+          <p class="desc">Perpaduan espresso, cokelat, dan susu.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= MATCHA ================= -->
+    <section class="category" id="matcha">
+      <div class="category-head">
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path
+            d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+        </svg>
+        <h2>Matcha &amp; Teh</h2>
+        <span>— ceremonial grade</span>
+      </div>
+      <div class="menu-grid">
+
+        <div class="item">
+          <div class="item-photo tone-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Matcha Latte</h3><span class="dots"></span><span class="price">Rp 28.000</span>
+          </div>
+          <p class="desc">Matcha Uji dikocok, susu creamy.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo tone-b">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z" />
+              </svg>Best Seller</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+            </svg>
+          </div>
+          <div class="item-row">
+            <h3>Lattcha Signature</h3><span class="dots"></span><span class="price">Rp 32.000</span>
+          </div>
+          <p class="desc">Layer espresso dan matcha, house special.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo tone-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Hojicha Latte</h3><span class="dots"></span><span class="price">Rp 27.000</span>
+          </div>
+          <p class="desc">Teh panggang, rasa nutty hangat.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo tone-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Chai Latte</h3><span class="dots"></span><span class="price">Rp 25.000</span>
+          </div>
+          <p class="desc">Rempah hangat, susu creamy.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo tone-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 21 8 21 3c-4 0-6.5 1.5-4 5" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Thai Tea</h3><span class="dots"></span><span class="price">Rp 23.000</span>
+          </div>
+          <p class="desc">Manis creamy, khas Thailand.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= MAKANAN ================= -->
+    <section class="category" id="makanan">
+      <div class="category-head">
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+          <path d="M3 15h18" />
+          <path d="M12 15v6" />
+        </svg>
+        <h2>Makanan Ringan</h2>
+        <span>— light bites</span>
+      </div>
+      <div class="menu-grid">
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+              <path d="M3 15h18" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Croissant Butter</h3><span class="dots"></span><span class="price">Rp 22.000</span>
+          </div>
+          <p class="desc">Flaky, dipanggang setiap pagi.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+              <path d="M3 15h18" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Roti Bakar Cokelat Keju</h3><span class="dots"></span><span class="price">Rp 20.000</span>
+          </div>
+          <p class="desc">Klasik, isian melimpah.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+              <path d="M3 15h18" />
+            </svg></div>
+          <div class="item-row">
+            <h3>French Fries</h3><span class="dots"></span><span class="price">Rp 18.000</span>
+          </div>
+          <p class="desc">Crispy, disajikan dengan saus pilihan.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.2l7.1-.6z" />
+              </svg>Best Seller</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+              <path d="M3 15h18" />
+            </svg>
+          </div>
+          <div class="item-row">
+            <h3>Club Sandwich</h3><span class="dots"></span><span class="price">Rp 32.000</span>
+          </div>
+          <p class="desc">Ayam, telur, sayur segar, roti panggang.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M3 11a9 9 0 0 1 18 0v1H3z" />
+              <path d="M3 15h18" />
+            </svg></div>
+          <div class="item-row">
+            <h3>Pisang Goreng Keju</h3><span class="dots"></span><span class="price">Rp 19.000</span>
+          </div>
+          <p class="desc">Manis gurih, topping keju parut.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= CAKE ================= -->
+    <section class="category" id="dessert">
+      <div class="category-head">
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 21h16" />
+          <path d="M6 21V9l6-5 6 5v12" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <h2>Cakes</h2>
+        <span>— sweet ending</span>
+      </div>
+
+      <div class="menu-grid">
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/berryvelvet.jpg" alt="Ruby Berry Velvet">
+          </div>
+          <div class="item-row">
+            <h3>Ruby Berry Velvet</h3><span class="dots"></span><span class="price">Rp 285.000</span>
+          </div>
+          <p class="desc">Moist red velvet sponge layered with silky cream cheese frosting, with fresh raspberries,
+            blueberries, blackberries, and edible floral garnishes.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/lemonzest.jpg" alt="Lemon Zest Bliss">
+          </div>
+          <div class="item-row">
+            <h3>Lemon Zest Bliss</h3><span class="dots"></span><span class="price">Rp 275.000</span>
+          </div>
+          <p class="desc">Creamy baked cheesecake on buttery biscuit crust, with tangy lemon curd glaze, whipped cream
+            swirls, and candied lemon slice.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/midnightberry.jpg" alt="Midnight Berry Noir">
+          </div>
+          <div class="item-row">
+            <h3>Midnight Berry Noir</h3><span class="dots"></span><span class="price">Rp 285.000</span>
+          </div>
+          <p class="desc">Rich dark chocolate cake layered with silky ganache drip, topped with glazed fresh
+            strawberries, sweet cherries, and tart red currants.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/peachcrumble.jpg" alt="Peach Crumble Cake">
+          </div>
+          <div class="item-row">
+            <h3>Peach Crumble Cake</h3><span class="dots"></span><span class="price">Rp 250.000</span>
+          </div>
+          <p class="desc">Light whipped cream cheese layered with juicy peach chunks on graham crust, with sweet peach
+            drizzle, biscuit crumbles, and fresh mint.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/strawberrycrown.jpg" alt="Strawberry Crown Cheese">
+          </div>
+          <div class="item-row">
+            <h3>Strawberry Crown</h3><span class="dots"></span><span class="price">Rp 270.000</span>
+          </div>
+          <p class="desc">Creamy New York-style cheesecake on graham crust, with glossy strawberry glaze, fresh mixed
+            berries, and whipped cream rosettes.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/tropicalmango.jpg" alt="Tropical Mango Gateau">
+          </div>
+          <div class="item-row">
+            <h3>Tropical Mango Gateau</h3><span class="dots"></span><span class="price">Rp 275.000</span>
+          </div>
+          <p class="desc">Creamy mango cheesecake on buttery graham crust, with sweet peach slices, fresh diced mango, edible floral garnishes, and mint.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/tropicalpavlova.jpg" alt="Tropical Pavlova Cloud">
+          </div>
+          <div class="item-row">
+            <h3>Tropical Pavlova Cloud</h3><span class="dots"></span><span class="price">Rp 300.000</span>
+          </div>
+          <p class="desc">Crisp baked meringue with soft marshmallow center, whipped cream, fresh passion fruit, kiwi slices, mixed berries, and edible flowers.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= COOKIES ================= -->
+    <section class="category" id="cookies">
+      <div class="category-head">
+        <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 13.5A7.5 7.5 0 1 1 10.5 4a3 3 0 0 0 4.5 4.5A3 3 0 0 0 20 13.5Z" />
+          <circle cx="9" cy="12" r="0.8" fill="currentColor" />
+          <circle cx="12" cy="16" r="0.8" fill="currentColor" />
+          <circle cx="7.5" cy="8.5" r="0.8" fill="currentColor" />
+        </svg>
+        <h2>Cookies</h2>
+        <span>— little bites of joy</span>
+      </div>
+
+      <div class="menu-grid">
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/midnightchoco.jpg" alt="Midnight Choco Fudge">
+          </div>
+          <div class="item-row">
+            <h3>Midnight Choco Fudge</h3>
+            <span class="dots"></span>
+            <span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Fudgy dark cocoa cookies with gooey melted chocolate center and premium semi-sweet chocolate
+            chips.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/pineapplesun.jpg" alt="Pineapple Sun Cookie">
+          </div>
+          <div class="item-row">
+            <h3>Pineapple Sun Cookie</h3><span class="dots"></span><span class="price">Rp 95.000</span>
+          </div>
+          <p class="desc">Soft buttery brown sugar cookie, with caramelized pineapple ring and sweet glazed maraschino
+            cherry.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/berryswirl.jpg" alt="Berry Swirl Cookies">
+          </div>
+          <div class="item-row">
+            <h3>Berry Swirl Cookies</h3><span class="dots"></span><span class="price">Rp 85.000</span>
+          </div>
+          <p class="desc">Soft buttery sugar cookie filled with rich cheesecake cream, swirled with tart strawberry
+            compote, and dusted with powdered sugar.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="menu-grid">
+
+  </main>
+
+  <footer>
+    <p class="foot-title">Terima kasih sudah mampir.</p>
+    <div class="rule"></div>
+    <p class="foot-meta">
+      LATTCHA CAFE<br>
+      Jl. Contoh No. 12, Kota Anda &middot; 08.00–21.00 WIB<br>
+      Instagram @lattcha.cafe
+    </p>
+  </footer>
+
+</body>
+
+</html>
