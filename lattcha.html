@@ -461,6 +461,16 @@
       background: linear-gradient(155deg, var(--sage-wash), var(--pastel-green));
     }
 
+    /* untuk item yang pakai foto PNG asli (transparan / bulat penuh) */
+.item-photo.photo-real{
+  background: transparent;
+}
+.item-photo.photo-real img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* foto utuh, tidak kepotong */
+}
+
     .badge {
       position: absolute;
       top: 0.6rem;
@@ -621,7 +631,8 @@
       <a href="#kopi">Kopi &amp; Latte</a>
       <a href="#matcha">Matcha &amp; Teh</a>
       <a href="#makanan">Makanan Ringan</a>
-      <a href="#dessert">Dessert</a>
+      <a href="#cake">Cake</a>
+      <a href="#cookie">Cookie</a>
     </div>
   </nav>
 
@@ -865,7 +876,7 @@
     </section>
 
     <!-- ================= CAKE ================= -->
-    <section class="category" id="dessert">
+    <section class="category" id="cake">
       <div class="category-head">
         <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M4 21h16" />
@@ -953,11 +964,121 @@
           <p class="desc">Crisp baked meringue with soft marshmallow center, whipped cream, fresh passion fruit, kiwi slices, mixed berries, and edible flowers.</p>
         </div>
 
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/spicedwalnut.jpg" alt="Spiced Walnut Carrot">
+          </div>
+          <div class="item-row">
+            <h3>Spiced Walnut Carrot</h3><span class="dots"></span><span class="price">Rp 245.000</span>
+          </div>
+          <p class="desc">Moist spiced cinnamon-carrot sponge layered with smooth cream cheese frosting, topped with toasted crunchy walnuts and candied carrot shreds.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/rubydrip.jpg" alt="Ruby Drip Cake">
+          </div>
+          <div class="item-row">
+            <h3>Ruby Drip Cake</h3><span class="dots"></span><span class="price">Rp 295.000</span>
+          </div>
+          <p class="desc">Soft vanilla sponge coated in smooth white buttercream, with vibrant raspberry mirror drip, French macarons, fresh raspberries, and edible pearls.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/chocoberry.jpg" alt="Choco Berry Bombe">
+          </div>
+          <div class="item-row">
+            <h3>Choco Berry Bombe</h3><span class="dots"></span><span class="price">Rp 300.000</span>
+          </div>
+          <p class="desc">Triple-layered chocolate and vanilla mousse dome filled with cookies & cream, with dark chocolate fudge drip and fresh seasonal berries.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/classicredvelvet.jpg" alt="Classic Red Velvet">
+          </div>
+          <div class="item-row">
+            <h3>Classic Red Velvet</h3><span class="dots"></span><span class="price">Rp 200.000</span>
+          </div>
+          <p class="desc">Moist crimson cocoa sponge layered with rich cream cheese frosting, finished with fine velvet cake crumbs and piped frosting rosettes.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/chocopeanut.jpg" alt="Choco Peanut Bliss">
+          </div>
+          <div class="item-row">
+            <h3>Choco Peanut Bliss</h3><span class="dots"></span><span class="price">Rp 270.000</span>
+          </div>
+          <p class="desc">Creamy peanut butter cheesecake on chocolate cookie crust, with dark fudge drizzle, mini peanut butter cups, chopped roasted peanuts, and whipped cream.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/strawberryshortcake.jpg" alt="Strawberry Shortcake">
+          </div>
+          <div class="item-row">
+            <h3>Strawberry Shortcake</h3><span class="dots"></span><span class="price">Rp 280.000</span>
+          </div>
+          <p class="desc">Fluffy vanilla sponge cake layered with light chantilly whipped cream and fresh strawberries, with whole glazed strawberries and edible white blossoms.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/chocorocher.jpg" alt="Choco Rocher Gateau">
+          </div>
+          <div class="item-row">
+            <h3>Choco Rocher Gateau</h3><span class="dots"></span><span class="price">Rp 285.000</span>
+          </div>
+          <p class="desc">Semi-naked vanilla sponge layered with vanilla buttercream, with rich chocolate fudge drip, crispy hazelnut truffles, mini chocolate bars, and piped buttercream swirls.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/goldenbiscoff.jpg" alt="Golden Biscoff Crunch">
+          </div>
+          <div class="item-row">
+            <h3>Golden Biscoff Crunch</h3><span class="dots"></span><span class="price">Rp 290.000</span>
+          </div>
+          <p class="desc">Naked vanilla sponge layered with spiced Biscoff buttercream, with crunchy biscuit crumbles, warm caramel drip, white chocolate curls, and whole Lotus biscuits.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/triplechoco.jpg" alt="Triple Choco Velvet">
+          </div>
+          <div class="item-row">
+            <h3>Triple Choco Velvet</h3><span class="dots"></span><span class="price">Rp 290.000</span>
+          </div>
+          <p class="desc">Rich triple-layered dark chocolate sponge with silky chocolate fudge frosting, finished with elegant dark chocolate curls and shaved chocolate shards.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/funfettibirthday.jpg" alt="Funfetti Birthday Cake">
+          </div>
+          <div class="item-row">
+            <h3>Funfetti Birthday Cake</h3><span class="dots"></span><span class="price">Rp 270.000</span>
+          </div>
+          <p class="desc">Naked vanilla sponge studded with colorful rainbow sprinkles, layered with smooth vanilla buttercream, and topped with piped frosting swirls.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo">
+            <img src="lattpics/blueberrywhite.jpg" alt="Blueberry White Drip">
+          </div>
+          <div class="item-row">
+            <h3>Blueberry White Drip</h3><span class="dots"></span><span class="price">Rp 285.000</span>
+          </div>
+          <p class="desc">Semi-naked vanilla sponge layered with blueberry compote and buttercream, with glossy blueberry drip, fresh blueberries, white chocolate curls, and delicate floral blossoms.</p>
+        </div>
+
       </div>
     </section>
 
     <!-- ================= COOKIES ================= -->
-    <section class="category" id="cookies">
+     <section class="category" id="cookie">
       <div class="category-head">
         <svg class="category-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M20 13.5A7.5 7.5 0 1 1 10.5 4a3 3 0 0 0 4.5 4.5A3 3 0 0 0 20 13.5Z" />
@@ -972,38 +1093,385 @@
       <div class="menu-grid">
 
         <div class="item">
-          <div class="item-photo">
-            <img src="lattpics/midnightchoco.jpg" alt="Midnight Choco Fudge">
+          <div class="item-photo photo-real">
+            <img src="cookpics/strawberrylemonade.png" alt="Strawberry Lemonade">
           </div>
           <div class="item-row">
-            <h3>Midnight Choco Fudge</h3>
+            <h3>Strawberry Lemonade</h3>
             <span class="dots"></span>
             <span class="price">Rp 55.000</span>
           </div>
-          <p class="desc">Fudgy dark cocoa cookies with gooey melted chocolate center and premium semi-sweet chocolate
-            chips.</p>
+          <p class="desc">Soft buttery sugar cookie frosted with tart strawberry-lemon cream, with fresh juicy strawberry slice and candied lemon wedge.</p>
         </div>
 
         <div class="item">
-          <div class="item-photo">
-            <img src="lattpics/pineapplesun.jpg" alt="Pineapple Sun Cookie">
+          <div class="item-photo photo-real">
+            <img src="cookpics/smorescampfire.png" alt="S'mores Campfire">
           </div>
           <div class="item-row">
-            <h3>Pineapple Sun Cookie</h3><span class="dots"></span><span class="price">Rp 95.000</span>
+            <h3>S'mores Campfire</h3><span class="dots"></span><span class="price">Rp 55.000</span>
           </div>
-          <p class="desc">Soft buttery brown sugar cookie, with caramelized pineapple ring and sweet glazed maraschino
-            cherry.</p>
+          <p class="desc">Chewy graham cracker cookie base topped with a milk chocolate slab, soft marshmallow fluff center, crunchy honey graham crumbs, and rich chocolate drizzle.</p>
         </div>
 
         <div class="item">
-          <div class="item-photo">
-            <img src="lattpics/berryswirl.jpg" alt="Berry Swirl Cookies">
+          <div class="item-photo photo-real">
+            <img src="cookpics/pinklemonade.png" alt="Pink Lemonade Swirl">
           </div>
           <div class="item-row">
-            <h3>Berry Swirl Cookies</h3><span class="dots"></span><span class="price">Rp 85.000</span>
+            <h3>Pink Lemonade Swirl</h3><span class="dots"></span><span class="price">Rp 55.000</span>
           </div>
-          <p class="desc">Soft buttery sugar cookie filled with rich cheesecake cream, swirled with tart strawberry
-            compote, and dusted with powdered sugar.</p>
+          <p class="desc">Soft buttery sugar cookie iced with marbled raspberry and lemon cream frosting, with a juicy candied lemon slice.</p>
+        </div>
+
+         <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/sharkattack.png" alt="Shark Attack Sugar">
+          </div>
+          <div class="item-row">
+            <h3>Shark Attack Sugar</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft-baked classic sugar cookie frosted with sky-blue vanilla buttercream, topped with chewy blue shark gummy candies.</p>
+        </div>
+
+         <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/pinkrose.png" alt="Pink Rose Graham Drop">
+          </div>
+          <div class="item-row">
+            <h3>Pink Rose Graham Drop</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft-baked graham cracker cookie crust swirled with creamy strawberry cream cheese frosting, finished with crunchy biscuit crumbs and a fresh strawberry slice.</p>
+        </div>
+
+         <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/candycane.png" alt="Pink Lemonade Swirl">
+          </div>
+          <div class="item-row">
+            <h3>Candy Cane Frost</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft buttery sugar cookie topped with cool peppermint pink buttercream frosting, finished with a ring of crushed candy cane crunch.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/redvelvetswirl.png" alt="Red Velvet Swirl">
+          </div>
+          <div class="item-row">
+            <h3>Red Velvet Swirl</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Chewy rich red velvet cocoa cookie topped with a spiral of smooth vanilla cream cheese frosting and fine red velvet crumbs.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/strawberrymilkshake.png" alt="Strawberry Milkshake">
+          </div>
+          <div class="item-row">
+            <h3>Strawberry Milkshake</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Scalloped golden pie-crust cookie filled with smooth strawberry cream frosting, topped with whipped cream rosette and a mini crispy rolled wafer.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/strawberryshortcake.png" alt="Strawberry Shortcake">
+          </div>
+          <div class="item-row">
+            <h3>Strawberry Shortcake</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Pink strawberry sugar cookie layered with a spiral of rich vanilla cream cheese frosting, sprinkled with buttery strawberry streusel crumbles.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/luckymarshmallow.png" alt="Lucky Marshmallow">
+          </div>
+          <div class="item-row">
+            <h3>Lucky Marshmallow</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft-baked sugar cookie topped with a spiral of smooth vanilla marshmallow frosting and crunchy pastel cereal marshmallow charms.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/monsterm&m.png" alt="Pink Lemonade Swirl">
+          </div>
+          <div class="item-row">
+            <h3>Monster M&M</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Chewy oatmeal peanut butter cookie packed with colourful M&M candies, semi-sweet chocolate chunks, and creamy peanut butter chips.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/sunshinelemon.png" alt="Sunshine Lemon Frost">
+          </div>
+          <div class="item-row">
+            <h3>Sunshine Lemon Frost</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft-baked buttery sugar cookie topped with a spiral of zesty lemon buttercream frosting and crisp white sugar sprinkles.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/celebrationsugar.png" alt="Celebration Sugar">
+          </div>
+          <div class="item-row">
+            <h3>Celebration Sugar</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Classic tender sugar cookie topped with a spiral of rich whipped vanilla frosting and delicate pastel nonpareil sprinkles.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/rosepearl.png" alt="Rose Pearl Swirl">
+          </div>
+          <div class="item-row">
+            <h3>Rose Pearl Swirl</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft buttery sugar cookie piped with an elegant two-tone pink and ivory rosette buttercream, adorned with delicate white chocolate pearls.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/samoacrunch.png" alt="Samoa Crunch Cookie">
+          </div>
+          <div class="item-row">
+            <h3>Samoa Crunch Cookie</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Chewy butter cookie coated with golden toasted coconut flakes and finished with rich dark chocolate fudge stripes.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/pasteldream.png" alt="Pastel Dream Cookie">
+          </div>
+          <div class="item-row">
+            <h3>Pastel Dream Cookie</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Tender sugar cookie frosted with a spiral of pink and white cotton-candy flavored buttercream, topped with pastel blue and pink sugar crunch clusters.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/chococaramel.png" alt="Choco Caramel Toffee">
+          </div>
+          <div class="item-row">
+            <h3>Choco Caramel Toffee</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Rich dark chocolate fudge cookie topped with whipped cream frosting, crunchy chopped English toffee bits, and a buttery caramel drizzle.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/cookie&cream.png" alt="Cookies & Cream Drizzle">
+          </div>
+          <div class="item-row">
+            <h3>Cookies & Cream Drizzle</h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc">Soft butter cookie topped with crushed chocolate sandwich cookie crumbs and finished with fine streaks of sweet vanilla glaze icing.</p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
+        </div>
+
+        <div class="item">
+          <div class="item-photo photo-real">
+            <img src="cookpics/" alt="">
+          </div>
+          <div class="item-row">
+            <h3></h3><span class="dots"></span><span class="price">Rp 55.000</span>
+          </div>
+          <p class="desc"></p>
         </div>
 
       </div>
