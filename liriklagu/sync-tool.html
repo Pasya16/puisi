@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lyric Tap-to-Sync Tool</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #07080c;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: min(640px, 95vw);
+      background: #0d0f17;
+      border: 1px solid #1f2436;
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #7aa2f7;
+    }
+    label {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="file"] {
+      background: #131724;
+      border: 1px dashed #3b4261;
+      padding: 10px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    textarea {
+      width: 100%;
+      height: 170px;
+      background: #131724;
+      color: #f1f5f9;
+      border: 1px solid #292e42;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+    }
+    textarea:focus { border-color: #7aa2f7; }
+    .btn {
+      background: rgba(247, 118, 142, 0.15);
+      border: 1px solid #f7768e;
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: #f7768e; color: #07080c; }
+    .btn.blue {
+      border-color: #7aa2f7;
+      background: rgba(122, 162, 247, 0.15);
+    }
+    .btn.blue:hover { background: #7aa2f7; color: #07080c; }
+    #recording-area {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 16px 0;
+    }
+    #current-line {
+      font-size: 20px;
+      font-weight: 700;
+      color: #f7768e;
+    }
+    #next-line {
+      font-size: 13px;
+      color: #64748b;
+    }
+    #output-box {
+      display: none;
+      color: #98c379;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>⏱️ Lyric Tap-to-Sync Generator</h2>
+
+    <!-- Langkah Setup -->
+    <div id="setup-area" style="display:flex; flex-direction:column; gap:14px;">
+      <div>
+        <label>1. Pilih File Audio (MP3 / WAV / M4A):</label>
+        <input type="file" id="audio-file" accept="audio/*">
+      </div>
+      <div>
+        <label>2. Paste Lirik Lagu (teks di dalam kurung di akhir baris otomatis jadi bg-vocal):</label>
+        <textarea id="raw-lyrics" placeholder="Paste lirik lagu di sini, satu baris per kalimat..."></textarea>
+      </div>
+      <button class="btn" onclick="startSync()">Mulai Rekam Ketukan</button>
+    </div>
+
+    <!-- Langkah Rekam -->
+    <div id="recording-area">
+      <div style="font-size:12px; color:#7aa2f7;">TEKAN [SPASI] ATAU KLIK TOMBOL DI BAWAH SAAT BARIS MASUK</div>
+      <div id="current-line">Siap...</div>
+      <div id="next-line"></div>
+      <button class="btn" id="tap-btn" onclick="recordTap()">TAP BARIS BERIKUTNYA (SPACE)</button>
+    </div>
+
+    <!-- Hasil JSON -->
+    <textarea id="output-box" readonly></textarea>
+    <div id="done-actions" style="display:none; gap:10px; justify-content:flex-end;">
+      <button class="btn blue" onclick="location.reload()">Ulangi / Lagu Baru</button>
+      <button class="btn" onclick="copyJSON()">Copy Hasil JSON</button>
+    </div>
+  </div>
+
+  <audio id="player"></audio>
+
+  <script>
+    const player = document.getElementById('player');
+    let queue = [];
+    let idx = 0;
+    let result = [];
+    let isRecording = false;
+
+    function parseLyrics(raw) {
+      return raw.split('\n').map(l => l.trim()).filter(Boolean).flatMap(line => {
+        const match = line.match(/^(.*?)(\s*\([^)]+\))$/);
+        if (match) {
+          const items = [];
+          if (match[1].trim()) items.push({ time: 0, text: match[1].trim(), isBgVocal: false, moveCam: true });
+          items.push({ time: 0, text: match[2].trim(), isBgVocal: true, moveCam: false });
+          return items;
+        }
+        return [{ time: 0, text: line, isBgVocal: false, moveCam: true }];
+      });
+    }
+
+    function startSync() {
+      const fileInput = document.getElementById('audio-file');
+      const rawText = document.getElementById('raw-lyrics').value;
+
+      if (!fileInput.files.length) return alert('Pilih file lagu MP3 dulu!');
+      queue = parseLyrics(rawText);
+      if (!queue.length) return alert('Paste lirik lagunya dulu!');
+
+      player.src = URL.createObjectURL(fileInput.files[0]);
+      document.getElementById('setup-area').style.display = 'none';
+      document.getElementById('recording-area').style.display = 'flex';
+
+      idx = 0;
+      result = [];
+      isRecording = true;
+      updateUI();
+      player.play();
+    }
+
+    function updateUI() {
+      const curr = document.getElementById('current-line');
+      const next = document.getElementById('next-line');
+
+      if (idx < queue.length) {
+        curr.textContent = `[${idx + 1}/${queue.length}] "${queue[idx].text}"`;
+        next.textContent = queue[idx + 1] ? `Berikutnya: "${queue[idx + 1].text}"` : 'Baris terakhir!';
+      } else {
+        isRecording = false;
+        document.getElementById('recording-area').style.display = 'none';
+        const out = document.getElementById('output-box');
+        out.style.display = 'block';
+        out.value = JSON.stringify(result, null, 2);
+        document.getElementById('done-actions').style.display = 'flex';
+      }
+    }
+
+    function recordTap() {
+      if (!isRecording || idx >= queue.length) return;
+      result.push({
+        time: Number(player.currentTime.toFixed(2)),
+        text: queue[idx].text,
+        isBgVocal: queue[idx].isBgVocal,
+        moveCam: queue[idx].moveCam
+      });
+      idx++;
+      updateUI();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (isRecording && e.code === 'Space') {
+        e.preventDefault();
+        recordTap();
+      }
+    });
+
+    function copyJSON() {
+      const out = document.getElementById('output-box');
+      out.select();
+      document.execCommand('copy');
+      alert('JSON berhasil disalin! Tinggal paste ke const lyricsData = [...] di file visualizer.');
+    }
+  </script>
+</body>
+</html>

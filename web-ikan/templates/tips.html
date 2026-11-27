@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoIkan - Tips Merawat</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #010a15; color: #fff; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        .aquarium-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #0d3b66 0%, #001220 70%, #00050a 100%);
+        }
+        .sunrays {
+            position: absolute; top: -30%; left: 10%; width: 80%; height: 100%;
+            background: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 40px, transparent 40px, transparent 120px);
+            filter: blur(15px); animation: rayShimmer 8s ease-in-out infinite alternate;
+        }
+        @keyframes rayShimmer { 0% { transform: scaleX(1) rotate(-2deg); opacity: 0.6; } 100% { transform: scaleX(1.1) rotate(2deg); opacity: 0.9; } }
+
+        .seabed { position: absolute; bottom: 0; left: 0; width: 100%; height: 180px; pointer-events: none; z-index: 1; }
+        .coral-group { position: absolute; bottom: 0; width: 100%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 20px; }
+        .seaweed { width: 25px; height: 140px; background: linear-gradient(0deg, #0077b6 0%, #00f5d4 100%); border-radius: 50px 50px 0 0; opacity: 0.7; transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate; }
+        @keyframes sway { 0% { transform: rotate(-10deg); } 100% { transform: rotate(12deg); } }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%;
+            background: rgba(0, 30, 61, 0.85); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; color: #4cc9f0; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; padding: 0.5rem 1rem; border-radius: 20px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(76, 201, 240, 0.2); color: #4cc9f0; }
+
+        .container { max-width: 1000px; margin: 130px auto 80px auto; padding: 0 25px; position: relative; z-index: 2; }
+        .header-section { text-align: center; margin-bottom: 40px; }
+        .header-section h1 { font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #fff, #4cc9f0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .tip-card {
+            background: rgba(0, 30, 61, 0.75); border: 1px solid rgba(76, 201, 240, 0.3); border-radius: 20px;
+            padding: 30px; backdrop-filter: blur(12px); margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            display: flex; gap: 20px; align-items: flex-start; transition: transform 0.3s;
+        }
+        .tip-card:hover { transform: translateY(-5px); border-color: #4cc9f0; }
+        .tip-icon { 
+            font-size: 2rem; color: #4cc9f0; background: rgba(76, 201, 240, 0.15); 
+            min-width: 68px; height: 68px; display: flex; align-items: center; justify-content: center;
+            border-radius: 16px; 
+        }
+        .tip-content h3 { font-size: 1.3rem; color: #fff; margin-bottom: 8px; }
+        .tip-content p { color: #cbd5e1; font-size: 1rem; line-height: 1.7; }
+
+        .fish { position: absolute; pointer-events: auto; cursor: pointer; user-select: none; will-change: transform, left, top; }
+        .fish img { width: 100%; height: auto; display: block; }
+        .bubble { position: absolute; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1)); border-radius: 50%; pointer-events: none; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(105vh) scale(0.3); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="aquarium-bg" id="aquarium">
+        <div class="sunrays"></div>
+        <div class="seabed">
+            <div class="coral-group">
+                <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="../../bluesyaa/index.html" class="logo"><i class="fas fa-fish"></i> InfoIkan</a>
+        <ul class="nav-links">
+            <li><a href="../../bluesyaa/index.html">Home Utama</a></li>
+            <li><a href="tips.html" class="active">Tips Merawat</a></li>
+            <li><a href="ikan.html">Jenis Ikan</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="tentang.html">Tentang</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>Tips Perawatan Akuarium</h1>
+            <p style="color: #94a3b8;">10 panduan esensial menjaga ekosistem ikan tetap sehat, stabil, dan jernih</p>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-tint"></i></div>
+            <div class="tip-content">
+                <h3>1. Kualitas Air & Kuras Rutin</h3>
+                <p>Ganti air akuarium sebanyak 20–30% seminggu sekali. Hindari menguras 100% air sekaligus agar koloni bakteri baik penyaring zat racun (amonia) tidak hilang.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-cookie-bite"></i></div>
+            <div class="tip-content">
+                <h3>2. Pemberian Pakan Secukupnya</h3>
+                <p>Berikan pakan 1–2 kali sehari dalam porsi kecil yang habis dalam 2 menit. Sisa makanan yang membusuk di dasar adalah penyebab utama air cepat keruh dan beracun.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-filter"></i></div>
+            <div class="tip-content">
+                <h3>3. Sistem Filtrasi & Aerasi Optimal</h3>
+                <p>Gunakan filter dengan kapasitas aliran 3–5 kali volume air akuarium per jam. Pastikan aerator atau riak permukaan air terus bergerak untuk menjaga kadar oksigen terlarut.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-sync-alt"></i></div>
+            <div class="tip-content">
+                <h3>4. Lakukan Cycling Sebelum Memasukkan Ikan</h3>
+                <p>Untuk akuarium baru, jalankan filter minimal 1–2 minggu tanpa ikan (nitrogen cycling) agar bakteri pengurai amonia dan nitrit terbentuk sehingga ikan tidak mati mendadak.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-flask"></i></div>
+            <div class="tip-content">
+                <h3>5. Endapkan Air & Gunakan Deklorinator</h3>
+                <p>Air keran atau PDAM umumnya mengandung kaporit/klorin yang berbahaya bagi insang ikan. Endapkan air minimal 24 jam atau teteskan cairan anti-klorin sebelum dimasukkan ke akuarium.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-thermometer-half"></i></div>
+            <div class="tip-content">
+                <h3>6. Aklimatisasi Ikan Baru</h3>
+                <p>Jangan langsung menuang ikan baru ke dalam akuarium. Apungkan plastik ikan selama 15–20 menit agar suhu air menyamakan diri, lalu campur air akuarium sedikit demi sedikit sebelum ikan dilepas.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-users"></i></div>
+            <div class="tip-content">
+                <h3>7. Hindari Overpopulasi & Pilih Ikan Kompatibel</h3>
+                <p>Terlalu banyak ikan dalam satu tangki membuat kadar amonia melonjak drastis. Pastikan juga karakter ikan serasi—jangan mencampur ikan agresif atau predator dengan ikan kecil yang pasif.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-sun"></i></div>
+            <div class="tip-content">
+                <h3>8. Atur Pencahayaan 6–8 Jam Sehari</h3>
+                <p>Nyalakan lampu akuarium maksimal 6–8 jam per hari dan jauhkan akuarium dari sinar matahari langsung. Cahaya berlebih memicu ledakan lumut (alga) yang membuat kaca dan air menghijau.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-hand-holding-water"></i></div>
+            <div class="tip-content">
+                <h3>9. Cuci Media Filter dengan Air Akuarium</h3>
+                <p>Saat membersihkan kapas atau bio-ring filter, bilas menggunakan air bekas kurasan akuarium—bukan air keran mengalir—agar bakteri baik yang menempel di media filter tidak mati.</p>
+            </div>
+        </div>
+
+        <div class="tip-card">
+            <div class="tip-icon"><i class="fas fa-shield-virus"></i></div>
+            <div class="tip-content">
+                <h3>10. Karantina Ikan Baru atau Ikan Sakit</h3>
+                <p>Pisahkan ikan yang baru dibeli atau menunjukkan gejala penyakit (seperti bintik putih/white spot, sirip kuncup, atau berenang miring) di wadah terpisah agar tidak menulari seluruh isi akuarium.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const aquarium = document.getElementById('aquarium');
+        const fishImages = ['../static/images/ikan1.png','../static/images/ikan2.png','../static/images/ikan3.png','../static/images/ikan4.png','../static/images/ikan5.png'];
+        const fishes = [];
+
+        class Fish {
+            constructor() {
+                this.element = document.createElement('div');
+                this.element.className = 'fish';
+                const img = document.createElement('img');
+                img.src = fishImages[Math.floor(Math.random() * fishImages.length)];
+                img.onerror = () => { this.element.innerHTML = '🐠'; this.element.style.fontSize = '35px'; };
+                this.element.appendChild(img);
+
+                const depth = Math.random();
+                this.size = depth * 40 + 35;
+                this.element.style.width = `${this.size}px`;
+                this.element.style.opacity = depth * 0.5 + 0.5;
+
+                this.x = Math.random() * (window.innerWidth - this.size);
+                this.y = Math.random() * (window.innerHeight - 200);
+                this.speedX = (Math.random() - 0.5) * (depth * 2 + 1);
+                this.speedY = (Math.random() - 0.5) * 0.8;
+                this.updatePosition();
+
+                this.element.addEventListener('click', () => {
+                    this.speedX *= 3; this.speedY *= 3;
+                    setTimeout(() => { this.speedX /= 3; this.speedY /= 3; }, 1200);
+                });
+                aquarium.appendChild(this.element);
+            }
+            updatePosition() {
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+                this.element.style.transform = this.speedX > 0 ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+            swim() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x <= 0 || this.x >= window.innerWidth - this.size) this.speedX *= -1;
+                if (this.y <= 0 || this.y >= window.innerHeight - 180) this.speedY *= -1;
+                if (Math.random() < 0.006) { this.speedX = (Math.random() - 0.5) * 2; this.speedY = (Math.random() - 0.5) * 0.8; }
+                this.updatePosition();
+            }
+        }
+
+        for (let i = 0; i < 15; i++) fishes.push(new Fish());
+        function animate() { fishes.forEach(f => f.swim()); requestAnimationFrame(animate); }
+        animate();
+
+        // GELEMBUNG PRE-SPAWN
+        for(let i = 0; i < 25; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 16 + 6;
+            bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}vw`;
+            const duration = Math.random() * 6 + 4;
+            bubble.style.animationDuration = `${duration}s`;
+            bubble.style.animationDelay = `-${Math.random() * duration}s`;
+            aquarium.appendChild(bubble);
+        }
+    </script>
+</body>
+</html>

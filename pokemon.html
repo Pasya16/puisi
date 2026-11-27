@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon — Puisyaa</title>
+  <title>Pokémon — Pokésyaa</title>
   <link rel="icon" type="image/png" href="picture/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -312,6 +312,17 @@
       color: #fff;
     }
 
+    /* favorite star badge — sits on the artwork, top-left */
+    .card-fav {
+      position: absolute; top: 8px; left: 8px; z-index: 2;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72em; color: #f59e0b;
+      box-shadow: 0 2px 6px rgba(61,43,78,.14);
+    }
+
     /* art */
     .card-art {
       width: 100%; aspect-ratio: 1/1;
@@ -458,13 +469,23 @@
       letter-spacing: 3px; color: var(--ink3);
     }
     .modal-types { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .modal-badge-wrap { position: absolute; top: 16px; left: 16px; z-index: 2; }
+    .modal-badge-wrap {
+      position: absolute; top: 16px; left: 16px; z-index: 2;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+    }
     .modal-badge {
       font-family: var(--body); font-size: .6em; font-weight: 800;
       letter-spacing: .5px; padding: 4px 11px; border-radius: var(--radius-pill);
     }
     .modal-badge.legendary { background: linear-gradient(135deg,#fde68a,#f59e0b); color: #6b3f00; }
     .modal-badge.mythical  { background: linear-gradient(135deg,#e9d5ff,#a855f7); color: #fff; }
+    .modal-fav {
+      display: flex; align-items: center; gap: 5px;
+      font-family: var(--body); font-size: .6em; font-weight: 800;
+      letter-spacing: .5px; padding: 4px 11px; border-radius: var(--radius-pill);
+      background: rgba(255,255,255,.85); backdrop-filter: blur(4px);
+      color: #f59e0b;
+    }
 
     /* close btn inside art */
     .modal-close {
@@ -610,26 +631,28 @@
 
   <!-- NAV -->
   <nav>
-    <a href="index.html" class="logo">Puis<span>yaa</span></a>
+    <a href="../puisi/bluesyaa/index.html" class="logo">Poké<span>syaa</span></a>
     <button class="menu-btn" id="menuBtn">Menu</button>
     <ul class="nav-links" id="navLinks">
-      <li><a href="newjeans.html">NewJeans</a></li>
-      <li><a href="index.html">Beranda</a></li>
-      <li><a href="index.html#koleksi">Koleksi</a></li>
-      <li><a href="tentang.html">Tentang</a></li>
-      <li><a href="quotes.html">Quotes</a></li>
-      <li><a href="kdrama.html">Kdrama</a></li>
-      <li><a href="pokemon.html" class="active">Pokédex</a></li>
+      <li><a href="newjeans/newjeans.html">NewJeans</a></li>
+      <li><a href="bluesyaa/index.html#koleksi">Puisi</a></li>
+      <li><a href="bluesyaa/tentang.html">Tentang</a></li>
+      <li><a href="bluesyaa/quotes.html">Quotes</a></li>
+      <li><a href="bluesyaa/kdrama.html">Kdrama</a></li>
+      <li><a href="lattchas/lattcha.html">Lattcha</a></li>
+      <li><a href="pokemon.html" class="active">Beranda</a></li>
+      <li><a href="../Puisi/web-ikan/templates/home.html">InfoIkan</a></li>
     </ul>
   </nav>
 
   <!-- HERO -->
   <section class="hero">
     <h1 class="hero-title">Pokémon <span class="grad">favorit</span></h1>
-    <p class="hero-sub">Pokémon favorit ya!</p>
+    <p class="hero-sub">Pokédex Pasya UwU</p>
 
     <div class="type-tabs" id="typeTabs">
       <button class="type-tab active" data-type="all"><span class="dot" style="background:linear-gradient(135deg,#2563eb,#60a5fa)"></span>Semua</button>
+      <button class="type-tab" data-type="favorit"><span class="dot" style="background:linear-gradient(135deg,#fde68a,#f59e0b)"></span>Favorit</button>
       <button class="type-tab" data-type="normal"><span class="dot" style="background:#a8a8a0"></span>Normal</button>
       <button class="type-tab" data-type="fire"><span class="dot" style="background:linear-gradient(135deg,#fb923c,#ef4444)"></span>Fire</button>
       <button class="type-tab" data-type="water"><span class="dot" style="background:linear-gradient(135deg,#38bdf8,#6366f1)"></span>Water</button>
@@ -657,7 +680,7 @@
   </section>
 
   <footer>
-    <a href="index.html" class="footer-logo">Puisyaa</a>
+    <a href="../puisi/bluesyaa/index.html" class="footer-logo">Pokésyaa</a>
     <span class="footer-copy">© 2025 — gotta poem 'em all ✨</span>
   </footer>
 
@@ -680,115 +703,1417 @@
 
     /* ── POKEMON DATA ── */
     const POKEMON = [
-      { num:'#004', name:'Charmander', tagline:'Si kadal kecil berekor api, semangatnya nggak pernah padam.',
-        desc:'Charmander hidup di pegunungan berbatu yang panas. Nyala di ujung ekornya mencerminkan kondisi kesehatannya — makin kecil nyalanya, makin lemah tubuhnya.',
-        types:['fire'], img:'pokepics/charmander.png',
-        stats:{HP:39,ATK:52,DEF:43,SpA:60,SpD:50,SPD:65} },
-      { num:'#006', name:'Charizard', tagline:'Naga api yang terbang membawa nyala oranye-emas.',
-        desc:'Charizard terbang di langit mencari lawan setangguh dirinya. Ketika marah, napasnya mampu melelehkan batu. Ikonik sejak Gen 1.',
-        types:['fire','flying'], img:'pokepics/charizard.png',
-        stats:{HP:78,ATK:84,DEF:78,SpA:109,SpD:85,SPD:100} },
-      { num:'#059', name:'Arcanine', tagline:'Legendaris dalam mitos, larinya secepat angin yang membara.',
-        desc:'Arcanine dikenal sebagai Pokémon Legendaris dalam mitologi Timur. Ia bisa berlari 10.000 km sehari dengan bulu yang membara indah.',
-        types:['fire'], img:'pokepics/arcanine.png',
-        stats:{HP:90,ATK:110,DEF:80,SpA:100,SpD:80,SPD:95} },
-      { num:'#007', name:'Squirtle', tagline:'Kura-kura bercangkang biru, tenang tapi bisa nyemprot kuat.',
-        desc:'Squirtle menyemburkan air dengan presisi tinggi. Cangkangnya yang bulat juga membantu aerodinamika saat berenang kencang.',
-        types:['water'], img:'pokepics/squirtle.png',
-        stats:{HP:44,ATK:48,DEF:65,SpA:50,SpD:64,SPD:43} },
-      { num:'#009', name:'Blastoise', tagline:'Cangkangnya jadi meriam air — sekokoh benteng laut.',
-        desc:'Meriam air di cangkang Blastoise bisa menembus baja tebal. Beratnya yang masif membuatnya hampir tak bergeser saat menyerang.',
-        types:['water'], img:'pokepics/blastoise.png',
-        stats:{HP:79,ATK:83,DEF:100,SpA:85,SpD:105,SPD:78} },
-      { num:'#131', name:'Lapras', tagline:'Penjelajah lautan yang lembut, suka membawa teman menyeberang.',
-        desc:'Lapras berkomunikasi lewat melodi indah di lautan. Dulu hampir punah karena diburu berlebihan, kini populasinya perlahan pulih.',
-        types:['water','ice'], img:'pokepics/lapras.png',
-        stats:{HP:130,ATK:85,DEF:80,SpA:85,SpD:95,SPD:60} },
-      { num:'#001', name:'Bulbasaur', tagline:'Benih di punggungnya menyimpan energi kehidupan.',
-        desc:'Sejak lahir, Bulbasaur membawa benih di punggungnya yang tumbuh seiring waktu. Benih ini menyerap sinar matahari menjadi energi.',
-        types:['grass','poison'], img:'pokepics/bulbasaur.png',
-        stats:{HP:45,ATK:49,DEF:49,SpA:65,SpD:65,SPD:45} },
-      { num:'#003', name:'Venusaur', tagline:'Bunga raksasa mekar penuh — aromanya menenangkan sekitarnya.',
-        desc:'Bunga di punggung Venusaur menyerap sinar matahari dan mengubahnya menjadi energi. Aromanya sangat menenangkan dan meredakan amarah.',
-        types:['grass','poison'], img:'pokepics/venusaur.png',
-        stats:{HP:80,ATK:82,DEF:83,SpA:100,SpD:100,SPD:80} },
-      { num:'#182', name:'Bellossom', tagline:'Menari di bawah matahari, kelopaknya secerah taman musim semi.',
-        desc:'Bellossom lahir dari Gloom yang kehilangan bau busuknya. Semakin banyak sinar matahari, semakin cerah warna kelopaknya.',
-        types:['grass'], img:'pokepics/bellossom.png',
-        stats:{HP:60,ATK:70,DEF:65,SpA:90,SpD:90,SPD:55} },
-      { num:'#025', name:'Pikachu', tagline:'Maskot dunia, petir kecil yang selalu ceria.',
-        desc:'Pikachu menyimpan listrik di kantong pipinya yang merah. Saat senang, terkadang melepas percikan kecil tanpa sengaja.',
-        types:['electric'], img:'pokepics/pikachu.png',
-        stats:{HP:35,ATK:55,DEF:40,SpA:50,SpD:50,SPD:90} },
-      { num:'#135', name:'Jolteon', tagline:'Setiap bulu adalah jarum listrik yang siap menyengat.',
-        desc:'Bulu Jolteon bisa mengandung listrik statis hingga 10.000 volt. Saat marah, bulunya berdiri dan melepaskan ribuan percikan sekaligus.',
-        types:['electric'], img:'pokepics/jolteon.png',
-        stats:{HP:65,ATK:65,DEF:60,SpA:110,SpD:95,SPD:130} },
-      { num:'#150', name:'Mewtwo', tagline:'Ciptaan sains yang melampaui batasnya sendiri.',
-        desc:'Mewtwo diciptakan melalui rekayasa genetika menggunakan DNA Mew. Kekuatan psikisnya bisa menghancurkan bangunan hanya dengan pikiran.',
-        types:['psychic'], img:'pokepics/mewtwo.png', rarity:'legendary',
-        stats:{HP:106,ATK:110,DEF:90,SpA:154,SpD:90,SPD:130} },
-      { num:'#196', name:'Espeon', tagline:'Indra keenam yang membaca angin, cuaca, dan pikiranmu.',
-        desc:'Espeon mengembangkan kemampuan psikisnya untuk melindungi Trainer tercintanya. Bulunya mendeteksi perubahan udara sekecil apapun.',
-        types:['psychic'], img:'pokepics/espeon.png',
-        stats:{HP:65,ATK:65,DEF:60,SpA:130,SpD:95,SPD:110} },
-      { num:'#280', name:'Ralts', tagline:'Merasakan emosi manusia lewat tanduk kecil di kepalanya.',
-        desc:'Ralts sangat sensitif terhadap emosi manusia. Saat ada orang bahagia di sekitarnya, tanduknya bersinar dan ia ikut bahagia.',
-        types:['psychic','fairy'], img:'pokepics/ralts.png',
-        stats:{HP:28,ATK:25,DEF:25,SpA:45,SpD:35,SPD:40} },
-      { num:'#094', name:'Gengar', tagline:'Bayangan yang tertinggal saat matahari terbenam.',
-        desc:'Gengar bersembunyi dalam kegelapan dan menurunkan suhu ruangan saat mendekat. Konon ia adalah bayangan manusia yang tersesat.',
-        types:['ghost','poison'], img:'pokepics/gengar.png',
-        stats:{HP:60,ATK:65,DEF:60,SpA:130,SpD:75,SPD:110} },
-      { num:'#778', name:'Mimikyu', tagline:'Hidup dalam kostum Pikachu karena rindu dicintai.',
-        desc:'Mimikyu memakai kostum menyerupai Pikachu agar bisa diterima manusia. Tubuh aslinya tersembunyi rapat karena terlalu menakutkan untuk dilihat.',
-        types:['ghost','fairy'], img:'pokepics/mimikyu.png',
-        stats:{HP:55,ATK:90,DEF:80,SpA:50,SpD:105,SPD:96} },
-      { num:'#149', name:'Dragonite', tagline:'Naga laut yang menyelamatkan kapal karam di lautan badai.',
-        desc:'Dragonite bisa terbang mengelilingi bumi dalam 16 jam. Ia dikenal baik hati dan sering menyelamatkan manusia dari bencana laut.',
-        types:['dragon','flying'], img:'pokepics/dragonite.png',
-        stats:{HP:91,ATK:134,DEF:95,SpA:100,SpD:100,SPD:80} },
-      { num:'#445', name:'Garchomp', tagline:'Jet tempur dari dunia Pokémon — terbang di atas kecepatan suara.',
-        desc:'Garchomp terbang sekencang pesawat jet sambil mengincar mangsa dari udara. Siripnya yang tajam bisa membelah batu karang.',
-        types:['dragon','ground'], img:'pokepics/garchomp.png',
-        stats:{HP:108,ATK:130,DEF:95,SpA:80,SpD:85,SPD:102} },
-      { num:'#197', name:'Umbreon', tagline:'Cincin kuning bersinar di malam hari — penjaga kegelapan yang setia.',
-        desc:'Umbreon berevolusi ketika Eevee sangat dekat dengan Trainer-nya di malam hari. Cincin kuning di tubuhnya bersinar saat marah atau dalam gelap total.',
-        types:['dark'], img:'pokepics/umbreon.png',
-        stats:{HP:95,ATK:65,DEF:110,SpA:60,SpD:130,SPD:65} },
-      { num:'#359', name:'Absol', tagline:'Datang sebelum bencana — dianggap pembawa sial, padahal penyelamat.',
-        desc:'Absol muncul sebelum bencana alam terjadi bukan karena menyebabkannya, melainkan karena bisa merasakannya lebih dulu.',
-        types:['dark'], img:'pokepics/absol.png',
-        stats:{HP:65,ATK:130,DEF:60,SpA:75,SpD:60,SPD:75} },
-      { num:'#700', name:'Sylveon', tagline:'Pita-pita lembutnya bisa menjinakkan Pokémon paling ganas.',
-        desc:'Sylveon melilitkan pita-pita halus di tangan Trainer-nya saat berjalan. Pita itu memancarkan aura menenangkan yang mampu menghentikan perkelahian.',
-        types:['fairy'], img:'pokepics/sylveon.png',
-        stats:{HP:95,ATK:65,DEF:65,SpA:110,SpD:130,SPD:60} },
-      { num:'#035', name:'Clefairy', tagline:'Di bawah cahaya bulan purnama, Clefairy menari bersama.',
-        desc:'Clefairy hanya muncul di pegunungan sunyi saat bulan purnama. Konon mereka datang dari luar angkasa — daya apung alaminya mendukung teori itu.',
-        types:['fairy'], img:'pokepics/clefairy.png',
-        stats:{HP:70,ATK:45,DEF:48,SpA:60,SpD:65,SPD:35} },
-      { num:'#384', name:'Rayquaza', tagline:'Penguasa langit yang hidup di lapisan ozon bumi.',
-        desc:'Rayquaza hidup di atmosfer atas bumi sejak ratusan juta tahun lalu. Ia memakan meteorit dan partikel di stratosfer.',
-        types:['dragon','flying'], img:'pokepics/rayquaza.png', rarity:'legendary',
-        stats:{HP:105,ATK:150,DEF:90,SpA:150,SpD:90,SPD:95} },
-      { num:'#144', name:'Articuno', tagline:'Napasnya membekukan udara — pembawa badai salju abadi.',
-        desc:'Articuno terbang di atas pegunungan tertinggi. Kepakan sayapnya membekukan uap air dan menciptakan badai salju, namun konon ia menyelamatkan pendaki tersesat.',
-        types:['ice','flying'], img:'pokepics/articuno.png', rarity:'legendary',
-        stats:{HP:90,ATK:85,DEF:100,SpA:95,SpD:125,SPD:85} },
-      { num:'#151', name:'Mew', tagline:'DNA semua Pokémon tersimpan dalam satu makhluk pink kecil.',
-        desc:'Mew diyakini sebagai leluhur semua Pokémon karena DNA-nya mengandung kode genetik seluruh spesies. Ia bisa menggunakan semua gerakan dan sangat pemain.',
-        types:['psychic'], img:'pokepics/mew.png', rarity:'mythical',
-        stats:{HP:100,ATK:100,DEF:100,SpA:100,SpD:100,SPD:100} },
-      { num:'#251', name:'Celebi', tagline:'Peri waktu yang menjaga hutan dari masa ke masa.',
-        desc:'Celebi berkelana lintas waktu dan hanya muncul di era yang penuh kedamaian. Di mana ia singgah, tumbuhan tumbuh subur luar biasa.',
-        types:['psychic','grass'], img:'pokepics/celebi.png', rarity:'mythical',
-        stats:{HP:100,ATK:100,DEF:100,SpA:100,SpD:100,SPD:100} },
-    ];
+  {
+    num: '#001',
+    name: 'Bulbasaur',
+    tagline: 'Katak reptil pembawa benih kehidupan di punggungnya.',
+    desc: 'Bulbasaur adalah Pokémon nomor 001 di Pokédex nasional dan satu-satunya starter dasar berkepala dua tipe (Grass/Poison) sejak awal evolusi.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/bulbasaur.png',
+    stats: { HP: 45, ATK: 49, DEF: 49, SpA: 65, SpD: 65, SPD: 45 }
+  },
+  {
+    num: '#002',
+    name: 'Ivysaur',
+    tagline: 'Tunas merekah penanda pertumbuhan kekuatan alam yang kian tangguh.',
+    desc: 'Ketika kuncup di punggungnya siap mekar menjadi bunga besar, aroma manis yang khas akan mulai tercium dan kakinya menjadi jauh lebih kekar untuk menahan beban.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/ivysaur.png',
+    stats: { HP: 60, ATK: 62, DEF: 63, SpA: 80, SpD: 80, SPD: 60 }
+  },
+  {
+    num: '#003',
+    name: 'Venusaur',
+    tagline: 'Raksasa hutan dengan bunga tropis penyerap energi surya.',
+    desc: 'Bunga raksasa di punggungnya menyerap sinar matahari untuk diubah menjadi energi, sekaligus melepaskan aroma relaksasi yang mampu menenangkan emosi lawan yang bertarung di sekitarnya.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/venusaur.png',
+    stats: { HP: 80, ATK: 82, DEF: 83, SpA: 100, SpD: 100, SPD: 80 }
+  },
+  {
+    num: '#004',
+    name: 'Charmander',
+    tagline: 'Kadal api kecil dengan nyala kehidupan di ujung ekor.',
+    desc: 'Nyala api di ekornya mencerminkan kesehatan dan emosi Charmander; api tersebut mengeluarkan suara berdesis pelan saat hujan dan tidak akan padam meski terkena cipratan air biasa.',
+    types: ['fire'],
+    img: 'pokepics/charmander.png',
+    stats: { HP: 39, ATK: 52, DEF: 43, SpA: 60, SpD: 50, SPD: 65 }
+  },
+  {
+    num: '#005',
+    name: 'Charmeleon',
+    tagline: 'Petarung agresif bertaring tajam dengan emosi yang membara.',
+    desc: 'Memiliki sifat yang sangat pemarah dan kompetitif; saat bersemangat dalam pertarungan, ia menyemburkan api biru keputihan yang suhunya jauh lebih panas dari biasanya.',
+    types: ['fire'],
+    img: 'pokepics/charmeleon.png',
+    stats: { HP: 58, ATK: 64, DEF: 58, SpA: 80, SpD: 65, SPD: 80 }
+  },
+  {
+    num: '#006',
+    name: 'Charizard',
+    tagline: 'Penguasa langit yang membakar arena dengan kobaran api membara.',
+    desc: 'Meskipun berwujud naga barat klasik dan bertipe Flying, Charizard secara teknis bukan tipe Dragon di wujud dasarnya.',
+    types: ['fire', 'flying'],
+    img: 'pokepics/charizard.png',
+    stats: { HP: 78, ATK: 84, DEF: 78, SpA: 109, SpD: 85, SPD: 100 }
+  },
+  {
+    num: '#007',
+    name: 'Squirtle',
+    tagline: 'Kura-kura mungil lincah dengan semprotan air bertekanan tinggi.',
+    desc: 'Namanya merupakan gabungan dari "squirt" dan "turtle", serta menjadi satu-satunya starter yang memimpin geng kriminal berkacamata hitam di anime (Squirtle Squad).',
+    types: ['water'],
+    img: 'pokepics/squirtle.png',
+    stats: { HP: 44, ATK: 48, DEF: 65, SpA: 50, SpD: 64, SPD: 43 }
+  },
+  {
+    num: '#008',
+    name: 'Wartortle',
+    tagline: 'Kura-kura petarung berbulu telinga dengan umur ratusan tahun.',
+    desc: 'Ekor berbulu lebatnya adalah simbol panjang umur; di alam liar, Wartortle tua sering kali memiliki lumut atau ganggang yang tumbuh menempel pada cangkangnya.',
+    types: ['water'],
+    img: 'pokepics/wartortle.png',
+    stats: { HP: 59, ATK: 63, DEF: 80, SpA: 65, SpD: 80, SPD: 58 }
+  },
+  {
+    num: '#009',
+    name: 'Blastoise',
+    tagline: 'Benteng tempur lapis baja dengan meriam air pemecah baja.',
+    desc: 'Dua meriam air di punggungnya memiliki tembakan bertekanan luar biasa yang mampu melubangi pelat baja tebal dan menjangkau target hingga jarak 50 meter.',
+    types: ['water'],
+    img: 'pokepics/blastoise.png',
+    stats: { HP: 79, ATK: 83, DEF: 100, SpA: 85, SpD: 105, SPD: 78 }
+  },
+  {
+    num: '#010',
+    name: 'Caterpie',
+    tagline: 'Ulat daun mungil dengan antena merah pelepas aroma busuk.',
+    desc: 'Antena merah bercabang (*osmeterium*) di kepalanya dapat melepaskan bau yang sangat busuk untuk mengusir burung pemangsa saat ia sedang memakan dedaunan.',
+    types: ['bug'],
+    img: 'pokepics/caterpie.png',
+    stats: { HP: 45, ATK: 30, DEF: 35, SpA: 20, SpD: 20, SPD: 45 }
+  },
+  {
+    num: '#011',
+    name: 'Metapod',
+    tagline: 'Kepompong baja yang bersiap menyambut metamorfosis sempurna.',
+    desc: 'Meskipun cangkang luarnya sekeras baja berkat move "Harden", bagian dalam tubuh Metapod sebenarnya sangat lunak dan sedang mengalami rekonstruksi seluler secara intensif.',
+    types: ['bug'],
+    img: 'pokepics/metapod.png',
+    stats: { HP: 50, ATK: 25, DEF: 55, SpA: 25, SpD: 25, SPD: 30 }
+  },
+  {
+    num: '#012',
+    name: 'Butterfree',
+    tagline: 'Kupu-kupu anggun penabur serbuk status beracun.',
+    desc: 'Sayapnya dilapisi serbuk penolak air yang beracun, memungkinkannya tetap terbang dengan lincah dan mengumpulkan nektar meski di tengah hujan lebat.',
+    types: ['bug', 'flying'],
+    img: 'pokepics/butterfree.png',
+    fav: true,
+    stats: { HP: 60, ATK: 45, DEF: 50, SpA: 90, SpD: 80, SPD: 70 }
+  },
+  {
+    num: '#013',
+    name: 'Weedle',
+    tagline: 'Ulat penyengat berpenciuman tajam pelacak dedaunan.',
+    desc: 'Memiliki sengat runcing beracun di atas kepalanya sepanjang 5 cm, serta indra penciuman yang sangat peka untuk membedakan daun favorit dari bau busuknya.',
+    types: ['bug', 'poison'],
+    img: 'pokepics/weedle.png',
+    stats: { HP: 40, ATK: 35, DEF: 30, SpA: 20, SpD: 20, SPD: 50 }
+  },
+  {
+    num: '#014',
+    name: 'Kakuna',
+    tagline: 'Pupa kepompong pertahanan yang mendidih sebelum menetas.',
+    desc: 'Meskipun nyaris tidak bisa bergerak dan hanya mengandalkan kulit kerasnya, tubuh bagian dalamnya menghasilkan panas luar biasa saat bersiap berevolusi.',
+    types: ['bug', 'poison'],
+    img: 'pokepics/kakuna.png',
+    stats: { HP: 45, ATK: 25, DEF: 50, SpA: 25, SpD: 25, SPD: 35 }
+  },
+  {
+    num: '#015',
+    name: 'Beedrill',
+    tagline: 'Tawon pemangsa teritorial dengan tiga jarum beracun mematikan.',
+    desc: 'Sangat teritorial dan biasa menyerang secara berkelompok; kedua tangan dan ujung ekornya dilengkapi sengat beracun berkekuatan tinggi.',
+    types: ['bug', 'poison'],
+    img: 'pokepics/beedrill.png',
+    stats: { HP: 65, ATK: 90, DEF: 40, SpA: 45, SpD: 80, SPD: 75 }
+  },
+  {
+    num: '#016',
+    name: 'Pidgey',
+    tagline: 'Burung jinak penyuka kedamaian dengan kibasan pasir pelindung.',
+    desc: 'Merupakan salah satu Pokémon paling jinak; jika terancam, ia lebih memilih mengepakkan sayap ke tanah untuk meniupkan debu pengabur pandangan daripada bertarung langsung.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/pidgey.png',
+    stats: { HP: 40, ATK: 45, DEF: 40, SpA: 35, SpD: 35, SPD: 56 }
+  },
+  {
+    num: '#017',
+    name: 'Pidgeotto',
+    tagline: 'Pemburu udara bermata elang dengan cengkeraman kaki perkasa.',
+    desc: 'Memiliki daya penglihatan luar biasa yang mampu mengenali mangsa seperti Magikarp di permukaan air dari ketinggian ratusan meter.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/pidgeotto.png',
+    stats: { HP: 63, ATK: 60, DEF: 55, SpA: 50, SpD: 50, SPD: 71 }
+  },
+  {
+    num: '#018',
+    name: 'Pidgeot',
+    tagline: 'Raja angkasa berkecepatan supersonik pembelah badai.',
+    desc: 'Mampu terbang dengan kecepatan fantastis mencapai Mach 2 (dua kali kecepatan suara) sambil membentangkan sayap indahnya yang megah.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/pidgeot.png',
+    stats: { HP: 83, ATK: 80, DEF: 75, SpA: 70, SpD: 70, SPD: 101 }
+  },
+  {
+    num: '#019',
+    name: 'Rattata',
+    tagline: 'Tikus lincah berpangkal gigi tajam yang terus tumbuh.',
+    desc: 'Gigi serinya tumbuh tanpa henti sepanjang hidup, sehingga ia wajib terus mengerat benda keras atau kayu di sekitarnya agar giginya tidak menembus rahang sendiri.',
+    types: ['normal'],
+    img: 'pokepics/rattata.png',
+    stats: { HP: 30, ATK: 56, DEF: 35, SpA: 25, SpD: 35, SPD: 72 }
+  },
+  {
+    num: '#020',
+    name: 'Raticate',
+    tagline: 'Pengerat ganas bergigi baja penghancur fondasi beton.',
+    desc: 'Gigi kokohnya sanggup menggerogoti dinding beton tebal hingga roboh, dan selaput di sela-sela jarinya memungkinkannya berenang menyeberangi sungai.',
+    types: ['normal'],
+    img: 'pokepics/raticate.png',
+    stats: { HP: 55, ATK: 81, DEF: 60, SpA: 50, SpD: 70, SPD: 97 }
+  },
+  {
+    num: '#021',
+    name: 'Spearow',
+    tagline: 'Burung liar pemarah dengan teriakan peringatan berisik.',
+    desc: 'Sayapnya yang pendek membuatnya kurang andal terbang tinggi, namun ia memiliki sifat sangat agresif dan suara pekikan melengking yang terdengar hingga 1 km.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/spearow.png',
+    stats: { HP: 40, ATK: 60, DEF: 30, SpA: 31, SpD: 31, SPD: 70 }
+  },
+  {
+    num: '#022',
+    name: 'Fearow',
+    tagline: 'Penguasa teritori purba dengan paruh panjang pematuk kilat.',
+    desc: 'Bisa bertahan terbang di udara sepanjang hari tanpa perlu mendarat berkat bentang sayapnya yang lebar, lalu menukik tajam menusuk mangsa dengan paruh panjangnya.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/fearow.png',
+    stats: { HP: 65, ATK: 90, DEF: 65, SpA: 61, SpD: 61, SPD: 100 }
+  },
+  {
+    num: '#023',
+    name: 'Ekans',
+    tagline: 'Ular berbisa pengintai malam dengan rahang fleksibel.',
+    desc: 'Bisa melepaskan engsel rahangnya untuk menelan mangsa yang ukurannya jauh lebih besar darinya secara utuh, lalu melingkar diam saat mencernanya.',
+    types: ['poison'],
+    img: 'pokepics/ekans.png',
+    stats: { HP: 35, ATK: 60, DEF: 44, SpA: 40, SpD: 54, SPD: 55 }
+  },
+  {
+    num: '#024',
+    name: 'Arbok',
+    tagline: 'Kobra beracun dengan pola tudung penggentar musuh.',
+    desc: 'Pola menyeramkan seperti wajah di tudung lehernya konon memiliki lebih dari enam variasi motif berbeda di tiap wilayah di dunia Pokémon.',
+    types: ['poison'],
+    img: 'pokepics/arbok.png',
+    stats: { HP: 60, ATK: 95, DEF: 69, SpA: 65, SpD: 79, SPD: 80 }
+  },
+  {
+    num: '#025',
+    name: 'Pikachu',
+    tagline: 'Maskot ikonik dunia beraliran listrik di kantung pipi.',
+    desc: 'Menyimpan aliran listrik di kantung merah kedua pipinya; jika beberapa ekor berkumpul bersama, mereka bisa memicu badai petir lokal.',
+    types: ['electric'],
+    img: 'pokepics/pikachu.png',
+    fav: true,
+    stats: { HP: 35, ATK: 55, DEF: 40, SpA: 50, SpD: 50, SPD: 90 }
+  },
+  {
+    num: '#026',
+    name: 'Raichu',
+    tagline: 'Tikus tegangan tinggi bersenjata ekor penangkal petir.',
+    desc: 'Ekor panjangnya yang menyerupai kilat berfungsi sebagai ground penetralisir sengatan listriknya sendiri agar tubuhnya tidak terbakar kelebihan muatan.',
+    types: ['electric'],
+    img: 'pokepics/raichu.png',
+    stats: { HP: 60, ATK: 90, DEF: 55, SpA: 90, SpD: 80, SPD: 110 }
+  },
+  {
+    num: '#027',
+    name: 'Sandshrew',
+    tagline: 'Tenggiling gurun penggali liang dengan pertahanan bola baja.',
+    desc: 'Sangat membenci kelembapan dan air; saat menghadapi ancaman predator, ia menggulung tubuhnya menjadi bola keras untuk menepis segala serangan fisik.',
+    types: ['ground'],
+    img: 'pokepics/sandshrew.png',
+    fav: true,
+    stats: { HP: 50, ATK: 75, DEF: 85, SpA: 20, SpD: 30, SPD: 40 }
+  },
+  {
+    num: '#028',
+    name: 'Sandslash',
+    tagline: 'Predator bertulang duri dengan cakar pengoyak bebatuan.',
+    desc: 'Duri-duri keras di punggungnya merupakan perpanjangan dari kulitnya; jika patah saat bertarung sengit, duri tersebut akan tumbuh kembali dalam satu hari.',
+    types: ['ground'],
+    img: 'pokepics/sandslash.png',
+    stats: { HP: 75, ATK: 100, DEF: 110, SpA: 45, SpD: 55, SPD: 65 }
+  },
+  {
+    num: '#029',
+    name: 'Nidoran♀',
+    tagline: 'Kelinci bertanduk mungil penabur racun sekresi kulit.',
+    desc: 'Merupakan Pokémon pertama dalam sejarah franchise yang memperkenalkan konsep variasi gender yang berbeda secara wujud dan nomor Pokédex.',
+    types: ['poison'],
+    img: 'pokepics/nidoran-f.png',
+    stats: { HP: 55, ATK: 47, DEF: 52, SpA: 40, SpD: 40, SPD: 41 }
+  },
+  {
+    num: '#030',
+    name: 'Nidorina',
+    tagline: 'Pelindung keluarga penyayang yang menyembunyikan duri tajam.',
+    desc: 'Memiliki sifat yang sangat penyayang dan enggan bertarung, namun duri-duri di tubuhnya akan langsung berdiri tegak saat merasakan bahaya mendekati kawanannya.',
+    types: ['poison'],
+    img: 'pokepics/nidorina.png',
+    stats: { HP: 70, ATK: 62, DEF: 67, SpA: 55, SpD: 55, SPD: 56 }
+  },
+  {
+    num: '#031',
+    name: 'Nidoqueen',
+    tagline: 'Ratu lapis baja pertahanan mutlak pelindung sarang.',
+    desc: 'Meskipun masuk dalam kategori ratu dan induk Pokémon, Nidoqueen (bersama Nidorina) anehnya tidak bisa menghasilkan telur di Pokémon Day Care / Nursery.',
+    types: ['poison', 'ground'],
+    img: 'pokepics/nidoqueen.png',
+    fav: true,
+    stats: { HP: 90, ATK: 92, DEF: 87, SpA: 75, SpD: 85, SPD: 76 }
+  },
+  {
+    num: '#032',
+    name: 'Nidoran♂',
+    tagline: 'Telinga radar pendeteksi bahaya dengan tanduk beracun pekat.',
+    desc: 'Telinga besarnya dapat digerakkan ke segala arah secara independen untuk mendengarkan gemerisik langkah musuh dari kejauhan.',
+    types: ['poison'],
+    img: 'pokepics/nidoran-m.png',
+    stats: { HP: 46, ATK: 57, DEF: 40, SpA: 40, SpD: 40, SPD: 50 }
+  },
+  {
+    num: '#033',
+    name: 'Nidorino',
+    tagline: 'Petarung agresif bertanduk intan peremuk berlian.',
+    desc: 'Sangat mudah marah dan siap menyeruduk apa pun di jalurnya; tanduk di dahinya bahkan lebih keras daripada intan dan mengandung racun saraf kuat.',
+    types: ['poison'],
+    img: 'pokepics/nidorino.png',
+    stats: { HP: 61, ATK: 72, DEF: 57, SpA: 55, SpD: 55, SPD: 65 }
+  },
+  {
+    num: '#034',
+    name: 'Nidoking',
+    tagline: 'Raja penghancur berdaya dobrak tinggi pembelah daratan.',
+    desc: 'Satu sabetan dari ekornya yang tebal sanggup menumbangkan menara transmisi listrik, lalu menghancurkan lawannya dengan tusukan tanduk beracun.',
+    types: ['poison', 'ground'],
+    img: 'pokepics/nidoking.png',
+    stats: { HP: 81, ATK: 102, DEF: 77, SpA: 85, SpD: 75, SPD: 85 }
+  },
+  {
+    num: '#035',
+    name: 'Clefairy',
+    tagline: 'Peri rembulan pemalu penari di bawah malam purnama.',
+    desc: 'Awalnya Clefairy sempat direncanakan oleh Game Freak sebagai maskot utama franchise Pokémon bersama Ash Ketchum sebelum akhirnya digantikan Pikachu.',
+    types: ['fairy'],
+    img: 'pokepics/clefairy.png',
+    fav: true,
+    stats: { HP: 70, ATK: 45, DEF: 48, SpA: 60, SpD: 65, SPD: 35 }
+  },
+  {
+    num: '#036',
+    name: 'Clefable',
+    tagline: 'Makhluk mitos bersayap mini penikmat keheningan sunyi.',
+    desc: 'Pendengarannya sangat tajam hingga bisa mendengar jarum jatuh dari jarak satu kilometer, sehingga ia lebih memilih tinggal di gunung sunyi tanpa manusia.',
+    types: ['fairy'],
+    img: 'pokepics/clefable.png',
+    stats: { HP: 95, ATK: 70, DEF: 73, SpA: 95, SpD: 90, SPD: 60 }
+  },
+  {
+    num: '#037',
+    name: 'Vulpix',
+    tagline: 'Rubah api berekor enam penebar percikan panas.',
+    desc: 'Saat baru lahir ia hanya memiliki satu ekor putih bersih; seiring bertambahnya usia, ekor tersebut terbelah menjadi enam helai indah berwarna tembaga.',
+    types: ['fire'],
+    img: 'pokepics/vulpix.png',
+    fav: true,
+    stats: { HP: 38, ATK: 41, DEF: 40, SpA: 50, SpD: 65, SPD: 65 }
+  },
+  {
+    num: '#038',
+    name: 'Ninetales',
+    tagline: 'Rubah mistis berekor sembilan dengan kutukan seribu tahun.',
+    desc: 'Terinspirasi dari siluman Kitsune mitologi Jepang; menyentuh salah satu dari sembilan ekornya konon dapat mendatangkan kutukan dendam selama 1.000 tahun.',
+    types: ['fire'],
+    img: 'pokepics/ninetales.png',
+    stats: { HP: 73, ATK: 76, DEF: 75, SpA: 81, SpD: 100, SPD: 100 }
+  },
+  {
+    num: '#039',
+    name: 'Jigglypuff',
+    tagline: 'Balon penyanyi pembawa gelombang tidur pengantar lelap.',
+    desc: 'Bisa menyesuaikan panjang gelombang suaranya agar cocok dengan gelombang otak lawan, memaksa siapa pun yang mendengarnya langsung tertidur pulas.',
+    types: ['normal', 'fairy'],
+    img: 'pokepics/jigglypuff.png',
+    fav: true,
+    stats: { HP: 115, ATK: 45, DEF: 20, SpA: 45, SpD: 25, SPD: 20 }
+  },
+  {
+    num: '#040',
+    name: 'Wigglytuff',
+    tagline: 'Gumpalan bulu super lembut peniup tubuh elastis.',
+    desc: 'Memiliki bulu terhalus dan termewah di dunia Pokémon; jika merasa terancam, ia bisa menyedot udara dalam jumlah masif untuk menggelembung berkali-kali lipat.',
+    types: ['normal', 'fairy'],
+    img: 'pokepics/wigglytuff.png',
+    stats: { HP: 140, ATK: 70, DEF: 45, SpA: 85, SpD: 50, SPD: 45 }
+  },
+  {
+    num: '#041',
+    name: 'Zubat',
+    tagline: 'Kelelawar gua buta berpemandu gelombang ultrasonik.',
+    desc: 'Tidak memiliki mata sama sekali; ia mengandalkan emisi gelombang ultrasonik frekuensi tinggi dari mulutnya untuk mendeteksi dinding gua dan mangsa di sekeliling.',
+    types: ['poison', 'flying'],
+    img: 'pokepics/zubat.png',
+    stats: { HP: 40, ATK: 45, DEF: 35, SpA: 30, SpD: 40, SPD: 55 }
+  },
+  {
+    num: '#042',
+    name: 'Golbat',
+    tagline: 'Vampir kegelapan bermulut lebar penghisap darah rakus.',
+    desc: 'Taringnya begitu tajam hingga sanggup menembus kulit hewan tebal; ia bisa menghisap darah hingga 300 ml sekaligus sampai tubuhnya terlalu berat untuk terbang.',
+    types: ['poison', 'flying'],
+    img: 'pokepics/golbat.png',
+    stats: { HP: 75, ATK: 80, DEF: 70, SpA: 65, SpD: 75, SPD: 90 }
+  },
+  {
+    num: '#043',
+    name: 'Oddish',
+    tagline: 'Lobak malam penjelajah tanah di bawah cahaya bulan.',
+    desc: 'Di siang hari ia mengubur seluruh tubuhnya di dalam tanah subur dan hanya menyisakan dedaunan kepalanya agar tidak dicabut atau diserang musuh.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/oddish.png',
+    fav: true,
+    stats: { HP: 45, ATK: 50, DEF: 55, SpA: 75, SpD: 65, SPD: 30 }
+  },
+  {
+    num: '#044',
+    name: 'Gloom',
+    tagline: 'Bunga pemancar nektar lezat beraroma menyengat busuk.',
+    desc: 'Aroma busuk dari putik bunganya yang mirip bangkai bisa tercium dari jarak 2 kilometer, namun cairan nektar lengket di mulutnya justru berasa sangat manis.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/gloom.png',
+    stats: { HP: 60, ATK: 65, DEF: 70, SpA: 85, SpD: 75, SPD: 40 }
+  },
+  {
+    num: '#045',
+    name: 'Vileplume',
+    tagline: 'Bunga bangkai raksasa penabur serbuk sari alergi.',
+    desc: 'Memiliki kelopak bunga terbesar di dunia yang terinspirasi dari Rafflesia arnoldii; semakin besar kelopaknya, semakin banyak serbuk beracun yang dapat ia tebarkan.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/vileplume.png',
+    stats: { HP: 75, ATK: 80, DEF: 85, SpA: 110, SpD: 90, SPD: 50 }
+  },
+  {
+    num: '#046',
+    name: 'Paras',
+    tagline: 'Kepiting serangga inang jamur parasit tochukaso.',
+    desc: 'Dua jamur di punggungnya bernama Tochukaso yang tumbuh menyerap nutrisi dari tubuh Paras; jamur ini sangat bernilai tinggi sebagai obat herbal panjang umur.',
+    types: ['bug', 'grass'],
+    img: 'pokepics/paras.png',
+    stats: { HP: 35, ATK: 70, DEF: 55, SpA: 45, SpD: 55, SPD: 25 }
+  },
+  {
+    num: '#047',
+    name: 'Parasect',
+    tagline: 'Serangga zombi yang dikendalikan penuh oleh jamur raksasa.',
+    desc: 'Jamur raksasa di punggungnya telah mengambil alih kendali penuh atas serangga inangnya, membuat matanya memutih kosong tanpa kesadaran sendiri.',
+    types: ['bug', 'grass'],
+    img: 'pokepics/parasect.png',
+    stats: { HP: 60, ATK: 95, DEF: 80, SpA: 60, SpD: 80, SPD: 30 }
+  },
+  {
+    num: '#048',
+    name: 'Venonat',
+    tagline: 'Kutu malam berbulu lebat dengan mata majemuk radar.',
+    desc: 'Sepasang mata besarnya tersusun dari ribuan lensa kecil yang berfungsi sebagai radar malam, memungkinkannya menembakkan sinar serta melihat jelas dalam kegelapan pekat.',
+    types: ['bug', 'poison'],
+    img: 'pokepics/venonat.png',
+    fav: true,
+    stats: { HP: 60, ATK: 55, DEF: 50, SpA: 40, SpD: 55, SPD: 45 }
+  },
+  {
+    num: '#049',
+    name: 'Venomoth',
+    tagline: 'Ngengat nokturnal penebar sisik beracun pembuat kelumpuhan.',
+    desc: 'Saat mengepakkan sayapnya, ia menaburkan sisik debu halus yang warnanya mengindikasikan racun: sisik gelap menyebabkan racun, sedangkan sisik terang menyebabkan kelumpuhan.',
+    types: ['bug', 'poison'],
+    img: 'pokepics/venomoth.png',
+    stats: { HP: 70, ATK: 65, DEF: 60, SpA: 90, SpD: 75, SPD: 90 }
+  },
+  {
+    num: '#050',
+    name: 'Diglett',
+    tagline: 'Tikus tanah misterius pembuat jalur irigasi bawah tanah.',
+    desc: 'Menghabiskan hampir seluruh hidupnya di bawah tanah sedalam 1 meter karena kulitnya sangat tipis dan darahnya akan memanas jika terpapar sinar matahari langsung.',
+    types: ['ground'],
+    img: 'pokepics/diglett.png',
+    stats: { HP: 10, ATK: 55, DEF: 25, SpA: 35, SpD: 45, SPD: 95 }
+  },
+  {
+    num: '#051',
+    name: 'Dugtrio',
+    tagline: 'Trio penggali bumi pemicu gempa bawah tanah.',
+    desc: 'Tiga kepala kembar yang selalu bergerak kompak dan harmonis saat menggali liang hingga kedalaman 100 km di bawah tanah untuk memicu gempa skala kecil.',
+    types: ['ground'],
+    img: 'pokepics/dugtrio.png',
+    stats: { HP: 35, ATK: 100, DEF: 50, SpA: 50, SpD: 70, SPD: 120 }
+  },
+  {
+    num: '#052',
+    name: 'Meowth',
+    tagline: 'Kucing pencinta kilau pembawa koin emas keberuntungan.',
+    desc: 'Terobsesi dengan segala benda bundar yang berkilau; koin emas (*Koban*) di dahinya terinspirasi dari patung pembawa hoki Maneki-neko di Jepang.',
+    types: ['normal'],
+    img: 'pokepics/meowth.png',
+    stats: { HP: 40, ATK: 45, DEF: 35, SpA: 40, SpD: 40, SPD: 90 }
+  },
+  {
+    num: '#053',
+    name: 'Persian',
+    tagline: 'Kucing bangsawan anggun dengan permata rubi di dahi.',
+    desc: 'Meskipun bertampang tenang dan mewah, sifat aslinya sangat licik dan agresif; ia akan langsung mencakar lawan begitu perhatian musuh teralihkan.',
+    types: ['normal'],
+    img: 'pokepics/persian.png',
+    stats: { HP: 65, ATK: 70, DEF: 60, SpA: 65, SpD: 65, SPD: 115 }
+  },
+  {
+    num: '#054',
+    name: 'Psyduck',
+    tagline: 'Bebek pelupa dengan sakit kepala pembuka kekuatan psikis.',
+    desc: 'Kekuatan psikisnya yang luar biasa terkunci dan hanya terpicu saat sakit kepalanya mencapai batas maksimal, namun ia akan lupa ingatan setelah kekuatannya keluar.',
+    types: ['water'],
+    img: 'pokepics/psyduck.png',
+    fav: true,
+    stats: { HP: 50, ATK: 52, DEF: 48, SpA: 65, SpD: 50, SPD: 55 }
+  },
+  {
+    num: '#055',
+    name: 'Golduck',
+    tagline: 'Perenang ulung penakluk danau berkekuatan gelombang psikis.',
+    desc: 'Sering disalahartikan sebagai Kappa (makhluk mitologi air Jepang); permata merah di dahinya bersinar terang saat ia berenang cepat melintasi ombak besar.',
+    types: ['water'],
+    img: 'pokepics/golduck.png',
+    stats: { HP: 80, ATK: 82, DEF: 78, SpA: 95, SpD: 80, SPD: 85 }
+  },
+  {
+    num: '#056',
+    name: 'Mankey',
+    tagline: 'Kera pemarah impulsif dengan emosi meledak tanpa alasan.',
+    desc: 'Bisa mengamuk secara tiba-tiba tanpa sebab yang jelas; detak jantungnya meningkat drastis saat marah hingga urat di sekujur tubuhnya menonjol keluar.',
+    types: ['fighting'],
+    img: 'pokepics/mankey.png',
+    stats: { HP: 40, ATK: 80, DEF: 35, SpA: 35, SpD: 45, SPD: 70 }
+  },
+  {
+    num: '#057',
+    name: 'Primeape',
+    tagline: 'Petarung beringas yang tak berhenti mengamuk hingga lelah.',
+    desc: 'Kemarahannya begitu ekstrem hingga pembuluh darah otaknya bekerja sangat keras, bahkan Pokédex mencatat ia bisa mati karena terlalu marah saat berevolusi.',
+    types: ['fighting'],
+    img: 'pokepics/primeape.png',
+    stats: { HP: 65, ATK: 105, DEF: 60, SpA: 60, SpD: 70, SPD: 95 }
+  },
+  {
+    num: '#058',
+    name: 'Growlithe',
+    tagline: 'Anjing penjaga setia berpenciuman tajam pengusir penyusup.',
+    desc: 'Sangat setia dan protektif terhadap pelatihnya; ia mampu mendeteksi emosi dan niat buruk dari bau tubuh makhluk lain lewat indra penciumannya.',
+    types: ['fire'],
+    img: 'pokepics/growlithe.png',
+    fav: true,
+    stats: { HP: 55, ATK: 70, DEF: 45, SpA: 70, SpD: 50, SPD: 60 }
+  },
+  {
+    num: '#059',
+    name: 'Arcanine',
+    tagline: 'Sosok anggun nan legendaris dengan kecepatan kilat yang membara.',
+    desc: 'Kategori resmi Pokédex-nya adalah "Legendary Pokémon", karena awalnya sempat direncanakan menjadi Pokémon legendaris bersama Articuno dan Zapdos.',
+    types: ['fire'],
+    img: 'pokepics/arcanine.png',
+    fav: true,
+    stats: { HP: 90, ATK: 110, DEF: 80, SpA: 100, SpD: 80, SPD: 95 }
+  },
+  {
+    num: '#060',
+    name: 'Poliwag',
+    tagline: 'Berudu berkulit transparan dengan pola spiral organ dalam.',
+    desc: 'Pola spiral hitam di perutnya sebenarnya adalah usus dan organ dalam yang terlihat jelas karena lapisan kulit perutnya yang sangat tipis dan tembus pandang.',
+    types: ['water'],
+    img: 'pokepics/poliwag.png',
+    fav: true,
+    stats: { HP: 40, ATK: 50, DEF: 40, SpA: 40, SpD: 40, SPD: 90 }
+  },
+  {
+    num: '#061',
+    name: 'Poliwhirl',
+    tagline: 'Katak petinju amfibi dengan gerakan spiral penghipnosis.',
+    desc: 'Bisa berjalan di daratan namun harus selalu menjaga tubuhnya tetap basah berlendir agar terhindar dari dehidrasi saat berburu di luar air.',
+    types: ['water'],
+    img: 'pokepics/poliwhirl.png',
+    stats: { HP: 65, ATK: 65, DEF: 65, SpA: 50, SpD: 50, SPD: 90 }
+  },
+  {
+    num: '#062',
+    name: 'Poliwrath',
+    tagline: 'Binaragawan air berotot kekar penakluk samudra Pasifik.',
+    desc: 'Memiliki massa otot tanpa lemak yang sangat padat; ia mampu berenang menyeberangi samudra luas tanpa henti hanya dengan dorongan kakinya.',
+    types: ['water', 'fighting'],
+    img: 'pokepics/poliwrath.png',
+    stats: { HP: 90, ATK: 95, DEF: 95, SpA: 70, SpD: 90, SPD: 70 }
+  },
+  {
+    num: '#063',
+    name: 'Abra',
+    tagline: 'Ahli telepati pemalas yang tidur 18 jam sehari.',
+    desc: 'Tidur selama 18 jam sehari untuk memulihkan energi mentalnya, namun tetap mampu membaca pikiran musuh dan melakukan Teleport secara otomatis saat diserang.',
+    types: ['psychic'],
+    img: 'pokepics/abra.png',
+    fav: true,
+    stats: { HP: 25, ATK: 20, DEF: 15, SpA: 105, SpD: 55, SPD: 90 }
+  },
+  {
+    num: '#064',
+    name: 'Kadabra',
+    tagline: 'Pesulap psikokinesis bersenjata sendok peredam gelombang.',
+    desc: 'Sendok perak yang dipegangnya berfungsi mengamplifikasi gelombang otak; keberadaannya di sekitar jam dinding sering membuat jarum jam berputar terbalik.',
+    types: ['psychic'],
+    img: 'pokepics/kadabra.png',
+    stats: { HP: 40, ATK: 35, DEF: 30, SpA: 120, SpD: 70, SPD: 105 }
+  },
+  {
+    num: '#065',
+    name: 'Alakazam',
+    tagline: 'Genius berkecerdasan super dengan IQ melampaui 5000.',
+    desc: 'Otaknya terus berkembang biak dan menghafal semua kejadian sejak lahir tanpa pernah lupa, sehingga kepalanya menjadi sangat berat dan ditopang kekuatan psikis.',
+    types: ['psychic'],
+    img: 'pokepics/alakazam.png',
+    stats: { HP: 55, ATK: 50, DEF: 45, SpA: 135, SpD: 95, SPD: 120 }
+  },
+  {
+    num: '#066',
+    name: 'Machop',
+    tagline: 'Binaragawan cilik tak kenal lelah pengangkat bebatuan.',
+    desc: 'Meskipun tubuhnya kecil setinggi anak-anak, ototnya sanggup melempar 100 orang dewasa sekaligus dan ia gemar berlatih mengangkat bongkahan batu Graveler.',
+    types: ['fighting'],
+    img: 'pokepics/machop.png',
+    stats: { HP: 70, ATK: 80, DEF: 50, SpA: 35, SpD: 35, SPD: 35 }
+  },
+  {
+    num: '#067',
+    name: 'Machoke',
+    tagline: 'Raksasa berotot baja pemakai sabuk pembatas tenaga.',
+    desc: 'Sabuk emas berlogo di pinggangnya bukan sekadar aksesori piala, melainkan alat penahan khusus untuk membatasi kekuatannya yang tak terkendali.',
+    types: ['fighting'],
+    img: 'pokepics/machoke.png',
+    stats: { HP: 80, ATK: 100, DEF: 70, SpA: 50, SpD: 60, SPD: 45 }
+  },
+  {
+    num: '#068',
+    name: 'Machamp',
+    tagline: 'Pendekar empat lengan pelontar seribu pukulan maut.',
+    desc: 'Empat tangannya bergerak secara refleks tanpa perlu diperintah otak, mampu meluncurkan hingga 1.000 pukulan dahsyat hanya dalam waktu dua detik.',
+    types: ['fighting'],
+    img: 'pokepics/machamp.png',
+    stats: { HP: 90, ATK: 130, DEF: 80, SpA: 65, SpD: 85, SPD: 55 }
+  },
+  {
+    num: '#069',
+    name: 'Bellsprout',
+    tagline: 'Tunas karnivora lincah dengan getah asam pelarut besi.',
+    desc: 'Meskipun batangnya sangat tipis dan lentur untuk menghindari serangan, ia pemangsa serangga yang sanggup melarutkan mangsa sekeras apa pun dengan cairan asamnya.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/bellsprout.png',
+    stats: { HP: 50, ATK: 75, DEF: 35, SpA: 70, SpD: 30, SPD: 40 }
+  },
+  {
+    num: '#070',
+    name: 'Weepinbell',
+    tagline: 'Kantong pemangsa berdaun pisau pemotong dahan.',
+    desc: 'Di malam hari ia mengaitkan ekor bagian atasnya ke dahan pohon untuk tidur terbalik agar terhindar dari pemangsa darat saat beristirahat.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/weepinbell.png',
+    stats: { HP: 65, ATK: 90, DEF: 50, SpA: 85, SpD: 45, SPD: 55 }
+  },
+  {
+    num: '#071',
+    name: 'Victreebel',
+    tagline: 'Tanaman buas penjerat mangsa beraroma madu manis.',
+    desc: 'Memikat mangsa masuk ke dalam mulut besarnya dengan aroma manis menyerupai madu, lalu mencernanya dalam hitungan hari dengan cairan asam yang tak bisa dinetralkan.',
+    types: ['grass', 'poison'],
+    img: 'pokepics/victreebel.png',
+    stats: { HP: 80, ATK: 105, DEF: 65, SpA: 100, SpD: 70, SPD: 70 }
+  },
+  {
+    num: '#072',
+    name: 'Tentacool',
+    tagline: 'Ubur-ubur transparan penyerap sinar beracun pekat.',
+    desc: 'Tubuhnya terdiri dari 99% air dan mengapung bebas di laut dangkal; saat tersapu ke pantai dan mengering, ia bisa dihidupkan kembali jika dilempar ke air.',
+    types: ['water', 'poison'],
+    img: 'pokepics/tentacool.png',
+    stats: { HP: 40, ATK: 40, DEF: 35, SpA: 50, SpD: 100, SPD: 70 }
+  },
+  {
+    num: '#073',
+    name: 'Tentacruel',
+    tagline: 'Gangster laut bertentakel delapan puluh pemikat kapal.',
+    desc: 'Dikenal sebagai "Gangster Lautan" dengan 80 tentakel yang dapat memanjang bebas untuk menjerat mangsa dan menyuntikkan racun penyiksa syaraf.',
+    types: ['water', 'poison'],
+    img: 'pokepics/tentacruel.png',
+    stats: { HP: 80, ATK: 70, DEF: 65, SpA: 80, SpD: 120, SPD: 100 }
+  },
+  {
+    num: '#074',
+    name: 'Geodude',
+    tagline: 'Batu melayang bertangan kekar penunggu lereng gunung.',
+    desc: 'Sering dikira batu biasa oleh pendaki dan tak sengaja terinjak, membuatnya marah lalu membalas dengan mengayunkan tinjunya yang sekeras granit.',
+    types: ['rock', 'ground'],
+    img: 'pokepics/geodude.png',
+    stats: { HP: 40, ATK: 80, DEF: 100, SpA: 30, SpD: 30, SPD: 20 }
+  },
+  {
+    num: '#075',
+    name: 'Graveler',
+    tagline: 'Bongkahan batu bertangan empat peluncur lereng bukit.',
+    desc: 'Lebih suka menggelinding menuruni lereng gunung curam daripada berjalan kaki, menghancurkan pohon dan batu besar apa pun yang menghalangi jalurnya.',
+    types: ['rock', 'ground'],
+    img: 'pokepics/graveler.png',
+    stats: { HP: 55, ATK: 95, DEF: 115, SpA: 45, SpD: 45, SPD: 35 }
+  },
+  {
+    num: '#076',
+    name: 'Golem',
+    tagline: 'Kura-kura batu lapis baja penahan ledakan dinamit.',
+    desc: 'Cangkang batunya begitu keras hingga tahan terhadap ledakan dinamit, dan ia melepaskan lapisan kulit batunya setahun sekali untuk bertambah besar.',
+    types: ['rock', 'ground'],
+    img: 'pokepics/golem.png',
+    stats: { HP: 80, ATK: 120, DEF: 130, SpA: 55, SpD: 65, SPD: 45 }
+  },
+  {
+    num: '#077',
+    name: 'Ponyta',
+    tagline: 'Kuda poni lincah bersurai api penakluk rintangan.',
+    desc: 'Saat baru lahir ia nyaris tidak bisa berdiri, namun kekuatan kakinya berkembang pesat dengan terus melompati rumput yang tumbuh setiap hari.',
+    types: ['fire'],
+    img: 'pokepics/ponyta.png',
+    fav: true,
+    stats: { HP: 50, ATK: 85, DEF: 55, SpA: 65, SpD: 65, SPD: 90 }
+  },
+  {
+    num: '#078',
+    name: 'Rapidash',
+    tagline: 'Kuda pacu berkecepatan 240 km/jam pembawa kobaran api.',
+    desc: 'Bisa berakselerasi hingga kecepatan 240 km/jam hanya dalam 10 langkah; surai apinya tidak akan membakar orang yang sudah ia percayai sepenuhnya.',
+    types: ['fire'],
+    img: 'pokepics/rapidash.png',
+    stats: { HP: 65, ATK: 100, DEF: 70, SpA: 80, SpD: 80, SPD: 105 }
+  },
+  {
+    num: '#079',
+    name: 'Slowpoke',
+    tagline: 'Pemancing ekor santai berdaya tanggap lima detik.',
+    desc: 'Ekornya mengeluarkan zat manis pemikat ikan; saraf refleksnya sangat lambat hingga ia baru merasakan sakit lima detik setelah ekornya digigit musuh.',
+    types: ['water', 'psychic'],
+    img: 'pokepics/slowpoke.png',
+    fav: true,
+    stats: { HP: 90, ATK: 65, DEF: 65, SpA: 40, SpD: 40, SPD: 15 }
+  },
+  {
+    num: '#080',
+    name: 'Slowbro',
+    tagline: 'Kemitraan simbiotik santai penopang cangkang Shellder.',
+    desc: 'Berevolusi ketika Shellder menggigit ekor Slowpoke; jika cangkang Shellder di ekornya lepas saat bertarung sengit, ia akan kembali menjadi Slowpoke biasa.',
+    types: ['water', 'psychic'],
+    img: 'pokepics/slowbro.png',
+    fav: true,
+    stats: { HP: 95, ATK: 75, DEF: 110, SpA: 100, SpD: 80, SPD: 30 }
+  },
+  {
+    num: '#081',
+    name: 'Magnemite',
+    tagline: 'Bola baja magnetik antilapisan gravitasi bumi.',
+    desc: 'Mengeluarkan gelombang elektromagnetik kuat dari unit magnet di kedua sisinya untuk melayang di udara dan menyerap arus listrik dari gardu PLN.',
+    types: ['electric', 'steel'],
+    img: 'pokepics/magnemite.png',
+    stats: { HP: 25, ATK: 35, DEF: 70, SpA: 95, SpD: 55, SPD: 45 }
+  },
+  {
+    num: '#082',
+    name: 'Magneton',
+    tagline: 'Tritunggal magnet pemancar badai gelombang radio.',
+    desc: 'Terbentuk dari gabungan tiga Magnemite; medan magnet gabungannya sangat kuat hingga sanggup merusak alat elektronik dan memicu kekacauan kompas navigasi.',
+    types: ['electric', 'steel'],
+    img: 'pokepics/magneton.png',
+    stats: { HP: 50, ATK: 60, DEF: 95, SpA: 120, SpD: 70, SPD: 70 }
+  },
+  {
+    num: '#083',
+    name: "Farfetch'd",
+    tagline: 'Bebek ksatria pengembara bersenjatakan batang daun bawang.',
+    desc: 'Terinspirasi dari peribahasa Jepang "bebek membawa daun bawang" (datang membawa keuntungan); ia sangat protektif terhadap batang bawangnya dan menggunakannya layaknya pedang.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/farfetchd.png',
+    stats: { HP: 52, ATK: 90, DEF: 55, SpA: 58, SpD: 62, SPD: 60 }
+  },
+  {
+    num: '#084',
+    name: 'Doduo',
+    tagline: 'Burung berkepala dua pelari cepat penjejak padang rumput.',
+    desc: 'Kedua kepalanya memiliki otak independen yang bergantian tidur secara bergiliran agar salah satu kepala tetap waspada mengawasi predator.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/doduo.png',
+    stats: { HP: 35, ATK: 85, DEF: 45, SpA: 35, SpD: 35, SPD: 75 }
+  },
+  {
+    num: '#085',
+    name: 'Dodrio',
+    tagline: 'Pelari maraton tiga kepala penyusun strategi kilat.',
+    desc: 'Tiga kepalanya masing-masing mewakili emosi Sukacita, Kesedihan, dan Kemarahan; mereka bisa berlari tanpa lelah melintasi padang rumput hingga kecepatan 60 km/jam.',
+    types: ['normal', 'flying'],
+    img: 'pokepics/dodrio.png',
+    stats: { HP: 60, ATK: 110, DEF: 70, SpA: 60, SpD: 60, SPD: 110 }
+  },
+  {
+    num: '#086',
+    name: 'Seel',
+    tagline: 'Singa laut kutub bertanduk es penembus lapisan gletser.',
+    desc: 'Tanduk keras di kepalanya digunakan untuk mendobrak lapisan es tebal di kutub agar ia bisa menghirup udara segar saat berenang di bawah perairan beku.',
+    types: ['water'],
+    img: 'pokepics/seel.png',
+    stats: { HP: 65, ATK: 45, DEF: 55, SpA: 45, SpD: 70, SPD: 45 }
+  },
+  {
+    num: '#087',
+    name: 'Dewgong',
+    tagline: 'Putri duyung samudra es penahan suhu minus tiga puluh.',
+    desc: 'Bulu putih saljunya berfungsi sebagai kamuflase sempurna di lautan es; tubuhnya menyimpan panas dengan sangat efisien hingga sanggup berenang di suhu -30°C.',
+    types: ['water', 'ice'],
+    img: 'pokepics/dewgong.png',
+    stats: { HP: 90, ATK: 70, DEF: 80, SpA: 70, SpD: 95, SPD: 70 }
+  },
+  {
+    num: '#088',
+    name: 'Grimer',
+    tagline: 'Lumpur hidup berpolusi tinggi penyerap limbah beracun.',
+    desc: 'Lahir dari endapan lumpur limbah pabrik yang terpapar sinar X dari bulan; ke mana pun ia merayap, tidak ada tanaman yang bisa tumbuh lagi di atas jejaknya.',
+    types: ['poison'],
+    img: 'pokepics/grimer.png',
+    stats: { HP: 80, ATK: 80, DEF: 50, SpA: 40, SpD: 50, SPD: 25 }
+  },
+  {
+    num: '#089',
+    name: 'Muk',
+    tagline: 'Gundukan lumpur beracun penebar aroma busuk mematikan.',
+    desc: 'Satu tetes cairan tubuhnya cukup untuk membuat danau bersih tercemar beracun seketika; ia gemar memakan limbah pabrik dan sampah perkotaan.',
+    types: ['poison'],
+    img: 'pokepics/muk.png',
+    stats: { HP: 105, ATK: 105, DEF: 75, SpA: 65, SpD: 100, SPD: 50 }
+  },
+  {
+    num: '#090',
+    name: 'Shellder',
+    tagline: 'Kerang mutiara berlapis cangkang keras pemecah intan.',
+    desc: 'Cangkang luarnya bahkan lebih keras daripada berlian; ia bergerak mundur dengan cara membuka dan mengatupkan cangkangnya secara berulang-ulang.',
+    types: ['water'],
+    img: 'pokepics/shellder.png',
+    stats: { HP: 30, ATK: 65, DEF: 100, SpA: 45, SpD: 25, SPD: 40 }
+  },
+  {
+    num: '#091',
+    name: 'Cloyster',
+    tagline: 'Benteng mutiara lapis baja pelontar duri cangkang beruntun.',
+    desc: 'Cangkangnya sangat kuat hingga tak bisa dihancurkan bahkan oleh bom sekalipun; ia bertarung dengan menembakkan duri runcing di tubuhnya.',
+    types: ['water', 'ice'],
+    img: 'pokepics/cloyster.png',
+    stats: { HP: 50, ATK: 95, DEF: 180, SpA: 85, SpD: 45, SPD: 70 }
+  },
+  {
+    num: '#092',
+    name: 'Gastly',
+    tagline: 'Bola gas beracun pengintai mangsa dari dimensi kegelapan.',
+    desc: 'Tubuhnya terdiri dari 95% gas beracun tak kasat mata; ia mampu menyelinap ke celah sempit apa pun dan menidurkan mangsa lewat gasnya.',
+    types: ['ghost', 'poison'],
+    img: 'pokepics/gastly.png',
+    stats: { HP: 30, ATK: 35, DEF: 30, SpA: 100, SpD: 35, SPD: 80 }
+  },
+  {
+    num: '#093',
+    name: 'Haunter',
+    tagline: 'Hantu pengembara bayangan dengan jilatan pemati rasa.',
+    desc: 'Lidah gasnya yang dingin sanggup mencuri energi kehidupan korban; target yang dijilatnya akan mengalami kejang dan kedinginan hebat.',
+    types: ['ghost', 'poison'],
+    img: 'pokepics/haunter.png',
+    stats: { HP: 45, ATK: 50, DEF: 45, SpA: 115, SpD: 55, SPD: 95 }
+  },
+  {
+    num: '#094',
+    name: 'Gengar',
+    tagline: 'Bayangan hidup penguntit malam penyerap hawa hangat.',
+    desc: 'Bersembunyi di dalam bayangan manusia untuk menunggu momen menyerang; kehadirannya ditandai dengan penurunan suhu ruangan secara mendadak hingga mendekati titik beku.',
+    types: ['ghost', 'poison'],
+    img: 'pokepics/gengar.png',
+    stats: { HP: 60, ATK: 65, DEF: 60, SpA: 130, SpD: 75, SPD: 110 }
+  },
+  {
+    num: '#095',
+    name: 'Onix',
+    tagline: 'Ular batu raksasa penggali terowongan berkecepatan tinggi.',
+    desc: 'Otak di kepalanya memiliki magnet bawaan yang bertindak sebagai kompas penunjuk arah saat ia menggali terowongan bawah tanah hingga 80 km/jam.',
+    types: ['rock', 'ground'],
+    img: 'pokepics/onix.png',
+    stats: { HP: 35, ATK: 45, DEF: 160, SpA: 30, SpD: 45, SPD: 70 }
+  },
+  {
+    num: '#096',
+    name: 'Drowzee',
+    tagline: 'Tapir peniduris pemangsa mimpi baik dan buruk.',
+    desc: 'Terinspirasi dari makhluk mitologi pemakan mimpi, Baku; jika hidungnya berkedut, itu tanda ia sedang melacak posisi orang yang sedang bermimpi indah.',
+    types: ['psychic'],
+    img: 'pokepics/drowzee.png',
+    stats: { HP: 60, ATK: 48, DEF: 45, SpA: 43, SpD: 90, SPD: 42 }
+  },
+  {
+    num: '#097',
+    name: 'Hypno',
+    tagline: 'Penghipnosis pendulum pembawa ilusi tidur lelap abadi.',
+    desc: 'Gerakan ayunan pendulumnya mampu menghipnosis target dalam hitungan detik; mitos lama menyebut ia pernah membawa pergi anak kecil yang terhipnosis.',
+    types: ['psychic'],
+    img: 'pokepics/hypno.png',
+    stats: { HP: 85, ATK: 73, DEF: 70, SpA: 73, SpD: 115, SPD: 67 }
+  },
+  {
+    num: '#098',
+    name: 'Krabby',
+    tagline: 'Kepiting pantai bercapit kokoh pelontar busa pelindung.',
+    desc: 'Jika capitnya patah dalam pertarungan sengit memperebutkan wilayah, capit baru yang utuh akan tumbuh kembali dalam waktu singkat.',
+    types: ['water'],
+    img: 'pokepics/krabby.png',
+    stats: { HP: 30, ATK: 105, DEF: 90, SpA: 25, SpD: 25, SPD: 50 }
+  },
+  {
+    num: '#099',
+    name: 'Kingler',
+    tagline: 'Raja kepiting bercapit raksasa penghancur kapal karam.',
+    desc: 'Capit kirinya yang luar biasa besar memiliki daya hancur 10.000 tenaga kuda, namun bobotnya yang sangat berat membuat ia mudah kehilangan keseimbangan.',
+    types: ['water'],
+    img: 'pokepics/kingler.png',
+    stats: { HP: 55, ATK: 130, DEF: 115, SpA: 50, SpD: 50, SPD: 75 }
+  },
+  {
+    num: '#100',
+    name: 'Voltorb',
+    tagline: 'Tiruan Pokéball misterius pemicu ledakan mendadak.',
+    desc: 'Pertama kali ditemukan di pabrik pembuatan Pokéball modern; ia sangat rentan meledakkan diri (Self-Destruct) hanya karena sentuhan kecil atau kaget.',
+    types: ['electric'],
+    img: 'pokepics/voltorb.png',
+    stats: { HP: 40, ATK: 30, DEF: 50, SpA: 55, SpD: 55, SPD: 100 }
+  },
+  {
+    num: '#101',
+    name: 'Electrode',
+    tagline: 'Bola listrik super cepat penyerap muatan atmosfer.',
+    desc: 'Semakin banyak muatan listrik yang ia telan dari gardu daya, semakin cepat laju larinya, tetapi juga semakin besar peluangnya meledak tanpa peringatan.',
+    types: ['electric'],
+    img: 'pokepics/electrode.png',
+    stats: { HP: 60, ATK: 50, DEF: 70, SpA: 80, SpD: 80, SPD: 150 }
+  },
+  {
+    num: '#102',
+    name: 'Exeggcute',
+    tagline: 'Enam butir benih telepati yang tak terpisahkan.',
+    desc: 'Meskipun wujudnya menyerupai telur retak, secara ilmiah ia sebenarnya merupakan kumpulan enam butir biji tanaman yang terhubung melalui ikatan telepati.',
+    types: ['grass', 'psychic'],
+    img: 'pokepics/exeggcute.png',
+    stats: { HP: 54, ATK: 40, DEF: 80, SpA: 60, SpD: 45, SPD: 40 }
+  },
+  {
+    num: '#103',
+    name: 'Exeggutor',
+    tagline: 'Pohon kelapa berkepala tiga penghuni pulau tropis.',
+    desc: 'Tiga kepala kelapanya memiliki pemikiran sendiri-sendiri; jika salah satu kepala rontok karena terlalu besar, kepala itu akan bersatu membentuk Exeggcute baru.',
+    types: ['grass', 'psychic'],
+    img: 'pokepics/exeggutor.png',
+    stats: { HP: 95, ATK: 95, DEF: 85, SpA: 125, SpD: 75, SPD: 55 }
+  },
+  {
+    num: '#104',
+    name: 'Cubone',
+    tagline: 'Yatim piatu penyendiri pemakai tengkorak mendiang ibu.',
+    desc: 'Selalu memakai tengkorak mendiang ibunya di kepala; suara tangisannya yang memilukan di malam hari membuat helm tengkoraknya bergetar dan mengeluarkan nada sedih.',
+    types: ['ground'],
+    img: 'pokepics/cubone.png',
+    stats: { HP: 50, ATK: 50, DEF: 95, SpA: 40, SpD: 50, SPD: 35 }
+  },
+  {
+    num: '#105',
+    name: 'Marowak',
+    tagline: 'Ksatria tulang tangguh pelempar bumerang presisi tinggi.',
+    desc: 'Mengatasi rasa duka masa lalunya dan bertransformasi menjadi petarung tangguh bersenjatakan tulang yang dapat dilempar layaknya bumerang mematikan.',
+    types: ['ground'],
+    img: 'pokepics/marowak.png',
+    stats: { HP: 60, ATK: 80, DEF: 110, SpA: 50, SpD: 80, SPD: 45 }
+  },
+  {
+    num: '#106',
+    name: 'Hitmonlee',
+    tagline: 'Ahli tendangan lentur peniru seni bela diri Bruce Lee.',
+    desc: 'Kakinya memiliki struktur spiral lentur seperti pegas yang dapat memanjang hingga dua kali lipat untuk melancarkan tendangan bertubi-tubi.',
+    types: ['fighting'],
+    img: 'pokepics/hitmonlee.png',
+    stats: { HP: 50, ATK: 120, DEF: 53, SpA: 35, SpD: 110, SPD: 87 }
+  },
+  {
+    num: '#107',
+    name: 'Hitmonchan',
+    tagline: 'Petinju kelas dunia pemilik pukulan corkscrew berkecepatan suara.',
+    desc: 'Tinjunya bergerak memutar membelah udara begitu cepat hingga gesekannya mampu memicu percikan api dan pukulan tak kasat mata.',
+    types: ['fighting'],
+    img: 'pokepics/hitmonchan.png',
+    stats: { HP: 50, ATK: 105, DEF: 79, SpA: 35, SpD: 110, SPD: 76 }
+  },
+  {
+    num: '#108',
+    name: 'Lickitung',
+    tagline: 'Kadal berlidah elastis dua meter pembersih serbaguna.',
+    desc: 'Lidahnya memiliki panjang lebih dari dua meter dan bergerak lincah seperti tangan; air liurnya yang lengket menyebabkan mati rasa jika mengenai kulit mangsa.',
+    types: ['normal'],
+    img: 'pokepics/lickitung.png',
+    stats: { HP: 90, ATK: 55, DEF: 75, SpA: 60, SpD: 75, SPD: 30 }
+  },
+  {
+    num: '#109',
+    name: 'Koffing',
+    tagline: 'Balon gas polutan pembawa campuran senyawa beracun.',
+    desc: 'Tubuh tipisnya diisi campuran gas beracun yang sangat mudah meledak; ia kerap ditemukan melayang di area tempat pembuangan sampah dan pabrik kotor.',
+    types: ['poison'],
+    img: 'pokepics/koffing.png',
+    stats: { HP: 40, ATK: 65, DEF: 95, SpA: 60, SpD: 45, SPD: 35 }
+  },
+  {
+    num: '#110',
+    name: 'Weezing',
+    tagline: 'Reaktor gas polusi kembar penyaring udara kotor.',
+    desc: 'Terbentuk dari dua Koffing yang menyatu akibat paparan gas beracun; kedua tubuhnya saling memompa dan mencampur gas busuk sebelum meledakkannya.',
+    types: ['poison'],
+    img: 'pokepics/weezing.png',
+    stats: { HP: 65, ATK: 90, DEF: 120, SpA: 85, SpD: 70, SPD: 60 }
+  },
+  {
+    num: '#111',
+    name: 'Rhyhorn',
+    tagline: 'Badak berbaju zirah batu penyeruduk tanpa rem.',
+    desc: 'Tulang dan cangkangnya 1.000 kali lebih keras daripada tulang manusia, namun otaknya sangat kecil hingga ia sering lupa alasan mengapa ia mulai berlari menabrak.',
+    types: ['ground', 'rock'],
+    img: 'pokepics/rhyhorn.png',
+    stats: { HP: 80, ATK: 85, DEF: 95, SpA: 30, SpD: 30, SPD: 25 }
+  },
+  {
+    num: '#112',
+    name: 'Rhydon',
+    tagline: 'Pengebor batu purba tahan lelehan magma panas.',
+    desc: 'Merupakan Pokémon pertama yang pernah didesain oleh Ken Sugimori untuk franchise Pokémon; kulit tebalnya kebal terhadap lelehan lahar hingga 2.000°C.',
+    types: ['ground', 'rock'],
+    img: 'pokepics/rhydon.png',
+    stats: { HP: 105, ATK: 130, DEF: 120, SpA: 45, SpD: 45, SPD: 40 }
+  },
+  {
+    num: '#113',
+    name: 'Chansey',
+    tagline: 'Perawat penyayang pembawa telur nutrisi tinggi.',
+    desc: 'Telur di kantung perutnya sangat bergizi dan lezat hingga mampu memulihkan stamina Pokémon yang terluka parah dalam sekejap.',
+    types: ['normal'],
+    img: 'pokepics/chansey.png',
+    fav: true,
+    stats: { HP: 250, ATK: 5, DEF: 5, SpA: 35, SpD: 105, SPD: 50 }
+  },
+  {
+    num: '#114',
+    name: 'Tangela',
+    tagline: 'Gumpalan sulur biru misterius penutup identitas asli.',
+    desc: 'Seluruh tubuhnya tertutup jalinan sulur tanaman biru yang terus bergerak; sampai saat ini tidak ada ilmuwan yang tahu bagaimana rupa asli tubuh di balik sulurnya.',
+    types: ['grass'],
+    img: 'pokepics/tangela.png',
+    stats: { HP: 65, ATK: 55, DEF: 115, SpA: 100, SpD: 40, SPD: 60 }
+  },
+  {
+    num: '#115',
+    name: 'Kangaskhan',
+    tagline: 'Induk berkantung pelindung buah hati seumur hidup.',
+    desc: 'Anak di kantung perutnya baru akan mandiri setelah berusia 3 tahun; sang induk rela mempertaruhkan nyawanya demi melindungi anaknya dari serangan predator apa pun.',
+    types: ['normal'],
+    img: 'pokepics/kangaskhan.png',
+    stats: { HP: 105, ATK: 95, DEF: 80, SpA: 40, SpD: 80, SPD: 90 }
+  },
+  {
+    num: '#116',
+    name: 'Horsea',
+    tagline: 'Kuda laut penembak tinta hitam penstabil pusaran air.',
+    desc: 'Mengaitkan ekor melingkarnya ke terumbu karang agar tidak tersapu arus deras samudra saat menyemburkan tinta pekat untuk mengelabui musuh.',
+    types: ['water'],
+    img: 'pokepics/horsea.png',
+    stats: { HP: 30, ATK: 40, DEF: 70, SpA: 70, SpD: 25, SPD: 60 }
+  },
+  {
+    num: '#117',
+    name: 'Seadra',
+    tagline: 'Predator karang berduri tajam pembuat pusaran maut.',
+    desc: 'Duri di sekujur siripnya mengandung racun pelumpuh; ia berputar cepat untuk memicu pusaran air raksasa guna menjerat mangsa ke dalam jangkauannya.',
+    types: ['water'],
+    img: 'pokepics/seadra.png',
+    fav: true,
+    stats: { HP: 55, ATK: 65, DEF: 95, SpA: 95, SpD: 45, SPD: 85 }
+  },
+  {
+    num: '#118',
+    name: 'Goldeen',
+    tagline: 'Ikan mas anggun bertanduk perenang arus deras.',
+    desc: 'Dikenal sebagai "Ratu Air" karena sirip ekornya yang mengembang anggun seperti gaun pesta, namun tanduk di dahinya sanggup melubangi batu karang terkeras.',
+    types: ['water'],
+    img: 'pokepics/goldeen.png',
+    fav: true,
+    stats: { HP: 45, ATK: 67, DEF: 60, SpA: 35, SpD: 50, SPD: 63 }
+  },
+  {
+    num: '#119',
+    name: 'Seaking',
+    tagline: 'Pengebor sarang karang pelindung telur generasi baru.',
+    desc: 'Di musim bertelur, Seaking jantan dan betina menggunakan tanduk bornya untuk melubangi batu sungai demi membangun sarang aman bagi telur-telurnya.',
+    types: ['water'],
+    img: 'pokepics/seaking.png',
+    stats: { HP: 80, ATK: 92, DEF: 65, SpA: 65, SpD: 80, SPD: 68 }
+  },
+  {
+    num: '#120',
+    name: 'Staryu',
+    tagline: 'Bintang laut regenerasi penangkap sinyal galaksi malam.',
+    desc: 'Inti permata merah di tengah tubuhnya akan berkedip selaras dengan bintang di langit malam, dan ia sanggup menumbuhkan kembali seluruh tubuhnya jika inti tersebut utuh.',
+    types: ['water'],
+    img: 'pokepics/staryu.png',
+    fav: true,
+    stats: { HP: 30, ATK: 45, DEF: 55, SpA: 70, SpD: 55, SPD: 85 }
+  },
+  {
+    num: '#121',
+    name: 'Starmie',
+    tagline: 'Bintang kristal kosmis pemancar gelombang radio misterius.',
+    desc: 'Batu permata di intinya bersinar dalam tujuh warna pelangi berkilauan; masyarakat kuno percaya Starmie berasal dari peradaban luar angkasa.',
+    types: ['water', 'psychic'],
+    img: 'pokepics/starmie.png',
+    stats: { HP: 60, ATK: 75, DEF: 85, SpA: 100, SpD: 85, SPD: 115 }
+  },
+  {
+    num: '#122',
+    name: 'Mr. Mime',
+    tagline: 'Pantomim pencipta dinding transparan dari ujung jemari.',
+    desc: 'Mampu memadatkan molekul udara hanya dengan melambaikan ujung jarinya untuk menciptakan dinding penghalang kasat mata yang benar-benar padat.',
+    types: ['psychic', 'fairy'],
+    img: 'pokepics/mr-mime.png',
+    fav: true,
+    stats: { HP: 40, ATK: 45, DEF: 65, SpA: 100, SpD: 120, SPD: 90 }
+  },
+  {
+    num: '#123',
+    name: 'Scyther',
+    tagline: 'Ninja belalang bersabit ganda penebas secepat kilat.',
+    desc: 'Kedua tangannya berupa bilah sabit tajam yang mampu menebas batang pohon tebal dalam satu tebasan kilat saat ia melesat tanpa bayangan.',
+    types: ['bug', 'flying'],
+    img: 'pokepics/scyther.png',
+    fav: true,
+    stats: { HP: 70, ATK: 110, DEF: 80, SpA: 55, SpD: 80, SPD: 105 }
+  },
+  {
+    num: '#124',
+    name: 'Jynx',
+    tagline: 'Penari ritme es penghipnosis pengayun langkah anggun.',
+    desc: 'Berkomunikasi lewat gerakan tarian berirama unik; siapa pun yang melihat tariannya akan ikut menggerakkan tubuh dan bergoyang tanpa sadar.',
+    types: ['ice', 'psychic'],
+    img: 'pokepics/jynx.png',
+    fav: true,
+    stats: { HP: 65, ATK: 50, DEF: 35, SpA: 115, SpD: 95, SPD: 95 }
+  },
+  {
+    num: '#125',
+    name: 'Electabuzz',
+    tagline: 'Pembangkit listrik liar pemakan arus tegangan tinggi.',
+    desc: 'Kerap muncul di gardu transmisi listrik perkotaan saat badai petir melanda untuk memakan dan menimbun energi listrik langsung ke dalam tubuhnya.',
+    types: ['electric'],
+    img: 'pokepics/electabuzz.png',
+    stats: { HP: 65, ATK: 83, DEF: 57, SpA: 95, SpD: 85, SPD: 105 }
+  },
+  {
+    num: '#126',
+    name: 'Magmar',
+    tagline: 'Monster magma pembakar arena dengan suhu 1200 derajat.',
+    desc: 'Lahir di kawah gunung berapi aktif; seluruh tubuhnya diselimuti kobaran api oranye bersuhu 1.200°C yang menyembur dari setiap pori-pori kulitnya.',
+    types: ['fire'],
+    img: 'pokepics/magmar.png',
+    stats: { HP: 65, ATK: 95, DEF: 57, SpA: 100, SpD: 85, SPD: 93 }
+  },
+  {
+    num: '#127',
+    name: 'Pinsir',
+    tagline: 'Kumbang capit baja pencabik mangsa berkekuatan hidrolik.',
+    desc: 'Capit berduri di kepalanya memiliki daya jepit luar biasa yang sanggup meremukkan kayu gelondongan tebal dan melempar musuh seberat apa pun.',
+    types: ['bug'],
+    img: 'pokepics/pinsir.png',
+    stats: { HP: 65, ATK: 125, DEF: 100, SpA: 55, SpD: 70, SPD: 85 }
+  },
+  {
+    num: '#128',
+    name: 'Tauros',
+    tagline: 'Banteng liar berekor tiga penyeruduk tanpa henti.',
+    desc: 'Memecut punggungnya sendiri dengan ketiga ekornya untuk memompa adrenalin dan meningkatkan kecepatan lari serudukannya sebelum menabrak lawan.',
+    types: ['normal'],
+    img: 'pokepics/tauros.png',
+    stats: { HP: 75, ATK: 100, DEF: 95, SpA: 40, SpD: 70, SPD: 110 }
+  },
+  {
+    num: '#129',
+    name: 'Magikarp',
+    tagline: 'Ikan pemecah rekor lompatan terlemah di dunia.',
+    desc: 'Dikenal luas sebagai Pokémon paling lemah dan patetis, namun ia memiliki daya tahan luar biasa hingga mampu bertahan hidup di perairan yang paling tercemar sekalipun.',
+    types: ['water'],
+    img: 'pokepics/magikarp.png',
+    stats: { HP: 20, ATK: 10, DEF: 55, SpA: 15, SpD: 20, SPD: 80 }
+  },
+  {
+    num: '#130',
+    name: 'Gyarados',
+    tagline: 'Naga laut pembawa kehancuran dan amarah samudra.',
+    desc: 'Hasil lonjakan energi seluler dramatis dari Magikarp; begitu berevolusi, sel otaknya berubah total dan memicu amarah destruktif yang mampu memusnahkan kota.',
+    types: ['water', 'flying'],
+    img: 'pokepics/gyarados.png',
+    fav: true,
+    stats: { HP: 95, ATK: 125, DEF: 79, SpA: 60, SpD: 100, SPD: 81 }
+  },
+  {
+    num: '#131',
+    name: 'Lapras',
+    tagline: 'Feri samudra berhati lembut penyeberang lautan luas.',
+    desc: 'Memiliki kecerdasan tinggi hingga mampu memahami bahasa manusia; ia sangat suka mengangkut orang dan Pokémon lain melintasi lautan di atas punggungnya.',
+    types: ['water', 'ice'],
+    img: 'pokepics/lapras.png',
+    fav: true,
+    stats: { HP: 130, ATK: 85, DEF: 80, SpA: 85, SpD: 95, SPD: 60 }
+  },
+  {
+    num: '#132',
+    name: 'Ditto',
+    tagline: 'Gumpalan sel elastis peniru wujud dan kode genetik.',
+    desc: 'Mampu mengatur ulang struktur seluler tubuhnya secara instan untuk meniru wujud, kemampuan, dan move dari objek atau Pokémon apa pun yang dilihatnya.',
+    types: ['normal'],
+    img: 'pokepics/ditto.png',
+    fav: true,
+    stats: { HP: 48, ATK: 48, DEF: 48, SpA: 48, SpD: 48, SPD: 48 }
+  },
+  {
+    num: '#133',
+    name: 'Eevee',
+    tagline: 'Pokémon evolusi dengan potensi adaptasi genetik tanpa batas.',
+    desc: 'Memiliki struktur genetik yang tidak stabil sehingga mampu berevolusi menjadi berbagai wujud tergantung kondisi lingkungannya.',
+    types: ['normal'],
+    img: 'pokepics/eevee.png',
+    fav: false,
+    stats: { HP: 55, ATK: 55, DEF: 50, SpA: 45, SpD: 65, SPD: 55 }
+  },
+  {
+    num: '#134',
+    name: 'Vaporeon',
+    tagline: 'Sang penguasa air yang mampu menyatu dengan lautan.',
+    desc: 'Komposisi sel tubuhnya sangat mirip dengan molekul air, memungkinkannya melebur dan tak terlihat saat berada di dalam air.',
+    types: ['water'],
+    img: 'pokepics/vaporeon.png',
+    fav: false,
+    stats: { HP: 130, ATK: 65, DEF: 60, SpA: 110, SpD: 95, SPD: 65 }
+  },
+  {
+    num: '#135',
+    name: 'Jolteon',
+    tagline: 'Pelari kilat penghasil tegangan listrik ribuan volt.',
+    desc: 'Bulu-bulunya dapat berdiri kaku seperti jarum tajam saat melepaskan aliran listrik bertegangan tinggi hingga 10.000 volt.',
+    types: ['electric'],
+    img: 'pokepics/jolteon.png',
+    fav: false,
+    stats: { HP: 65, ATK: 65, DEF: 60, SpA: 110, SpD: 95, SPD: 130 }
+  },
+  {
+    num: '#136',
+    name: 'Flareon',
+    tagline: 'Pemilik kantung api dengan hembusan panas ekstrem.',
+    desc: 'Menyimpan kantung api internal yang mampu memanaskan suhu tubuhnya hingga mencapai 900°C sebelum menyemburkan api.',
+    types: ['fire'],
+    img: 'pokepics/flareon.png',
+    fav: false,
+    stats: { HP: 65, ATK: 130, DEF: 60, SpA: 95, SpD: 110, SPD: 65 }
+  },
+  {
+    num: '#137',
+    name: 'Porygon',
+    tagline: 'Pokémon buatan manusia pertama yang tersusun dari kode virtual.',
+    desc: 'Diciptakan sepenuhnya menggunakan pemrograman komputer canggih dan mampu bergerak bebas di dalam dunia maya (cyberspace).',
+    types: ['normal'],
+    img: 'pokepics/porygon.png',
+    fav: false,
+    stats: { HP: 65, ATK: 60, DEF: 70, SpA: 85, SpD: 75, SPD: 40 }
+  },
+  {
+    num: '#138',
+    name: 'Omanyte',
+    tagline: 'Moluska purba bercangkang spiral dari zaman prasejarah.',
+    desc: 'Pokémon kuno yang dibangkitkan dari Spiral Fossil, bergerak di laut purba dengan cara menggerakkan tentakelnya.',
+    types: ['rock', 'water'],
+    img: 'pokepics/omanyte.png',
+    fav: false,
+    stats: { HP: 35, ATK: 40, DEF: 100, SpA: 90, SpD: 55, SPD: 55 }
+  },
+  {
+    num: '#139',
+    name: 'Omastar',
+    tagline: 'Predator cangkang spiral dengan tentakel berdaya robek tinggi.',
+    desc: 'Cangkangnya yang berat dan keras diyakini menjadi salah satu penyebab kepunahannya di masa lalu karena menyulitkannya berburu.',
+    types: ['rock', 'water'],
+    img: 'pokepics/omastar.png',
+    fav: false,
+    stats: { HP: 70, ATK: 60, DEF: 125, SpA: 115, SpD: 70, SPD: 55 }
+  },
+  {
+    num: '#140',
+    name: 'Kabuto',
+    tagline: 'Fosil hidup berkulit keras pelindung diri di dasar laut.',
+    desc: 'Dihidupkan kembali dari Dome Fossil, ia bersembunyi di dasar laut sambil menggunakan mata cadangan di punggungnya.',
+    types: ['rock', 'water'],
+    img: 'pokepics/kabuto.png',
+    fav: false,
+    stats: { HP: 30, ATK: 80, DEF: 90, SpA: 55, SpD: 45, SPD: 55 }
+  },
+  {
+    num: '#141',
+    name: 'Kabutops',
+    tagline: 'Pemburu bawah air bersenjatakan sabit pemotong yang tajam.',
+    desc: 'Bentuk tubuhnya yang ramping membuatnya mampu berenang cepat untuk menebas mangsa dan menghisap cairan tubuhnya.',
+    types: ['rock', 'water'],
+    img: 'pokepics/kabutops.png',
+    fav: false,
+    stats: { HP: 60, ATK: 115, DEF: 105, SpA: 65, SpD: 70, SPD: 80 }
+  },
+  {
+    num: '#142',
+    name: 'Aerodactyl',
+    tagline: 'Raja langit prasejarah dengan taring pemburu yang ganas.',
+    desc: 'Direstorasi dari materi genetik yang terperangkap dalam Old Amber, terbang bebas di langit purba tanpa rasa takut.',
+    types: ['rock', 'flying'],
+    img: 'pokepics/aerodactyl.png',
+    fav: false,
+    stats: { HP: 80, ATK: 105, DEF: 65, SpA: 60, SpD: 75, SPD: 130 }
+  },
+  {
+    num: '#143',
+    name: 'Snorlax',
+    tagline: 'Raksasa pemalas dengan nafsu makan dan pertahanan luar biasa.',
+    desc: 'Sehari-harinya hanya makan ratusan kilogram makanan dan tidur, dengan sistem pencernaan kebal terhadap segala jenis racun.',
+    types: ['normal'],
+    img: 'pokepics/snorlax.png',
+    fav: false,
+    stats: { HP: 160, ATK: 110, DEF: 65, SpA: 65, SpD: 110, SPD: 30 }
+  },
+  {
+    num: '#144',
+    name: 'Articuno',
+    tagline: 'Burung legendaris pembawa badai salju dan hawa dingin abadi.',
+    desc: 'Salah satu dari trio burung legendaris Kanto yang mampu membekukan kelembapan udara saat mengepakkan sayap esnya yang megah.',
+    types: ['ice', 'flying'],
+    img: 'pokepics/articuno.png',
+    fav: false,
+    stats: { HP: 90, ATK: 85, DEF: 100, SpA: 95, SpD: 125, SPD: 85 }
+  },
+  {
+    num: '#145',
+    name: 'Zapdos',
+    tagline: 'Burung petir legendaris pengendali badai kilat musim panas.',
+    desc: 'Mampu memicu badai petir dahsyat hanya dengan mengepakkan sayapnya dan kerap muncul di balik awan badai hitam pekat.',
+    types: ['electric', 'flying'],
+    img: 'pokepics/zapdos.png',
+    fav: false,
+    stats: { HP: 90, ATK: 90, DEF: 85, SpA: 125, SpD: 90, SPD: 100 }
+  },
+  {
+    num: '#146',
+    name: 'Moltres',
+    tagline: 'Burung api legendaris pembawa kehangatan musim semi.',
+    desc: 'Legenda mengatakan bahwa kemunculannya menandakan datangnya musim semi awal, dengan sayap berkobar yang memancarkan cahaya terang.',
+    types: ['fire', 'flying'],
+    img: 'pokepics/moltres.png',
+    fav: false,
+    stats: { HP: 90, ATK: 100, DEF: 90, SpA: 125, SpD: 85, SPD: 90 }
+  },
+  {
+    num: '#147',
+    name: 'Dratini',
+    tagline: 'Naga misterius yang melepaskan kulit secara berkala.',
+    desc: 'Lama dianggap sebagai makhluk mitos belaka hingga akhirnya ditemukan koloni kecil yang hidup tersembunyi di perairan tenang.',
+    types: ['dragon'],
+    img: 'pokepics/dratini.png',
+    fav: false,
+    stats: { HP: 41, ATK: 64, DEF: 45, SpA: 50, SpD: 50, SPD: 50 }
+  },
+  {
+    num: '#148',
+    name: 'Dragonair',
+    tagline: 'Naga anggun pemancar aura pengendali cuaca.',
+    desc: 'Memiliki permata mistis di leher dan ekornya yang dapat memancarkan cahaya untuk mengubah kondisi cuaca secara instan.',
+    types: ['dragon'],
+    img: 'pokepics/dragonair.png',
+    fav: false,
+    stats: { HP: 61, ATK: 84, DEF: 65, SpA: 70, SpD: 70, SPD: 70 }
+  },
+  {
+    num: '#149',
+    name: 'Dragonite',
+    tagline: 'Penjaga samudra berhati mulia penolong pelaut yang karam.',
+    desc: 'Mampu terbang mengelilingi bumi hanya dalam 16 jam dan terkenal sering memandu kapal yang tersesat di tengah badai.',
+    types: ['dragon', 'flying'],
+    img: 'pokepics/dragonite.png',
+    fav: false,
+    stats: { HP: 91, ATK: 134, DEF: 95, SpA: 100, SpD: 100, SPD: 80 }
+  },
+  {
+    num: '#150',
+    name: 'Mewtwo',
+    tagline: 'Kloning genetik terkuat pembawa kekuatan psikis tak tertandingi.',
+    desc: 'Diciptakan melalui rekayasa genetik dari DNA Mew oleh para ilmuwan, menjadikannya salah satu petarung paling berbahaya di dunia Pokémon.',
+    types: ['psychic'],
+    img: 'pokepics/mewtwo.png',
+    fav: false,
+    stats: { HP: 106, ATK: 110, DEF: 90, SpA: 154, SpD: 90, SPD: 130 }
+  },
+  {
+    num: '#151',
+    name: 'Mew',
+    tagline: 'Leluhur mitikal yang menyimpan kode genetik seluruh Pokémon.',
+    desc: 'Dikatakan memiliki DNA dari setiap Pokémon yang pernah ada, sehingga ia mampu mempelajari semua jurus (moves) secara alami.',
+    types: ['psychic'],
+    img: 'pokepics/mew.png',
+    fav: false,
+    stats: { HP: 100, ATK: 100, DEF: 100, SpA: 100, SpD: 100, SPD: 100 }
+  },
+];
 
     /* TYPE THEMES — subtle pastel per type, color modifies blobs & accents */
     const TYPE_THEME = {
       all:      { a:'#2563eb', b:'#60a5fa', c:'#eff6ff', sh:'rgba(37,99,235,.28)' },
+      favorit:  { a:'#f59e0b', b:'#fde68a', c:'#fffbeb', sh:'rgba(245,158,11,.28)' },
       normal:   { a:'#9ca3af', b:'#d1d5db', c:'#f9fafb', sh:'rgba(156,163,175,.25)' },
       fire:     { a:'#f97316', b:'#fb923c', c:'#fff7ed', sh:'rgba(249,115,22,.25)' },
       water:    { a:'#3b82f6', b:'#7dd3fc', c:'#eff6ff', sh:'rgba(59,130,246,.25)' },
@@ -821,11 +2146,24 @@
       root.style.setProperty('--tsh', t.sh);
     }
 
+    // Urutkan berdasarkan angka di nomor Pokédex (mis. '#059' -> 59), dari terkecil.
+    // Dipakai di semua tab supaya urutan tampil selalu rapi walau di POKEMON
+    // datanya ditambahkan acak / ada nomor yang dilewati.
+    function byDexNumber(a, b) {
+      return parseInt(a.num.replace(/\D/g, ''), 10) - parseInt(b.num.replace(/\D/g, ''), 10);
+    }
+
     function renderGrid(type) {
       grid.innerHTML = '';
-      const list = type === 'all' ? POKEMON : POKEMON.filter(p => p.types.includes(type));
+      let list;
+      if (type === 'all') list = POKEMON;
+      else if (type === 'favorit') list = POKEMON.filter(p => p.fav);
+      else list = POKEMON.filter(p => p.types.includes(type));
+      list = list.slice().sort(byDexNumber);
+
       if (!list.length) {
-        grid.innerHTML = '<div class="empty-state"><span>🌸</span>Belum ada Pokémon tipe ini!</div>';
+        const msg = type === 'favorit' ? 'Belum ada Pokémon favorit yang ditandai!' : 'Belum ada Pokémon tipe ini!';
+        grid.innerHTML = `<div class="empty-state"><span>🌸</span>${msg}</div>`;
         return;
       }
       list.forEach((p, i) => {
@@ -835,6 +2173,7 @@
           <div class="card-num">${p.num}</div>
           <div class="card-badge">${p.rarity === 'legendary' ? '★ Legendary' : '✦ Mythical'}</div>
           <div class="card-art">
+            ${p.fav ? '<div class="card-fav">★</div>' : ''}
             <img src="${p.img}" alt="${p.name}" loading="lazy">
             <div class="fallback" style="display:none">${p.name}</div>
           </div>
@@ -869,9 +2208,11 @@
       modalImg.onerror = () => { modalImg.style.display='none'; modalFb.style.display='flex'; };
 
       modalArt.className = 'modal-art' + (p.rarity ? ' '+p.rarity : '');
-      modalBadge.innerHTML = p.rarity
+      const rarityBadge = p.rarity
         ? `<span class="modal-badge ${p.rarity}">${p.rarity==='legendary'?'★ Legendary':'✦ Mythical'}</span>`
         : '';
+      const favBadge = p.fav ? `<span class="modal-fav">★ Favorit</span>` : '';
+      modalBadge.innerHTML = favBadge + rarityBadge;
 
       modalNum.textContent = p.num;
       modalName.textContent = p.name;

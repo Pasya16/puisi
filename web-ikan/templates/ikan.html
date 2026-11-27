@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoIkan - 20 Spesies Ikan Lucu & Unik</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #010a15; color: #fff; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        .aquarium-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #0d3b66 0%, #001220 70%, #00050a 100%);
+        }
+        .sunrays {
+            position: absolute; top: -30%; left: 10%; width: 80%; height: 100%;
+            background: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 40px, transparent 40px, transparent 120px);
+            filter: blur(15px); animation: rayShimmer 8s ease-in-out infinite alternate;
+        }
+        @keyframes rayShimmer { 0% { transform: scaleX(1) rotate(-2deg); opacity: 0.6; } 100% { transform: scaleX(1.1) rotate(2deg); opacity: 0.9; } }
+
+        .seabed { position: absolute; bottom: 0; left: 0; width: 100%; height: 180px; pointer-events: none; z-index: 1; }
+        .coral-group { position: absolute; bottom: 0; width: 100%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 20px; }
+        .seaweed { width: 25px; height: 140px; background: linear-gradient(0deg, #0077b6 0%, #00f5d4 100%); border-radius: 50px 50px 0 0; opacity: 0.7; transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate; }
+        @keyframes sway { 0% { transform: rotate(-10deg); } 100% { transform: rotate(12deg); } }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%;
+            background: rgba(0, 30, 61, 0.85); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; color: #4cc9f0; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; padding: 0.5rem 1rem; border-radius: 20px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(76, 201, 240, 0.2); color: #4cc9f0; }
+
+        .container { max-width: 1300px; margin: 130px auto 80px auto; padding: 0 25px; position: relative; z-index: 2; }
+        .header-section { text-align: center; margin-bottom: 40px; }
+        .header-section h1 { font-size: 2.8rem; font-weight: 800; background: linear-gradient(135deg, #fff, #4cc9f0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-section p { color: #94a3b8; font-size: 1.1rem; margin-top: 8px; }
+
+        .fish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .fish-card {
+            background: rgba(0, 30, 61, 0.75); border: 1px solid rgba(76, 201, 240, 0.3); border-radius: 20px;
+            padding: 20px; backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            transition: all 0.3s ease; text-align: center; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .fish-card:hover { transform: translateY(-8px); border-color: #4cc9f0; box-shadow: 0 15px 35px rgba(76, 201, 240, 0.25); }
+        .img-wrapper { width: 100%; height: 180px; border-radius: 12px; overflow: hidden; margin-bottom: 15px; background: rgba(0,0,0,0.2); }
+        .fish-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .fish-card:hover img { transform: scale(1.08); }
+        
+        .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; }
+        .tag-tawar { background: rgba(76, 201, 240, 0.2); color: #4cc9f0; border: 1px solid rgba(76, 201, 240, 0.4); }
+        .tag-laut { background: rgba(247, 37, 133, 0.2); color: #f72585; border: 1px solid rgba(247, 37, 133, 0.4); }
+
+        .fish-card h3 { font-size: 1.3rem; color: #fff; margin-bottom: 8px; }
+        .fish-card p { color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; }
+
+        .fish { position: absolute; pointer-events: auto; cursor: pointer; user-select: none; will-change: transform, left, top; }
+        .fish img { width: 100%; height: auto; display: block; }
+        
+        .bubble { position: absolute; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1)); border-radius: 50%; pointer-events: none; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(105vh) scale(0.3); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="aquarium-bg" id="aquarium">
+        <div class="sunrays"></div>
+        <div class="seabed">
+            <div class="coral-group">
+                <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="../../bluesyaa/index.html" class="logo"><i class="fas fa-fish"></i> InfoIkan</a>
+        <ul class="nav-links">
+            <li><a href="../../bluesyaa/index.html">Puisyaa</a></li>
+            <li><a href="tips.html">Tips Merawat</a></li>
+            <li><a href="ikan.html" class="active">Jenis Ikan</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="tentang.html">Tentang</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="header-section">
+            <h1>20 Spesies Ikan Lucu & Unik</h1>
+            <p>Koleksi ikan air tawar dan laut berpenampilan menggemaskan dengan bentuk serta tingkah yang unik</p>
+        </div>
+
+        <div class="fish-grid">
+            <!-- 1 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/koki.jpg" alt="Ikan Koki Ranchu">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Koki Ranchu</h3>
+                    <p>Badannya bulat gempal tanpa sirip punggung dengan pipi tembam dan jambul di kepala yang bikin gerakan renangnya goyang-goyang gemas.</p>
+                </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/peapuffer.jpg" alt="Ikan Pea Puffer">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Pea Puffer (Buntal Mini)</h3>
+                    <p>Buntal air tawar terkecil seukuran kacang polong dengan mata bulat besar yang bisa melirik ke segala arah secara terpisah.</p>
+                </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/corydoras.jpg" alt="Ikan Corydoras Panda">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Corydoras Panda</h3>
+                    <p>Ikan dasar akuarium mungil berwarna putih dengan corak hitam di mata dan pangkal ekor yang persis seperti panda.</p>
+                </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/kuhli.jpg" alt="Ikan Kuhli Loach">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Kuhli Loach</h3>
+                    <p>Bentuknya mirip belut mini bergaris-garis hitam-kuning seperti ulat kecil yang suka menyembul dari sela batu dan tanaman.</p>
+                </div>
+            </div>
+
+            <!-- 5 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/glasscatfish.jpg" alt="Ikan Glass Catfish">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Glass Catfish</h3>
+                    <p>Tubuhnya transparan hampir tembus pandang seperti kaca hingga tulang belakang dan organ dalamnya terlihat jelas saat berenang.</p>
+                </div>
+            </div>
+
+            <!-- 6 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/elephantnose.jpg" alt="Ikan Elephant Nose">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Elephant Nose</h3>
+                    <p>Memiliki moncong memanjang unik mirip belalai gajah yang digunakan sebagai sensor untuk mencari makanan di dasar pasir.</p>
+                </div>
+            </div>
+
+            <!-- 7 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/platy.jpg" alt="Ikan Platy Mickey Mouse">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Platy Mickey Mouse</h3>
+                    <p>Ikan mungil berwarna cerah dengan pola tiga lingkaran hitam di pangkal ekornya yang persis membentuk siluet kepala Mickey Mouse.</p>
+                </div>
+            </div>
+
+            <!-- 8 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/boxfish.jpg" alt="Ikan Yellow Boxfish">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Yellow Boxfish</h3>
+                    <p>Saat masih kecil bentuknya persis kubus kuning cerah berbintik hitam dengan mulut mungil mencucu yang menggemaskan.</p>
+                </div>
+            </div>
+
+            <!-- 9 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/cowfish.jpg" alt="Ikan Longhorn Cowfish">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Longhorn Cowfish</h3>
+                    <p>Kerabat boxfish berbentuk kotak yang punya dua tanduk kecil di atas kepala, membuatnya terlihat seperti anak sapi melayang.</p>
+                </div>
+            </div>
+
+            <!-- 10 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/bluetang.jpg" alt="Ikan Blue Tang">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Blue Tang (Dory)</h3>
+                    <p>Ikan karang biru cerah dengan ekor kuning dan corak hitam yang terkenal lewat karakter Dory karena bentuk dan ekspresinya.</p>
+                </div>
+            </div>
+
+            <!-- 11 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/porcupinefish.jpg" alt="Ikan Porcupinefish">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Porcupinefish (Landak Laut)</h3>
+                    <p>Memiliki mata bulat besar seperti karakter kartun dan tubuh penuh duri panjang yang berdiri tegak saat mengembang.</p>
+                </div>
+            </div>
+
+            <!-- 12 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/gardeneel.jpg" alt="Ikan Garden Eel">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Garden Eel (Belut Taman)</h3>
+                    <p>Hidup berkelompok menancapkan ekornya di pasir dasar laut sehingga tampak seperti tanaman rumput yang bergoyang-goyang.</p>
+                </div>
+            </div>
+
+            <!-- 13 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/jawfish.jpg" alt="Ikan Yellowhead Jawfish">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Yellowhead Jawfish</h3>
+                    <p>Berkepala kuning cerah dengan badan putih mutiara; suka menggali lubang di pasir dan melongok keluar dengan mulut terbuka.</p>
+                </div>
+            </div>
+
+            <!-- 14 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/seadragon.jpg" alt="Ikan Leafy Seadragon">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Leafy Seadragon</h3>
+                    <p>Kerabat kuda laut yang seluruh tubuhnya ditumbuhi sirip mirip daun rumput laut sehingga tampak seperti tumbuhan melayang.</p>
+                </div>
+            </div>
+
+            <!-- 15 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/balloonram.jpg" alt="Ikan Balloon Ram">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Electric Blue Balloon Ram</h3>
+                    <p>Bentuk tubuhnya bulat pendek seperti balon mini berwarna biru elektrik berkilau dengan gerakan lincah yang menggemaskan.</p>
+                </div>
+            </div>
+
+            <!-- 16 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/hillstream.jpg" alt="Ikan Hillstream Loach">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Hillstream Loach</h3>
+                    <p>Badannya pipih mirip pari mini bermotif macan tutul yang suka menempel di kaca; dari bawah mulutnya terlihat seperti tersenyum.</p>
+                </div>
+            </div>
+
+            <!-- 17 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/louhan.jpg" alt="Ikan Louhan Bonsai">
+                </div>
+                <div>
+                    <span class="tag tag-tawar">Air Tawar</span>
+                    <h3>Ikan Louhan Bonsai</h3>
+                    <p>Versi tubuh pendek bulat dari Louhan dengan jenong besar di dahi yang aktif dan ekspresif mengikuti gerakan tangan.</p>
+                </div>
+            </div>
+
+            <!-- 18 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/mudskipper.jpg" alt="Ikan Mudskipper">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut / Payau</span>
+                    <h3>Ikan Mudskipper (Gelodok)</h3>
+                    <p>Ikan amfibi bermata menonjol di atas kepala yang bisa berjalan memakai sirip dadanya dan melompat-lompat lucu di lumpur.</p>
+                </div>
+            </div>
+
+            <!-- 19 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/frogfish.jpg" alt="Ikan Frogfish">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Frogfish (Ikan Katak)</h3>
+                    <p>Bertubuh gempal bertekstur seperti spons dengan sirip mirip kaki untuk berjalan merangkak pelan di dasar karang.</p>
+                </div>
+            </div>
+
+            <!-- 20 -->
+            <div class="fish-card">
+                <div class="img-wrapper">
+                    <img src="../pictures/blenny.jpg" alt="Ikan Bicolor Blenny">
+                </div>
+                <div>
+                    <span class="tag tag-laut">Air Laut</span>
+                    <h3>Ikan Bicolor Blenny</h3>
+                    <p>Ikan mungil berwajah ekspresif dengan alis kecil di atas mata yang gemar bersembunyi di lubang karang sambil melongok keluar.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const aquarium = document.getElementById('aquarium');
+        const fishImages = ['../static/images/ikan1.png','../static/images/ikan2.png','../static/images/ikan3.png','../static/images/ikan4.png','../static/images/ikan5.png'];
+        const fishes = [];
+
+        class Fish {
+            constructor() {
+                this.element = document.createElement('div');
+                this.element.className = 'fish';
+                const img = document.createElement('img');
+                img.src = fishImages[Math.floor(Math.random() * fishImages.length)];
+                img.onerror = () => { this.element.innerHTML = '🐠'; this.element.style.fontSize = '35px'; };
+                this.element.appendChild(img);
+
+                const depth = Math.random();
+                this.size = depth * 40 + 35;
+                this.element.style.width = `${this.size}px`;
+                this.element.style.opacity = depth * 0.5 + 0.5;
+
+                this.x = Math.random() * (window.innerWidth - this.size);
+                this.y = Math.random() * (window.innerHeight - 200);
+                this.speedX = (Math.random() - 0.5) * (depth * 2 + 1);
+                this.speedY = (Math.random() - 0.5) * 0.8;
+                this.updatePosition();
+
+                this.element.addEventListener('click', () => {
+                    this.speedX *= 3; this.speedY *= 3;
+                    setTimeout(() => { this.speedX /= 3; this.speedY /= 3; }, 1200);
+                });
+                aquarium.appendChild(this.element);
+            }
+            updatePosition() {
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+                this.element.style.transform = this.speedX > 0 ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+            swim() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x <= 0 || this.x >= window.innerWidth - this.size) this.speedX *= -1;
+                if (this.y <= 0 || this.y >= window.innerHeight - 180) this.speedY *= -1;
+                if (Math.random() < 0.006) { this.speedX = (Math.random() - 0.5) * 2; this.speedY = (Math.random() - 0.5) * 0.8; }
+                this.updatePosition();
+            }
+        }
+
+        for (let i = 0; i < 15; i++) fishes.push(new Fish());
+        function animate() { fishes.forEach(f => f.swim()); requestAnimationFrame(animate); }
+        animate();
+
+        // GELEMBUNG PRE-SPAWN
+        for(let i = 0; i < 25; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 16 + 6;
+            bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}vw`;
+            const duration = Math.random() * 6 + 4;
+            bubble.style.animationDuration = `${duration}s`;
+            bubble.style.animationDelay = `-${Math.random() * duration}s`;
+            aquarium.appendChild(bubble);
+        }
+    </script>
+</body>
+</html>

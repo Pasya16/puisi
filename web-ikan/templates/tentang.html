@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoIkan - Tentang</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #010a15;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Container Utama Background Akuarium */
+        .aquarium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #0d3b66 0%, #001220 70%, #00050a 100%);
+        }
+
+        /* Sinar Sunrays dari Atas Laut */
+        .sunrays {
+            position: absolute;
+            top: -30%;
+            left: 10%;
+            width: 80%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                105deg,
+                rgba(255, 255, 255, 0.05) 0px,
+                rgba(255, 255, 255, 0.05) 40px,
+                transparent 40px,
+                transparent 120px
+            );
+            filter: blur(15px);
+            transform-origin: top center;
+            animation: rayShimmer 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes rayShimmer {
+            0% { transform: scaleX(1) rotate(-2deg); opacity: 0.6; }
+            100% { transform: scaleX(1.1) rotate(2deg); opacity: 0.9; }
+        }
+
+        /* Ocean Bed / Dasar Laut & Karang */
+        .seabed {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            pointer-events: none;
+            z-index: 1;
+            background: linear-gradient(180deg, transparent 0%, rgba(2, 16, 31, 0.9) 100%);
+        }
+
+        .coral-group {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 20px;
+        }
+
+        .seaweed {
+            width: 25px;
+            height: 140px;
+            background: linear-gradient(0deg, #0077b6 0%, #00f5d4 100%);
+            border-radius: 50px 50px 0 0;
+            opacity: 0.7;
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate;
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.3);
+        }
+
+        .seaweed:nth-child(2n) {
+            height: 180px;
+            animation-duration: 5s;
+            animation-delay: 1s;
+            background: linear-gradient(0deg, #3a0ca3 0%, #4cc9f0 100%);
+        }
+
+        .seaweed:nth-child(3n) {
+            height: 110px;
+            animation-duration: 3.5s;
+            background: linear-gradient(0deg, #023e8a 0%, #7209b7 100%);
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-10deg) skewX(-3deg); }
+            100% { transform: rotate(12deg) skewX(3deg); }
+        }
+
+        /* Ubur-Ubur Glowing */
+        .jellyfish {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: rgba(247, 37, 133, 0.25);
+            border-radius: 50% 50% 35% 35%;
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.6), inset 0 0 10px rgba(255, 255, 255, 0.8);
+            animation: floatJelly 12s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .jellyfish::after {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 10px;
+            width: 30px;
+            height: 25px;
+            border-left: 2px dashed rgba(247, 37, 133, 0.6);
+            border-right: 2px dashed rgba(247, 37, 133, 0.6);
+        }
+
+        @keyframes floatJelly {
+            0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+            30% { opacity: 0.8; }
+            70% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) scale(1.1); opacity: 0; }
+        }
+
+        /* Navbar Sesuai Halaman Lain */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: rgba(0, 30, 61, 0.85);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4cc9f0;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+
+        /* Layout Main Content */
+        .container {
+            max-width: 1100px;
+            margin: 130px auto 80px auto;
+            padding: 0 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header Title */
+        .header-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header-section .badge-tag {
+            display: inline-block;
+            padding: 6px 18px;
+            background: rgba(76, 201, 240, 0.1);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+            border-radius: 30px;
+            color: #4cc9f0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .header-section h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #4cc9f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .header-section p {
+            color: #94a3b8;
+            font-size: 1.15rem;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(0, 30, 61, 0.75);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            backdrop-filter: blur(16px);
+            margin-bottom: 35px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.4s ease, transform 0.4s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(76, 201, 240, 0.6);
+            transform: translateY(-4px);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #4cc9f0, #7209b7, #f72585);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .card-title i {
+            color: #4cc9f0;
+            background: rgba(76, 201, 240, 0.15);
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 1.4rem;
+        }
+
+        .card-desc {
+            color: #cbd5e1;
+            font-size: 1.08rem;
+            line-height: 1.8;
+            margin-bottom: 14px;
+        }
+
+        .card-desc:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Highlights Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(76, 201, 240, 0.08);
+            border-color: rgba(76, 201, 240, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #4cc9f0;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Features/Benefits Grid */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .benefit-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-6px);
+            background: rgba(15, 32, 67, 0.6);
+            border-color: #4cc9f0;
+            box-shadow: 0 10px 25px rgba(76, 201, 240, 0.15);
+        }
+
+        .benefit-card i {
+            font-size: 2rem;
+            color: #4cc9f0;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .benefit-card h3 {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .benefit-card p {
+            font-size: 0.92rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* Element Ikan Berenang */
+        .fish {
+            position: absolute;
+            pointer-events: auto;
+            cursor: pointer;
+            user-select: none;
+            will-change: transform, left, top;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+            transition: filter 0.3s;
+        }
+
+        .fish:hover {
+            filter: drop-shadow(0 0 12px #4cc9f0);
+        }
+
+        .fish img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Bubble Air */
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1));
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.2); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.7; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Layered Aquarium Background -->
+    <div class="aquarium-bg" id="aquarium">
+        <div class="sunrays"></div>
+        
+        <!-- Glowing Jellyfish -->
+        <div class="jellyfish" style="left: 15%; animation-duration: 15s; animation-delay: 0s;"></div>
+        <div class="jellyfish" style="left: 75%; animation-duration: 18s; animation-delay: 4s;"></div>
+
+        <!-- Seabed Coral & Plants -->
+        <div class="seabed">
+            <div class="coral-group">
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+                <div class="seaweed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigasi Utama -->
+    <nav class="navbar">
+        <a href="home.html" class="logo"><i class="fas fa-fish"></i> InfoIkan</a>
+        <ul class="nav-links">
+            <li><a href="../../bluesyaa/index.html">Puisyaa</a></li>
+            <li><a href="tips.html">Tips Merawat</a></li>
+            <li><a href="ikan.html">Jenis Ikan</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="tentang.html" class="active">Tentang</a></li>
+        </ul>
+    </nav>
+
+    <!-- Content Utama -->
+    <div class="container">
+        
+        <div class="header-section">
+            <span class="badge-tag">Catatan & Referensi</span>
+            <h1>Tentang InfoIkan</h1>
+            <p>Kumpulan catatan dasar, profil ikan hias, dan panduan perawatan akuarium sederhana yang dikemas dengan tampilan visual bertema bawah air.</p>
+        </div>
+
+        <!-- Card 1: Latar Belakang -->
+        <div class="glass-card">
+            <div class="card-title">
+                <i class="fas fa-water"></i>
+                <h2>Latar Belakang Proyek</h2>
+            </div>
+            <p class="card-desc">
+                <strong>InfoIkan</strong> dibuat sebagai proyek web personal yang merangkum informasi dasar seputar pemeliharaan ikan hias air tawar. Tujuannya sederhana: menyajikan catatan perawatan yang ringkas dan mudah dibaca, terutama bagi pemula yang baru mulai memelihara ikan di wadah kecil maupun akuarium meja.
+            </p>
+            <p class="card-desc">
+                Selain memuat rangkuman materi, halaman ini juga menjadi ruang eksplorasi desain antarmuka bertema akuarium interaktif menggunakan HTML, CSS, dan JavaScript murni.
+            </p>
+
+            <!-- Ringkasan Isi Halaman -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number">10</div>
+                    <div class="stat-label">Tips Perawatan Dasar</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Menu Navigasi Utama</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Web Statis Interaktif</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Apa yang Ada di Dalamnya -->
+        <div class="glass-card">
+            <div class="card-title">
+                <i class="fas fa-layer-group"></i>
+                <h2>Apa yang Bisa Ditemukan di Sini?</h2>
+            </div>
+            <div class="benefits-grid">
+                
+                <div class="benefit-card">
+                    <i class="fas fa-fish"></i>
+                    <h3>Profil Jenis Ikan</h3>
+                    <p>Ringkasan karakteristik beberapa jenis ikan hias populer beserta kebutuhan lingkungannya.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <i class="fas fa-tint"></i>
+                    <h3>Panduan Perawatan</h3>
+                    <p>Langkah-langkah praktis menjaga kualitas air, pemberian pakan, dan perawatan filter rutin.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <i class="fas fa-images"></i>
+                    <h3>Galeri Visual</h3>
+                    <p>Kumpulan dokumentasi dan referensi visual bertema ikan hias serta tata letak akuarium.</p>
+                </div>
+
+                <div class="benefit-card">
+                    <i class="fas fa-code"></i>
+                    <h3>Suasana Interaktif</h3>
+                    <p>Latar belakang animasi ikan dan gelembung air ringan yang bisa diklik langsung di layar.</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const aquarium = document.getElementById('aquarium');
+
+        // Asset Ikan
+        const fishImages = [
+            '../static/images/ikan1.png',
+            '../static/images/ikan2.png',
+            '../static/images/ikan3.png',
+            '../static/images/ikan4.png',
+            '../static/images/ikan5.png'
+        ];
+
+        const fishCount = 16;
+        const fishes = [];
+
+        class Fish {
+            constructor() {
+                this.element = document.createElement('div');
+                this.element.className = 'fish';
+                
+                const img = document.createElement('img');
+                img.src = fishImages[Math.floor(Math.random() * fishImages.length)];
+                
+                img.onerror = () => {
+                    this.element.innerHTML = '🐠';
+                    this.element.style.fontSize = '35px';
+                };
+
+                this.element.appendChild(img);
+
+                // Variasi Ukuran & Depth
+                const depth = Math.random();
+                this.size = depth * 40 + 35;
+                this.element.style.width = `${this.size}px`;
+                this.element.style.opacity = depth * 0.5 + 0.5;
+
+                // Posisi Awal Acak
+                this.x = Math.random() * (window.innerWidth - this.size);
+                this.y = Math.random() * (window.innerHeight - 200);
+                
+                // Kecepatan
+                this.speedX = (Math.random() - 0.5) * (depth * 2 + 1);
+                this.speedY = (Math.random() - 0.5) * 0.8;
+
+                this.updatePosition();
+
+                // Interaksi Klik
+                this.element.addEventListener('click', () => {
+                    this.speedX *= 3;
+                    this.speedY *= 3;
+                    setTimeout(() => {
+                        this.speedX /= 3;
+                        this.speedY /= 3;
+                    }, 1200);
+                });
+
+                aquarium.appendChild(this.element);
+            }
+
+            updatePosition() {
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+
+                if (this.speedX > 0) {
+                    this.element.style.transform = 'scaleX(-1)';
+                } else {
+                    this.element.style.transform = 'scaleX(1)';
+                }
+            }
+
+            swim() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x <= 0 || this.x >= window.innerWidth - this.size) {
+                    this.speedX *= -1;
+                }
+                if (this.y <= 0 || this.y >= window.innerHeight - 180) {
+                    this.speedY *= -1;
+                }
+
+                if (Math.random() < 0.006) {
+                    this.speedX = (Math.random() - 0.5) * 2;
+                    this.speedY = (Math.random() - 0.5) * 0.8;
+                }
+
+                this.updatePosition();
+            }
+        }
+
+        // Spawn Ikan
+        for (let i = 0; i < fishCount; i++) {
+            fishes.push(new Fish());
+        }
+
+        function animate() {
+            fishes.forEach(fish => fish.swim());
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // Generator Gelembung Air
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 16 + 6;
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${Math.random() * 100}vw`;
+            bubble.style.animationDuration = `${Math.random() * 6 + 4}s`;
+            aquarium.appendChild(bubble);
+
+            setTimeout(() => { bubble.remove(); }, 10000);
+        }
+
+        setInterval(createBubble, 450);
+
+        // Responsive Resize
+        window.addEventListener('resize', () => {
+            fishes.forEach(fish => {
+                if (fish.x > window.innerWidth) fish.x = window.innerWidth - fish.size;
+                if (fish.y > window.innerHeight - 180) fish.y = window.innerHeight - 180;
+            });
+        });
+    </script>
+</body>
+</html>

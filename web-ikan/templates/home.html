@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfoIkan - Beranda</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #010a15; color: #fff; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        .aquarium-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #0d3b66 0%, #001220 70%, #00050a 100%);
+        }
+
+        .sunrays {
+            position: absolute; top: -30%; left: 10%; width: 80%; height: 100%;
+            background: repeating-linear-gradient(105deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 40px, transparent 40px, transparent 120px);
+            filter: blur(15px); animation: rayShimmer 8s ease-in-out infinite alternate;
+        }
+        @keyframes rayShimmer { 0% { transform: scaleX(1) rotate(-2deg); opacity: 0.6; } 100% { transform: scaleX(1.1) rotate(2deg); opacity: 0.9; } }
+
+        .seabed {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 180px;
+            pointer-events: none; z-index: 1; background: linear-gradient(180deg, transparent 0%, rgba(2, 16, 31, 0.9) 100%);
+        }
+        .coral-group { position: absolute; bottom: 0; width: 100%; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 20px; }
+        .seaweed {
+            width: 25px; height: 140px; background: linear-gradient(0deg, #0077b6 0%, #00f5d4 100%);
+            border-radius: 50px 50px 0 0; opacity: 0.7; transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate; box-shadow: 0 0 15px rgba(0, 245, 212, 0.3);
+        }
+        .seaweed:nth-child(2n) { height: 180px; animation-duration: 5s; background: linear-gradient(0deg, #3a0ca3 0%, #4cc9f0 100%); }
+        @keyframes sway { 0% { transform: rotate(-10deg); } 100% { transform: rotate(12deg); } }
+
+        .jellyfish {
+            position: absolute; width: 50px; height: 50px; background: rgba(247, 37, 133, 0.25);
+            border-radius: 50% 50% 35% 35%; box-shadow: 0 0 20px rgba(247, 37, 133, 0.6); animation: floatJelly 14s ease-in-out infinite;
+        }
+        @keyframes floatJelly { 0% { transform: translateY(100vh); opacity: 0; } 50% { opacity: 0.8; } 100% { transform: translateY(-20vh); opacity: 0; } }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 5%;
+            background: rgba(0, 30, 61, 0.85); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .logo { font-size: 1.8rem; font-weight: bold; color: #4cc9f0; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; padding: 0.5rem 1rem; border-radius: 20px; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { background: rgba(76, 201, 240, 0.2); color: #4cc9f0; }
+
+        .hero-container {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 0 20px; position: relative; z-index: 2;
+        }
+        .hero-card {
+            background: rgba(0, 30, 61, 0.75); border: 1px solid rgba(76, 201, 240, 0.3);
+            border-radius: 24px; padding: 50px 40px; backdrop-filter: blur(16px); max-width: 800px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .hero-title {
+            font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #fff 0%, #4cc9f0 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px;
+        }
+        .hero-desc { color: #cbd5e1; font-size: 1.2rem; line-height: 1.8; margin-bottom: 30px; }
+        .btn-explore {
+            display: inline-block; padding: 14px 32px; background: linear-gradient(135deg, #4cc9f0, #4361ee);
+            color: #fff; text-decoration: none; font-weight: 700; border-radius: 30px;
+            box-shadow: 0 0 20px rgba(76, 201, 240, 0.4); transition: 0.3s ease;
+        }
+        .btn-explore:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(76, 201, 240, 0.7); }
+
+        .fish { position: absolute; pointer-events: auto; cursor: pointer; user-select: none; will-change: transform, left, top; }
+        .fish img { width: 100%; height: auto; display: block; }
+        .bubble { position: absolute; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1)); border-radius: 50%; pointer-events: none; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(105vh) scale(0.3); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="aquarium-bg" id="aquarium">
+        <div class="sunrays"></div>
+        <div class="jellyfish" style="left: 20%;"></div>
+        <div class="seabed">
+            <div class="coral-group">
+                <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <a href="../../bluesyaa/index.html" class="logo"><i class="fas fa-fish"></i> InfoIkan</a>
+        <ul class="nav-links">
+            <li><a href="../../bluesyaa/index.html">Puisyaa</a></li>
+            <li><a href="tips.html">Tips Merawat</a></li>
+            <li><a href="ikan.html">Jenis Ikan</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="tentang.html">Tentang</a></li>
+        </ul>
+    </nav>
+
+    <div class="hero-container">
+        <div class="hero-card">
+            <h1 class="hero-title">Selamat Datang di InfoIkan</h1>
+            <p class="hero-desc">Jelajahi keajaiban ekosistem bawah laut, temukan beragam jenis ikan hias cantik, dan dapatkan panduan perawatan terbaik langsung dari para ahli.</p>
+            <a href="ikan.html" class="btn-explore"><i class="fas fa-compass"></i> Mulai Eksplorasi</a>
+        </div>
+    </div>
+
+    <script>
+        const aquarium = document.getElementById('aquarium');
+        const fishImages = ['../static/images/ikan1.png','../static/images/ikan2.png','../static/images/ikan3.png','../static/images/ikan4.png','../static/images/ikan5.png'];
+        const fishes = [];
+
+        class Fish {
+            constructor() {
+                this.element = document.createElement('div');
+                this.element.className = 'fish';
+                const img = document.createElement('img');
+                img.src = fishImages[Math.floor(Math.random() * fishImages.length)];
+                img.onerror = () => { this.element.innerHTML = '🐠'; this.element.style.fontSize = '35px'; };
+                this.element.appendChild(img);
+
+                const depth = Math.random();
+                this.size = depth * 40 + 35;
+                this.element.style.width = `${this.size}px`;
+                this.element.style.opacity = depth * 0.5 + 0.5;
+
+                this.x = Math.random() * (window.innerWidth - this.size);
+                this.y = Math.random() * (window.innerHeight - 200);
+                this.speedX = (Math.random() - 0.5) * (depth * 2 + 1);
+                this.speedY = (Math.random() - 0.5) * 0.8;
+                this.updatePosition();
+
+                this.element.addEventListener('click', () => {
+                    this.speedX *= 3; this.speedY *= 3;
+                    setTimeout(() => { this.speedX /= 3; this.speedY /= 3; }, 1200);
+                });
+                aquarium.appendChild(this.element);
+            }
+            updatePosition() {
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+                this.element.style.transform = this.speedX > 0 ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+            swim() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x <= 0 || this.x >= window.innerWidth - this.size) this.speedX *= -1;
+                if (this.y <= 0 || this.y >= window.innerHeight - 180) this.speedY *= -1;
+                if (Math.random() < 0.006) { this.speedX = (Math.random() - 0.5) * 2; this.speedY = (Math.random() - 0.5) * 0.8; }
+                this.updatePosition();
+            }
+        }
+
+        for (let i = 0; i < 15; i++) fishes.push(new Fish());
+        function animate() { fishes.forEach(f => f.swim()); requestAnimationFrame(animate); }
+        animate();
+
+        // GELEMBUNG LANGSUNG RAMAI DARI AWAL (PRE-SPAWN)
+        function spawnInitialBubbles() {
+            for(let i = 0; i < 25; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 16 + 6;
+                bubble.style.width = `${size}px`; bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}vw`;
+                
+                const duration = Math.random() * 6 + 4;
+                bubble.style.animationDuration = `${duration}s`;
+                bubble.style.animationDelay = `-${Math.random() * duration}s`; // Negatif delay bikin gelembung udah melayang sejak awal!
+                aquarium.appendChild(bubble);
+            }
+        }
+        spawnInitialBubbles();
+    </script>
+</body>
+</html>

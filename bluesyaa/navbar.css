@@ -1,0 +1,65 @@
+/* ─── NAVBAR (shared — jangan diduplikat ke file lain, cukup <link> ke sini) ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  padding: 26px 56px;
+  display: flex; justify-content: space-between; align-items: center;
+  z-index: 500;
+  transition: padding .4s, background .4s, border-color .4s;
+}
+
+nav.solid {
+  padding: 16px 56px;
+  background: rgba(240,244,250,.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(123,158,194,.2);
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 1.3em; font-style: italic; font-weight: 300;
+  color: var(--ink); text-decoration: none; letter-spacing: 2px;
+}
+
+.nav-links { display: flex; gap: 40px; list-style: none; }
+
+.nav-links a {
+  font-size: .7em; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(42,51,71,.45); text-decoration: none;
+  position: relative; transition: color .3s;
+}
+
+.nav-links a::after {
+  content: ''; position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1px;
+  background: var(--rose, var(--blue));
+  transition: width .4s ease;
+}
+
+.nav-links a:hover, .nav-links a.active { color: var(--ink); }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+.menu-btn {
+  display: none; background: none;
+  border: 1px solid rgba(42,51,71,.2);
+  color: var(--ink); padding: 7px 14px;
+  font-size: .7em; letter-spacing: 2px; text-transform: uppercase;
+  cursor: none;
+}
+
+@media (max-width: 768px) {
+  nav { padding: 18px 24px; }
+  nav.solid { padding: 14px 24px; }
+  .nav-links {
+    position: fixed; inset: 0;
+    background: rgba(240,244,250,.98);
+    flex-direction: column; justify-content: center; align-items: center;
+    gap: 36px;
+    transform: translateX(100%);
+    transition: transform .5s cubic-bezier(.76,0,.24,1);
+    z-index: 490;
+  }
+  .nav-links.open { transform: translateX(0); }
+  .nav-links a { font-size: .9em; letter-spacing: 4px; color: rgba(42,51,71,.55); }
+  .menu-btn { display: block; cursor: pointer; }
+}

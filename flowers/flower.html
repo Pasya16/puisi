@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taman Bunga ASCII - Vas Mekar</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#161c3a;--bg2:#05060a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 45%,var(--bg1) 0%,var(--bg2) 85%);display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:'JetBrains Mono',ui-monospace,monospace;touch-action:none;color:#f8fafc}
+canvas{display:block;width:min(100vw,calc(88vh*.994));aspect-ratio:1050/1056;filter:drop-shadow(0 0 9px rgba(255,150,205,.3));cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));font-size:11px;opacity:.5;letter-spacing:.08em}
+.controls{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 10px;z-index:10}
+button{background:rgba(255,255,255,.08);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);color:#f8fafc;font:inherit;font-size:12px;padding:9px 16px;border-radius:99px;cursor:pointer;transition:all .2s}
+button:hover{background:#ff85b3;border-color:#ff85b3;color:#05060a}
+</style>
+</head>
+<body>
+<div class="hint">seret untuk memutar</div>
+<canvas id="c"></canvas>
+<div class="controls">
+<button id="bT">🎀 Ganti Tema</button>
+<button id="bC">🔤 Karakter: Campur</button>
+<button id="bB">🌸 Mekar Lagi</button>
+<button id="bP">⏯️ Pause / Play</button>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const C=150,R=96,CW=7,CH=11,W=C*CW,H=R*CH,DPR=Math.min(window.devicePixelRatio||1,1.5);
+cv.width=W*DPR;cv.height=H*DPR;ctx.scale(DPR,DPR);
+ctx.font='bold 11px "JetBrains Mono",ui-monospace,monospace';ctx.textBaseline='top';
+const TAU=Math.PI*2,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+/* ---------- TEMA ---------- */
+const T=[
+{bg:['#161c3a','#05060a'],pals:[['#ff7aa8','#ffd6e6'],['#6fb4ff','#d4ecff'],['#c795ff','#efdcff'],['#ffc94d','#fff3b0'],['#ff9a7a','#ffe0d0'],['#6fe3b8','#d2fff0'],['#ff8fd8','#ffe0f6'],['#9aa8ff','#e3e7ff']],core:'#ffd84d',coreD:'#b86a32',stem:'#5fe196',leaf:'#4fd9a0',leaf2:'#8af0c0',vase:'#91cdff',vase2:'#c9a8ff',rim:'#e1f5ff',floor:'#7aa6ff'},
+{bg:['#2d1236','#08030a'],pals:[['#ff5f87','#ffc4d4'],['#ff9a52','#ffe0b8'],['#ffd84d','#fff6b8'],['#ff7ad9','#ffd9f3'],['#b87aff','#ecdcff'],['#ff6b6b','#ffd0d0'],['#ffb36b','#fff0d6'],['#7ad7ff','#d9f4ff']],core:'#fff0a0',coreD:'#a04a30',stem:'#7fe0a0',leaf:'#5fd08a',leaf2:'#a8f5c0',vase:'#d9b8ff',vase2:'#ffb8d9',rim:'#fff0fa',floor:'#ff9ad0'},
+{bg:['#0a2a33','#02070a'],pals:[['#5ff0d0','#d0fff4'],['#6fb4ff','#d8ecff'],['#b08cff','#eadfff'],['#ff8fd0','#ffe0f2'],['#ffe36b','#fff8c4'],['#8affa0','#e0ffe6'],['#7ae0ff','#dcf6ff'],['#ffaa8f','#ffe3d8']],core:'#ffe57a',coreD:'#7a5a2a',stem:'#4fd08a',leaf:'#3fc28f',leaf2:'#8af5c8',vase:'#7ae0ff',vase2:'#a8ffe0',rim:'#e0fff8',floor:'#5fe0d0'}
+];
+T.forEach(t=>{t.pals=t.pals.map(p=>p.map(hex));['core','coreD','stem','leaf','leaf2','vase','vase2','rim','floor'].forEach(k=>t[k]=hex(t[k]))});
+const WP=[hex('#eef1ff'),hex('#ffffff')];
+/* karakter campuran huruf+angka, disusun dari tipis ke tebal */
+const LV=[
+['.\'`,',':;-~','ilI!1','tfrjc7','xnuvzs3','oaeCL2','OQGUS5','0869BR','&%MW@#'],
+['.\'`,',':;-~','ilIjt','frcxn','uvzso','aeCLY','OQGUSD','BRKgpd','&MWNH@'],
+['.,:;','\'`-~','1i|l7','t/3zc','25so?','49Z$e','6803','8%0&','8@#%0']
+];
+const CMN=['Campur','Huruf','Angka'];
+
+/* ---------- PARTIKEL ---------- */
+const P=[[],[],[],[],[],[],[],[],[],[]];
+/* x,y,z,nx,ny,nz,jenis,bunga,blend,palet. jenis: 0 kelopak,1 emas,2 inti gelap,3 batang,4 daun,5 vas,6 pita vas,7 lantai,9 tulang daun */
+const add=(...a)=>{for(let i=0;i<10;i++)P[i].push(a[i])};
+const FC=[];
+
+/* vas */
+for(let v=0;v<=1;v+=.007){
+ const y=.16+v*1.12;let r;
+ if(v<.2)r=.27-Math.sin(v/.2*Math.PI/2)*.10;
+ else if(v<.8)r=.17+Math.sin((v-.2)/.6*Math.PI)*.23;
+ else r=.17+(v-.8)/.2*.05;
+ const band=v<.03||v>.97||Math.abs(v-.5)<.012||Math.abs(v-.33)<.007||Math.abs(v-.72)<.007;
+ for(let i=0;i<110;i++){const t=i/110*TAU,c=Math.cos(t),s=Math.sin(t),rb=r*(1+.025*Math.cos(t*14));add(c*rb,y,s*rb,c,0,s,band?6:5,-1,v,0)}
+}
+/* lantai bercahaya */
+for(let r=.32;r<1.2;r+=.045){const n=Math.ceil(r*52);for(let i=0;i<n;i++){if(rnd()<.4)continue;const t=i/n*TAU;add(Math.cos(t)*r,1.3,Math.sin(t)*r,0,-1,0,7,-1,r,0)}}
+/* daun mahkota */
+for(let l=0;l<14;l++){
+ const az=l/14*TAU+.2,o=[Math.sin(az),-Math.cos(az)],s=[Math.cos(az),Math.sin(az)];
+ const L=.36+rnd()*.2,Hh=.12+rnd()*.2,sag=.1+rnd()*.25,Wd=.075+rnd()*.03;
+ for(let t=0;t<=1.001;t+=.05){const hr=.12+t*L,yy=.17-Math.sin(t*Math.PI*.55)*Hh+t*t*sag,wd=Math.pow(Math.sin(t*Math.PI),.8)*Wd;
+  for(let w=-1;w<=1.001;w+=.25)add(o[0]*hr+s[0]*w*wd,yy,o[1]*hr+s[1]*w*wd,0,-1,0,Math.abs(w)<.2?9:4,-1,t,0)}
+}
+/* batang melengkung dari bibir vas */
+function stem(B,az){
+ const P0=[Math.sin(az)*.12,.17,-Math.cos(az)*.12],P1=[P0[0]+(B[0]-P0[0])*.12,P0[1]+(B[1]-P0[1])*.7,P0[2]+(B[2]-P0[2])*.12];
+ for(let i=0;i<=40;i++){const t=i/40,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;
+  const x=a*P0[0]+b*P1[0]+c*B[0],y=a*P0[1]+b*P1[1]+c*B[1],z=a*P0[2]+b*P1[2]+c*B[2];
+  add(x,y,z,0,-1,0,3,-1,t,0);add(x+.012,y,z,1,0,0,3,-1,t,0);add(x,y,z+.012,0,0,1,3,-1,t,0)}
+}
+/* bentuk kelopak: [jumlah, fase, f(t,w)->[radius, angkat, lebar]] */
+const rose=(r0,r1,o,cu,w)=>t=>{const r=r0+t*(r1-r0);return[r,-Math.cos(t*o)*r*.62+Math.pow(t,2.3)*cu,Math.sin(t*Math.PI)*w]};
+const SH={
+ rose:{core:1,L:[[5,0,rose(.03,.13,.5,.02,.5)],[7,.4,rose(.07,.22,.95,.06,.45)],[9,.2,rose(.12,.32,1.3,.11,.4)],[10,.7,rose(.17,.4,1.55,.16,.36)]]},
+ daisy:{core:2,L:[[16,0,t=>[.09+t*.28,t*t*.06-.02,Math.sin(t*Math.PI)*.15]]]},
+ lily:{core:1,L:[[6,0,t=>[.04+Math.sin(t*Math.PI*.65)*.35,-Math.sin(t*Math.PI*.75)*.26+Math.pow(t,2.5)*.14,Math.sin(t*Math.PI)*.34]]]},
+ tulip:{core:0,L:[[3,0,t=>[.04+Math.sin(t*Math.PI*.55)*.2,-t*.34,Math.sin(t*Math.PI*.9)*.55]],[3,.5,t=>[.02+Math.sin(t*Math.PI*.5)*.15,-t*.3-.03,Math.sin(t*Math.PI*.9)*.6]]]},
+ cosmos:{core:2,L:[[8,0,(t,w)=>[.05+t*.33,t*t*.1+(Math.abs(w)>.8&&t>.85?-.02:0),Math.sin(t*Math.PI*.9)*.27]]]},
+ poppy:{core:3,L:[[5,0,(t,w)=>[.04+t*.32,-.1*Math.sin(t*Math.PI*.8)+Math.sin(w*5+t*8)*.012*t,Math.sin(t*Math.PI*.85)*.55]],[4,.4,(t,w)=>[.03+t*.22,-.14*Math.sin(t*Math.PI*.8)+Math.sin(w*5+t*8)*.01*t,Math.sin(t*Math.PI*.85)*.6]]]}
+};
+function bloom(azD,r,y,elD,s,shape,pi){
+ const az=azD*Math.PI/180,el=elD*Math.PI/180,ce=Math.cos(el);
+ const d=[ce*Math.sin(az),-Math.sin(el),-ce*Math.cos(az)],c=[r*Math.sin(az),y,-r*Math.cos(az)],id=FC.push(c)-1;
+ const a=Math.abs(d[0])<.9?[1,0,0]:[0,0,1];
+ let e1=[d[1]*a[2]-d[2]*a[1],d[2]*a[0]-d[0]*a[2],d[0]*a[1]-d[1]*a[0]];const m=Math.hypot(...e1);e1=e1.map(q=>q/m);
+ const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];
+ const Wd=(x,yy,z)=>[x*e1[0]-yy*d[0]+z*e2[0],x*e1[1]-yy*d[1]+z*e2[1],x*e1[2]-yy*d[2]+z*e2[2]];
+ const put=(o,n,k,bl)=>add(c[0]+o[0],c[1]+o[1],c[2]+o[2],n[0],n[1],n[2],k,id,bl,pi);
+ stem([c[0]-d[0]*.06*s,c[1]-d[1]*.06*s,c[2]-d[2]*.06*s],az);
+ const sh=SH[shape],core=sh.core,up=Wd(0,-1,0);
+ if(core===1){for(let q=0;q<6;q++){const t=q/6*TAU;for(let h=0;h<=.17;h+=.03)put(Wd(Math.cos(t)*h*.4*s,-h*s,Math.sin(t)*h*.4*s),up,1,1)}}
+ if(core>=2){const pr=(core===3?.07:.1)*s;
+  for(let ph=0;ph<=Math.PI*.55;ph+=.2)for(let t=0;t<TAU;t+=.32)put(Wd(pr*Math.sin(ph)*Math.cos(t),-pr*Math.cos(ph)*.65,pr*Math.sin(ph)*Math.sin(t)),up,core===3?2:(ph<.3?1:2),1);
+  if(core===3)for(let q=0;q<10;q++){const t=q/10*TAU;put(Wd(Math.cos(t)*.1*s,-.05*s,Math.sin(t)*.1*s),up,1,1)}}
+ sh.L.forEach(([n,ph,f])=>{for(let k=0;k<n;k++){const b0=k/n*TAU+ph;
+  for(let t=0;t<=1.001;t+=.07)for(let w=-1;w<=1.001;w+=.18){const[rd,ly,wd]=f(t,w),th=b0+w*wd;
+   put(Wd(Math.cos(th)*rd*s,ly*s,Math.sin(th)*rd*s),Wd(Math.cos(th)*.4,-.85,Math.sin(th)*.4),0,t)}}});
+}
+/* lavender / delphinium */
+function spire(azD,r,yt,h,pi){
+ const az=azD*Math.PI/180,B=[r*Math.sin(az),yt,-r*Math.cos(az)],id=FC.push(B)-1;stem(B,az);
+ for(let i=0;i<15;i++){const t=i/14,cx=B[0]+Math.sin(az)*t*.05,cy=B[1]-t*h,cz=B[2]-Math.cos(az)*t*.05,rr=.08*(1-t*.5);
+  for(let ph=0;ph<=Math.PI;ph+=.45)for(let th=0;th<TAU;th+=.8)add(cx+rr*Math.sin(ph)*Math.cos(th),cy+rr*Math.cos(ph)*.8,cz+rr*Math.sin(ph)*Math.sin(th),Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th),0,id,t,pi)}
+}
+/* hortensia (bola kuntum) */
+function ball(azD,r,y,Rr,pi){
+ const az=azD*Math.PI/180,c=[r*Math.sin(az),y,-r*Math.cos(az)],id=FC.push(c)-1;stem(c,az);
+ for(let i=0;i<60;i++){const yy=1-i/59*2,rr=Math.sqrt(1-yy*yy),t=i*2.4,n=[Math.cos(t)*rr,yy,Math.sin(t)*rr];
+  const t1=rr>.1?[-n[2]/rr,0,n[0]/rr]:[1,0,0],t2=[n[1]*t1[2]-n[2]*t1[1],n[2]*t1[0]-n[0]*t1[2],n[0]*t1[1]-n[1]*t1[0]],bl=rnd();
+  const p=[c[0]+n[0]*Rr,c[1]+n[1]*Rr,c[2]+n[2]*Rr];
+  add(p[0],p[1],p[2],n[0],n[1],n[2],1,id,0,pi);
+  for(let q=0;q<4;q++){const a=q*Math.PI/2+i,ca=Math.cos(a)*.04,sa=Math.sin(a)*.04;
+   add(p[0]+t1[0]*ca+t2[0]*sa,p[1]+t1[1]*ca+t2[1]*sa,p[2]+t1[2]*ca+t2[2]*sa,n[0],n[1],n[2],0,id,bl,pi)}}
+}
+/* baby's breath */
+function spray(azD,r,y){
+ const az=azD*Math.PI/180,c=[r*Math.sin(az),y,-r*Math.cos(az)],id=FC.push(c)-1;stem(c,az);
+ for(let i=0;i<26;i++){const a=rnd()*TAU,b=rnd()*Math.PI,q=Math.sqrt(rnd())*.15;
+  add(c[0]+Math.sin(b)*Math.cos(a)*q*1.3,c[1]-Math.abs(Math.cos(b))*q*1.2,c[2]+Math.sin(b)*Math.sin(a)*q*1.3,0,-1,0,0,id,rnd(),-1)}
+}
+
+/* ---------- SUSUNAN BUKET ---------- */
+bloom(0,0,-.62,82,1.05,'rose',0);
+[['tulip',1],['cosmos',3],['lily',5],['rose',6]].forEach((q,i)=>bloom(30+i*90,.26,-.5-(i%2)*.04,60,.82,q[0],q[1]));
+['daisy','poppy','lily','cosmos','tulip','rose'].forEach((sh,i)=>bloom(i*60+15,.46,-.33-(i%2)*.05,42,.9,sh,[3,0,2,6,7,1][i]));
+['cosmos','lily','poppy','daisy','tulip','cosmos'].forEach((sh,i)=>bloom(i*60+45,.62,-.14-(i%2)*.04,24,.92,sh,[4,5,1,2,0,6][i]));
+spire(75,.3,-.62,.3,2);spire(255,.3,-.6,.3,1);spire(165,.46,-.5,.26,5);spire(345,.46,-.5,.26,0);
+ball(110,.62,-.04,.2,1);ball(290,.64,-.02,.2,7);ball(20,.62,-.06,.19,4);
+spray(10,.58,-.55);spray(130,.6,-.5);spray(250,.58,-.52);spray(320,.5,-.62);
+
+const [X,Y,Z,NX,NY,NZ,K,FI,BL,PI]=P.map((a,i)=>(i===6||i===7||i===9)?Int8Array.from(a):Float32Array.from(a));
+const N=X.length,CR=new Float32Array(N),CG=new Float32Array(N),CB=new Float32Array(N);
+const CXA=Float32Array.from(FC.map(c=>c[0])),CYA=Float32Array.from(FC.map(c=>c[1])),CZA=Float32Array.from(FC.map(c=>c[2])),fs=new Float32Array(FC.length);
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+/* bintang emas, kelopak jatuh, bintang latar */
+const GL=['✦','★','*','✧','+'],stars=[];
+[[.98,-.16,.24,-.22,64,1.15],[1.1,.04,-.2,.26,54,-.95]].forEach(([rad,yo,rx,rz,n,sp])=>{for(let i=0;i<n;i++){
+ const t=i/n*TAU,r=rad+(rnd()-.5)*.09,x=Math.cos(t)*r,y=(rnd()-.5)*.05,z=Math.sin(t)*r;
+ const y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);
+ stars.push({x:x*Math.cos(rz)-y1*Math.sin(rz),y:x*Math.sin(rz)+y1*Math.cos(rz)+yo,z:z1,g:GL[i%5].charCodeAt(0),ph:rnd()*TAU,sp})}});
+const FP=Array.from({length:46},()=>({x:(rnd()-.5)*2.4,y:-1.1+rnd()*2.4,z:(rnd()-.5)*2.4,v:.002+rnd()*.003,ph:rnd()*TAU,pi:(rnd()*8)|0,g:'oceaO86'.charCodeAt((rnd()*7)|0)}));
+const AM=Array.from({length:40},()=>({x:rnd()*C,y:rnd()*R,g:rnd()<.4?'✦':'·',ph:rnd()*TAU}));
+
+/* ---------- STATE ---------- */
+let ti=0,cm=0,tick=0,bt=0,paused=false,ang=.4,tilt=.2,drag=false,lx=0,ly=0;
+function bake(){const th=T[ti];
+ for(let i=0;i<N;i++){const k=K[i];let c;
+  if(k===0){const pl=PI[i]<0?WP:th.pals[PI[i]%8];c=mix(pl[0],pl[1],BL[i])}
+  else if(k===1)c=th.core;else if(k===2)c=th.coreD;else if(k===3)c=th.stem;else if(k===4)c=th.leaf;else if(k===9)c=th.leaf2;
+  else if(k===5)c=mix(th.vase,th.vase2,BL[i]);else if(k===6)c=th.rim;else c=th.floor;
+  CR[i]=c[0];CG[i]=c[1];CB[i]=c[2]}
+ document.documentElement.style.setProperty('--bg1',th.bg[0]);document.documentElement.style.setProperty('--bg2',th.bg[1]);
+}
+bake();
+
+const zb=new Float32Array(C*R),gc=new Uint16Array(C*R),cl=new Int32Array(C*R),gf=new Uint8Array(C*R);
+const SC=380,FOV=2.75,CD=3.05,CY=H*.43,LX=-.45,LY=-.6,LZ=-.66;
+function put(px,py,zd,code,r,g,b,gl){
+ if(px<0||px>=C||py<0||py>=R)return;const i=py*C+px;if(zd>=zb[i])return;
+ zb[i]=zd;gc[i]=code;cl[i]=(Math.min(255,r|0)<<16)|(Math.min(255,g|0)<<8)|Math.min(255,b|0);gf[i]=gl;
+}
+function frame(){
+ const th=T[ti],cA=Math.cos(ang),sA=Math.sin(ang),cT=Math.cos(tilt),sT=Math.sin(tilt);
+ zb.fill(Infinity);gc.fill(0);
+ for(let i=0;i<fs.length;i++){const p=Math.min(1,Math.max(0,(bt-i*6)/120)),e=1+2.70158*Math.pow(p-1,3)+1.70158*Math.pow(p-1,2);fs[i]=(.1+.9*e)*(1+.03*Math.sin(tick*.03+i*1.7))}
+ for(let i=0;i<N;i++){
+  let x=X[i],y=Y[i],z=Z[i];const f=FI[i];
+  if(f>=0){const s=fs[f],a=CXA[f],b=CYA[f],c=CZA[f];x=a+(x-a)*s;y=b+(y-b)*s;z=c+(z-c)*s}
+  const rx=x*cA-z*sA,z1=x*sA+z*cA,ry=y*cT-z1*sT,rz=y*sT+z1*cT,zd=rz+CD;
+  if(zd<.4)continue;
+  const k=FOV/zd,px=((W/2+rx*k*SC)/CW)|0,py=((CY+ry*k*SC)/CH)|0;
+  if(px<0||px>=C||py<0||py>=R)continue;
+  const id=py*C+px;if(zd>=zb[id])continue;zb[id]=zd;
+  const kd=K[i],nx=NX[i],ny=NY[i],nz=NZ[i];
+  const n1=nx*cA-nz*sA,n3=nx*sA+nz*cA,n2=ny*cT-n3*sT,n4=ny*sT+n3*cT;
+  let d=n1*LX+n2*LY+n4*LZ;d=(kd===5||kd===6)?Math.max(0,d):Math.abs(d);
+  let br=.36+.58*d+(kd===5?.5:.12)*(1-Math.abs(n4)),lv;
+  if(kd===7){br=(.28+.32*Math.sin(BL[i]*12-tick*.05))*(1.15-BL[i]*.6);lv=br>.45?2:br>.2?1:0}
+  else lv=Math.max(1,Math.min(8,(br*8)|0));
+  const s=kd===3?'|Il1!i':LV[cm][lv],code=s.charCodeAt((id*7+(((tick+id*13)%90)/30|0))%s.length);
+  const m=Math.min(1.12,.5+.6*br),w=br>.98?(br-.98)*140:0;
+  gc[id]=code;gf[id]=0;
+  cl[id]=(Math.min(255,CR[i]*m+w)<<16)|(Math.min(255,CG[i]*m+w)<<8)|Math.min(255,CB[i]*m+w);
+ }
+ for(const s of stars){const a=ang*s.sp,ca=Math.cos(a),sa=Math.sin(a),x=s.x*ca-s.z*sa,z1=s.x*sa+s.z*ca,ry=s.y*cT-z1*sT,rz=s.y*sT+z1*cT,zd=rz+CD,k=FOV/zd,tw=.78+.22*Math.sin(tick*.09+s.ph);
+  put(((W/2+x*k*SC)/CW)|0,((CY+ry*k*SC)/CH)|0,zd-.02,s.g,255*tw,215*tw,60*tw,1)}
+ for(const p of FP){
+  if(!paused){p.y+=p.v;p.x+=Math.sin(tick*.02+p.ph)*.0015;if(p.y>1.28){p.y=-1.1;p.x=(rnd()-.5)*2.4;p.z=(rnd()-.5)*2.4}}
+  const rx=p.x*cA-p.z*sA,z1=p.x*sA+p.z*cA,ry=p.y*cT-z1*sT,rz=p.y*sT+z1*cT,zd=rz+CD,k=FOV/zd,c=th.pals[p.pi][1];
+  put(((W/2+rx*k*SC)/CW)|0,((CY+ry*k*SC)/CH)|0,zd-.02,p.g,c[0]*.95,c[1]*.95,c[2]*.95,0)}
+
+ ctx.clearRect(0,0,W,H);
+ for(const s of AM){ctx.fillStyle='rgba(255,215,0,'+(.2+((Math.sin(tick*.04+s.ph)+1)/2)*.45).toFixed(2)+')';ctx.fillText(s.g,s.x*CW,s.y*CH)}
+ let last=-1,glow=0;
+ for(let i=0;i<C*R;i++){const c=gc[i];if(!c)continue;
+  const v=cl[i];if(v!==last){ctx.fillStyle='rgb('+(v>>16)+','+(v>>8&255)+','+(v&255)+')';last=v}
+  const g=gf[i];if(g!==glow){if(g){ctx.shadowColor='rgba(255,215,0,.9)';ctx.shadowBlur=7}else ctx.shadowBlur=0;glow=g}
+  ctx.fillText(String.fromCharCode(c),(i%C)*CW,((i/C)|0)*CH)}
+ ctx.shadowBlur=0;
+ if(!paused){if(!drag)ang+=.012;tick++;bt++}
+ requestAnimationFrame(frame);
+}
+
+/* ---------- KONTROL ---------- */
+cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;ang+=(e.clientX-lx)*.01;tilt=Math.max(-.1,Math.min(.55,tilt+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drag=false}));
+document.getElementById('bT').onclick=()=>{ti=(ti+1)%T.length;bake()};
+document.getElementById('bC').onclick=e=>{cm=(cm+1)%3;e.target.textContent='🔤 Karakter: '+CMN[cm]};
+document.getElementById('bB').onclick=()=>{bt=0};
+document.getElementById('bP').onclick=()=>{paused=!paused};
+frame();
+</script>
+</body>
+</html>

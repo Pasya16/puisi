@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Cure - Olivia Rodrigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07080c;
+      --bg-glow: #15192b;
+      --accent-blue: #7aa2f7;
+      --accent-pink: #f7768e;
+      --accent-cyan: #7dcfff;
+      --text-main: #f1f5f9;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-dark);
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-main);
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      perspective: 1200px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, var(--bg-glow) 0%, var(--bg-dark) 78%);
+    }
+
+    #vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+      z-index: 10;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #world {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform-style: preserve-3d;
+      transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 5;
+    }
+
+    .line {
+      position: absolute;
+      width: max-content;
+      max-width: 85vw;
+      transform: translate(-50%, -50%);
+      backface-visibility: hidden;
+      white-space: pre-wrap;
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(22px, 3.2vw, 36px);
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transition: opacity 0.85s ease, filter 0.85s ease;
+    }
+
+    .line.active {
+      opacity: 1;
+      text-shadow: 0 0 28px rgba(122, 162, 247, 0.35);
+    }
+
+    .line.far {
+      opacity: 0.22;
+      filter: blur(2px);
+    }
+
+    .line.bg-vocal {
+      font-size: clamp(14px, 1.8vw, 20px);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 15px rgba(125, 207, 255, 0.4);
+    }
+
+    .char {
+      display: inline-block;
+      animation: charFade 0.32s ease-out forwards;
+    }
+
+    @keyframes charFade {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.1em;
+      background-color: var(--accent-pink);
+      vertical-align: text-bottom;
+      margin-left: 4px;
+      box-shadow: 0 0 12px var(--accent-pink);
+      animation: blink 0.75s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 88vw);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #hud.visible { opacity: 1; }
+
+    .track-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .track-title { color: var(--text-main); font-weight: 700; }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      background: var(--accent-blue);
+      border-radius: 2px;
+      transition: height 0.12s ease;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink));
+      box-shadow: 0 0 10px var(--accent-pink);
+    }
+
+    /* Layar Awal Minimalis */
+    #start-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 8, 12, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      cursor: pointer;
+      transition: opacity 0.5s ease;
+    }
+
+    #start-overlay button {
+      background: rgba(122, 162, 247, 0.12);
+      border: 1px solid var(--accent-blue);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 14px 32px;
+      border-radius: 99px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 25px rgba(122, 162, 247, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    #start-overlay button:hover {
+      background: var(--accent-blue);
+      color: #07080c;
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Awal -->
+  <div id="start-overlay" onclick="startExperience()">
+    <button>▶ Play "The Cure"</button>
+    <p style="font-size: 12px; color: #64748b; margin-top: 14px;">Olivia Rodrigo • Lyric Visualizer</p>
+  </div>
+
+  <!-- Stage Utama -->
+  <div id="stage">
+    <canvas id="particles"></canvas>
+    <div id="world"></div>
+    <div id="vignette"></div>
+  </div>
+
+  <!-- HUD Bawah -->
+  <div id="hud">
+    <div class="track-info">
+      <div><span class="track-title">The Cure</span> — Olivia Rodrigo</div>
+      <div class="equalizer" id="equalizer"></div>
+    </div>
+    <div class="progress-wrap">
+      <div id="progress-fill"></div>
+    </div>
+  </div>
+
+  <audio id="bgm" src="the-cure.mp3"></audio>
+
+  <script>
+    const lyricsData = [
+      {
+        "time": 0.96,
+        "text": "Why can't you come stitch me up?",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 4.54,
+        "text": "Why can't it ever be enough?",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 7.71,
+        "text": "Why can't you come stitch me up?",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 11.07,
+        "text": "Why can't it ever be enouuuuuuuuugh?",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 19.91,
+        "text": "IT'S NOT ENOUUUGH!!",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 25.62,
+        "text": "All because my head is full of poison",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 29.79,
+        "text": "And my heart is full of doubt",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 33.28,
+        "text": "I got toxins in my bloodstream",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 36.6,
+        "text": "You tried so hard to suck out",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 40.1,
+        "text": "And it feels like medication",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 43.03,
+        "text": "And it's good for me, I'm sure",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 46.34,
+        "text": "But it don't matter how your love feels anymore",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 51.55,
+        "text": "It'll never be the cure",
+        "isBgVocal": false,
+        "moveCam": true
+      },
+      {
+        "time": 58.78,
+        "text": "It'll never be",
+        "isBgVocal": false,
+        "moveCam": true
+      }
+    ];
+
+    const world = document.getElementById('world');
+    const bgm = document.getElementById('bgm');
+    const progressFill = document.getElementById('progress-fill');
+    const eqContainer = document.getElementById('equalizer');
+    const lineElements = [];
+
+    const eqBars = [];
+    for (let i = 0; i < 14; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'eq-bar';
+      eqContainer.appendChild(bar);
+      eqBars.push(bar);
+    }
+
+    const patternX = [0, 140, -130, 80, -140, 110, -80];
+    const coords = lyricsData.map((item, i) => ({
+      ...item,
+      x: item.isBgVocal ? 130 : patternX[i % patternX.length],
+      y: i * 115,
+      z: i * -210,
+      rot: item.isBgVocal ? 0 : (i % 2 === 0 ? -1.5 : 1.5),
+      speed: 75
+    }));
+
+    for (let i = 0; i < coords.length; i++) {
+      const nextTime = coords[i + 1] ? coords[i + 1].time : coords[i].time + 3.2;
+      const availableMs = Math.max((nextTime - coords[i].time) * 1000 * 0.85, 1200);
+      coords[i].speed = Math.min(Math.max(Math.floor(availableMs / coords[i].text.length), 65), 115);
+    }
+
+    coords.forEach((item) => {
+      const el = document.createElement('div');
+      el.className = 'line' + (item.isBgVocal ? ' bg-vocal' : '');
+      el.style.transform = `translate3d(calc(-50% + ${item.x}px), calc(-50% + ${item.y}px), ${item.z}px)`;
+      world.appendChild(el);
+      lineElements.push({ el, data: item, started: false });
+    });
+
+    function typeLine(lineObj) {
+      const { el, data } = lineObj;
+      const chars = data.text.split('');
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      el.appendChild(cursor);
+
+      let idx = 0;
+      const interval = setInterval(() => {
+        if (idx >= chars.length) {
+          clearInterval(interval);
+          if (data.isBgVocal) setTimeout(() => cursor.remove(), 300);
+          return;
+        }
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.textContent = chars[idx] === ' ' ? '\u00A0' : chars[idx];
+        el.insertBefore(span, cursor);
+        idx++;
+      }, data.speed);
+    }
+
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -Math.random() * 0.4 - 0.1,
+        alpha: Math.random() * 0.5 + 0.15
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(122, 162, 247, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    function startExperience() {
+      const overlay = document.getElementById('start-overlay');
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 500);
+      document.getElementById('hud').classList.add('visible');
+
+      bgm.currentTime = 0;
+      bgm.play().catch(() => {});
+      const startTime = performance.now();
+
+      setInterval(() => {
+        eqBars.forEach(bar => {
+          bar.style.height = `${Math.floor(Math.random() * 14) + 3}px`;
+        });
+      }, 130);
+
+      function update() {
+        const elapsed = (!bgm.paused && bgm.duration)
+          ? bgm.currentTime
+          : (performance.now() - startTime) / 1000;
+
+        const duration = (!bgm.paused && bgm.duration) ? bgm.duration : 63;
+        progressFill.style.width = `${Math.min((elapsed / duration) * 100, 100)}%`;
+
+        lineElements.forEach((obj, i) => {
+          if (!obj.started && elapsed >= obj.data.time) {
+            obj.started = true;
+
+            if (obj.data.moveCam) {
+              lineElements.forEach((prev, prevIdx) => {
+                if (prevIdx < i && prev.started) {
+                  prev.el.classList.remove('active');
+                  prev.el.classList.add('far');
+                  const oldCursor = prev.el.querySelector('.cursor');
+                  if (oldCursor) oldCursor.remove();
+                }
+              });
+              world.style.transform = `rotateZ(${obj.data.rot}deg) translate3d(${-obj.data.x}px, ${-obj.data.y}px, ${-obj.data.z}px)`;
+            }
+
+            obj.el.classList.add('active');
+            typeLine(obj);
+          }
+        });
+
+        requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+  </script>
+</body>
+</html>

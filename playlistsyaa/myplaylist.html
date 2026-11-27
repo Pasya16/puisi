@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Playlist — Vinyl</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg: #d7ecf9;
+            --ink: #13223a;
+            --muted: #5b7488;
+            --crate: #e8d8ac;
+            --crate-dark: #cdb787;
+            --card: #fbf6ea;
+            --card-line: #e3d6b1;
+            --gold: #e0a83e;
+            --gold-dark: #b9812a;
+            --vinyl: #141414;
+            --sky: #8fc7ee;
+            --spotify: #1ed760;
+            --youtube: #ff3b3b;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: "Inter", sans-serif;
+            background:
+                radial-gradient(circle at 12% 6%, rgba(255, 255, 255, .7), transparent 26%),
+                radial-gradient(circle at 90% 85%, rgba(19, 34, 58, .05), transparent 30%),
+                var(--bg);
+        }
+
+        button,
+        a {
+            font: inherit
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--gold-dark);
+            outline-offset: 3px;
+            border-radius: 4px
+        }
+
+        .page {
+            width: min(1240px, calc(100% - 40px));
+            margin: auto
+        }
+
+        /* HERO */
+        .hero {
+            padding: 56px 0 26px
+        }
+
+        .hero-inner {
+            position: relative;
+            max-width: 640px
+        }
+
+        .hero-vinyl-wrap {
+            position: absolute;
+            right: -70px;
+            top: -38px;
+            width: 250px;
+            z-index: 0
+        }
+
+        .hero-vinyl-wrap .record {
+            width: 250px;
+            box-shadow: 0 22px 42px rgba(19, 34, 58, .25)
+        }
+
+        .hero-vinyl-wrap .label {
+            background: var(--sky)
+        }
+
+        .hero-vinyl-wrap .tonearm {
+            top: -22px;
+            right: 6px;
+            width: 9px;
+            height: 120px;
+            transform: rotate(-34deg)
+        }
+
+        .hero-vinyl-wrap .tonearm .pivot {
+            width: 20px;
+            height: 20px;
+            top: -8px
+        }
+
+        .hero-vinyl-wrap .tonearm .head {
+            width: 24px;
+            height: 15px;
+            bottom: -10px
+        }
+
+        .hero-vinyl-wrap .tonearm .head:after {
+            width: 3px;
+            height: 9px;
+            bottom: -5px;
+            left: 7px
+        }
+
+        .hero-vinyl-wrap:after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -14px;
+            transform: translateX(-50%);
+            width: 72%;
+            height: 26px;
+            background: radial-gradient(ellipse at center, rgba(19, 34, 58, .28), transparent 72%);
+            filter: blur(2px);
+            z-index: -1
+        }
+
+        .hero-vinyl-wrap.dropped .tonearm {
+            animation: needleDrop 1.1s .5s cubic-bezier(.3, 1.35, .45, 1) forwards
+        }
+
+        .hero-vinyl-wrap.dropped .record {
+            animation: spin 9s linear infinite;
+            animation-delay: 1.3s
+        }
+
+        .hero-vinyl-wrap.dropped {
+            animation: floatBob 4.6s ease-in-out 2.2s infinite
+        }
+
+        @keyframes needleDrop {
+            to {
+                transform: rotate(3deg)
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes floatBob {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-9px)
+            }
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 2
+        }
+
+        .kicker {
+            font-size: 10px;
+            letter-spacing: .28em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 16px
+        }
+
+        h1 {
+            font-family: "Inter", sans-serif;
+            font-weight: 800;
+            font-style: normal;
+            font-size: clamp(44px, 7vw, 80px);
+            line-height: .95;
+            letter-spacing: -.03em;
+            margin: 0
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--gold-dark)
+        }
+
+        .hero-note {
+            max-width: 380px;
+            margin: 22px 0 0;
+            font-size: 13px;
+            line-height: 1.75;
+            color: #3c5064
+        }
+
+        /* SWITCH */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 30px 0 10px;
+            position: relative;
+            z-index: 2
+        }
+
+        .switch-label {
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .platform-switch {
+            position: relative;
+            width: 212px;
+            height: 48px;
+            padding: 4px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid var(--ink);
+            border-radius: 999px;
+            background: var(--card);
+            box-shadow: 3px 3px 0 var(--ink)
+        }
+
+        .platform-switch::before {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            width: calc(50% - 4px);
+            height: 40px;
+            border-radius: 999px;
+            background: var(--spotify);
+            transition: .45s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .platform-switch.youtube::before {
+            transform: translateX(100%);
+            background: var(--youtube)
+        }
+
+        .platform-switch button {
+            position: relative;
+            z-index: 2;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: var(--ink);
+            transition: color .35s ease, transform .2s ease
+        }
+
+        .platform-switch button:hover {
+            transform: scale(1.05)
+        }
+
+        .platform-switch button:first-child {
+            color: #fff
+        }
+
+        .platform-switch.youtube button:first-child {
+            color: var(--ink)
+        }
+
+        .platform-switch.youtube button:last-child {
+            color: #fff
+        }
+
+        /* CRATE */
+        .crate {
+            margin-top: 34px;
+            border-radius: 26px;
+            padding: 36px 32px 48px;
+            position: relative;
+            background:
+                repeating-linear-gradient(118deg, rgba(19, 34, 58, .045) 0 2px, transparent 2px 15px),
+                var(--crate);
+            border: 1px solid var(--crate-dark);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, .4),
+                inset 0 -3px 8px rgba(19, 34, 58, .08),
+                0 20px 40px rgba(19, 34, 58, .18)
+        }
+
+        .crate:before {
+            content: "";
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 74px;
+            height: 20px;
+            border-radius: 0 0 34px 34px;
+            background: var(--crate-dark);
+            box-shadow: inset 0 -4px 6px rgba(19, 34, 58, .2)
+        }
+
+        .crate-label {
+            font-size: 9px;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: var(--ink);
+            opacity: .5;
+            margin-bottom: 24px
+        }
+
+        .crate-row {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start
+        }
+
+        .crate-row+.crate-row {
+            margin-top: 36px;
+            padding-top: 36px;
+            border-top: 1px dashed rgba(19, 34, 58, .16)
+        }
+
+        /* FOLDER TILE */
+        .folder-tile {
+            flex: none;
+            width: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            padding: 12px 6px 10px;
+            border-radius: 12px;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            transition: background .2s ease, transform .15s ease
+        }
+
+        .folder-tile:hover,
+        .folder-tile:focus-visible {
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .folder-tile:active {
+            transform: scale(.95)
+        }
+
+        .folder-icon {
+            width: 72px;
+            height: 58px;
+            transition: transform .3s cubic-bezier(.3, 1.3, .45, 1);
+            filter: drop-shadow(0 10px 10px rgba(19, 34, 58, .35))
+        }
+
+        .folder-tile[aria-expanded="true"] .folder-icon,
+        .folder-tile:hover .folder-icon,
+        .folder-tile:focus-visible .folder-icon {
+            transform: translateY(-4px) scale(1.05);
+            filter: drop-shadow(0 14px 13px rgba(19, 34, 58, .4)) brightness(1.05)
+        }
+
+        .folder-front {
+            transition: fill .3s ease
+        }
+
+        .folder-tile-name {
+            font: 700 13px/1.25 "Inter", sans-serif
+        }
+
+        .folder-tile-count {
+            font-size: 8.5px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .folder-chevron {
+            transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+            color: var(--muted)
+        }
+
+        .folder-tile[aria-expanded="true"] .folder-chevron {
+            transform: rotate(180deg);
+            color: var(--gold-dark)
+        }
+
+        .loose-tag {
+            flex: none;
+            width: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--muted);
+            padding: 12px 6px
+        }
+
+        .loose-tag span {
+            font-size: 9px;
+            letter-spacing: .18em;
+            text-transform: uppercase
+        }
+
+        .loose-tag em {
+            font: 600 13px "Inter", sans-serif;
+            color: var(--ink);
+            font-style: normal
+        }
+
+        /* BIN (5 Kolom) */
+        .bin {
+            flex: 1;
+            min-width: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .65s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .crate-row.open .bin {
+            max-height: 4000px;
+        }
+
+        .bin.static-open {
+            overflow: visible
+        }
+
+        .bin-inner {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 42px 28px;
+            padding: 10px 6px 14px;
+        }
+
+        /* SUB-FOLDER STRUCTURE */
+        .sub-folder-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            padding: 6px 0;
+        }
+
+        .sub-crate-row {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            border: 1px solid rgba(19, 34, 58, 0.08);
+            box-sizing: border-box;
+        }
+
+        .sub-crate-row .folder-tile {
+            width: 100%;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 16px;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-align: left !important;
+        }
+
+        .sub-crate-row .folder-tile .folder-icon {
+            width: 42px;
+            height: auto;
+            flex-shrink: 0;
+        }
+
+        .sub-crate-row .folder-tile .folder-tile-name {
+            font-weight: 600;
+            color: #13223a;
+            flex: 1;
+        }
+
+        .sub-crate-row .folder-tile .folder-tile-count {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-right: 8px;
+        }
+
+        .sub-crate-row .folder-tile .folder-chevron {
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .sub-crate-row.open .folder-chevron {
+            transform: rotate(180deg);
+        }
+
+        .sub-crate-row .bin {
+            width: 100%;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height .55s cubic-bezier(.2, .8, .2, 1), opacity .4s ease, margin-top .3s ease;
+            margin-top: 0;
+        }
+
+        .sub-crate-row.open .bin {
+            max-height: 2000px;
+            opacity: 1;
+            margin-top: 16px;
+        }
+
+        /* RECORD CARD */
+        .record-card {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            outline: 0;
+            transform: translateY(14px);
+            opacity: 0;
+            transition: opacity .4s ease, transform .4s cubic-bezier(.34, 1.45, .55, 1)
+        }
+
+        .crate-row.open .record-card,
+        .sub-crate-row.open .record-card,
+        .loose-tag+.bin .record-card {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .record-card:hover,
+        .record-card:focus-visible {
+            transform: translateY(-8px) !important;
+            z-index: 5
+        }
+
+        .record-wrap {
+            position: relative;
+            width: 85%;
+            margin: 0 auto;
+        }
+
+        .paper-back {
+            position: absolute;
+            inset: 6px -4px -4px 6px;
+            background: var(--card);
+            border: 1px solid var(--card-line);
+            border-radius: 4px;
+            transform: rotate(3deg);
+            box-shadow: 2px 4px 10px rgba(19, 34, 58, .12)
+        }
+
+        .record {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            isolation: isolate;
+            will-change: transform
+        }
+
+        .record:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            z-index: -1;
+            background: repeating-radial-gradient(circle, var(--vinyl) 0 1px, #242424 1.3px 2.3px, #151515 3px 3.8px);
+            box-shadow: 4px 8px 16px rgba(19, 34, 58, .22)
+        }
+
+        .record:after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        .label {
+            width: 44%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            background: var(--spotify);
+            transition: background .4s ease
+        }
+
+        .platform-youtube .label {
+            background: var(--youtube)
+        }
+
+        .label img {
+            width: 93%;
+            height: 93%;
+            object-fit: cover;
+            border-radius: 50%
+        }
+
+        .label:after {
+            content: "";
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #161616;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, .45)
+        }
+
+        .hole {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #111;
+            z-index: 5
+        }
+
+        .tonearm {
+            position: absolute;
+            top: -6px;
+            right: 4%;
+            width: 4px;
+            height: 36%;
+            z-index: 6;
+            transform-origin: top center;
+            transform: rotate(-28deg);
+            transition: transform .5s cubic-bezier(.3, 1.4, .45, 1)
+        }
+
+        .tonearm .arm {
+            position: absolute;
+            inset: 0;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #f1f2f4, #c3c8ce 45%, #767c83)
+        }
+
+        .tonearm .pivot {
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, #fff, #a7acb2 62%, #5c6167);
+            box-shadow: 0 1px 2px rgba(19, 34, 58, .35)
+        }
+
+        .tonearm .head {
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translate(-50%, 0) rotate(20deg);
+            width: 11px;
+            height: 7px;
+            border-radius: 2px;
+            background: linear-gradient(135deg, #3d4247, #181a1c)
+        }
+
+        .tonearm .head:after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 3px;
+            width: 2px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 1px
+        }
+
+        .record-card:hover .tonearm,
+        .record-card:focus-visible .tonearm {
+            transform: rotate(6deg)
+        }
+
+        .record-meta {
+            padding: 12px 2px 0;
+            text-align: center;
+        }
+
+        .record-title {
+            font: 600 13px/1.25 "Inter", sans-serif;
+            word-break: break-word;
+        }
+
+        .record-artist {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px
+        }
+
+        .record-tag {
+            font-size: 8px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-top: 5px;
+            opacity: .6;
+            display: inline-flex;
+            justify-content: center;
+            gap: 4px
+        }
+
+        .record-tag .record-platform:before {
+            content: "· "
+        }
+
+        footer {
+            padding: 30px 0 46px;
+            font-size: 9px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-align: center
+        }
+
+        /* MEDIA QUERIES */
+        @media(max-width:980px) {
+            .bin-inner {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 36px 20px;
+            }
+
+            .hero-vinyl-wrap {
+                width: 180px;
+                right: -30px;
+                top: -30px
+            }
+
+            .hero-vinyl-wrap .record {
+                width: 180px
+            }
+        }
+
+        @media(max-width:760px) {
+            .hero-vinyl-wrap {
+                position: static;
+                width: 140px;
+                margin: 0 auto 20px;
+                opacity: 1
+            }
+
+            .hero-vinyl-wrap .record {
+                width: 140px
+            }
+
+            .hero-copy {
+                text-align: left
+            }
+
+            .crate-row,
+            .sub-crate-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .folder-tile,
+            .loose-tag {
+                width: 100%;
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+                padding: 10px 12px;
+                gap: 14px
+            }
+
+            .loose-tag {
+                justify-content: flex-start
+            }
+        }
+
+        @media(max-width:640px) {
+            .bin-inner {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 30px 16px;
+            }
+
+            .crate {
+                padding: 26px 18px 30px;
+                border-radius: 20px
+            }
+        }
+
+        @media(max-width:440px) {
+            .bin-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 24px 12px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+                scroll-behavior: auto !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <header class="hero">
+            <div class="hero-inner">
+                <div class="hero-vinyl-wrap" aria-hidden="true">
+                    <span class="tonearm"><span class="pivot"></span><span class="arm"></span><span
+                            class="head"></span></span>
+                    <div class="record">
+                        <div class="label"></div>
+                        <div class="hole"></div>
+                    </div>
+                </div>
+                <div class="hero-copy">
+                    <div class="kicker">A little collection of songs</div>
+                    <h1>My <em>Playlist.</em></h1>
+                    <p class="hero-note">Some songs are kept in folders. Some are left on their own. Either way, these
+                        records are only little roads leading somewhere else.</p>
+                </div>
+            </div>
+
+            <div class="switch-row">
+                <span class="switch-label">Open links in</span>
+                <div class="platform-switch" id="platformSwitch" aria-label="Choose music platform">
+                    <button type="button" data-platform="spotify" aria-label="Spotify" title="Spotify">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                            <path d="M9 3v10.55A3.5 3.5 0 1 0 11 16.5V7h5V3H9Z" fill="currentColor" />
+                        </svg>
+                        Spotify
+                    </button>
+                    <button type="button" data-platform="youtube" aria-label="YouTube" title="YouTube">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                            <path d="M8 5v14l11-7L8 5Z" fill="currentColor" />
+                        </svg>
+                        YouTube
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="crate">
+                <div class="crate-label">The crate</div>
+
+                <!-- NEWJEANS ROW -->
+                <div class="crate-row" id="row-newjeans">
+                    <button type="button" class="folder-tile" aria-expanded="false" aria-controls="bin-newjeans">
+                        <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true">
+                            <defs>
+                                <linearGradient id="folderBack" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#e0ab52" />
+                                    <stop offset="1" stop-color="#a9761f" />
+                                </linearGradient>
+                                <linearGradient id="folderPaper" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#fffaf0" />
+                                    <stop offset="1" stop-color="#f0e4c8" />
+                                </linearGradient>
+                                <linearGradient id="folderFront" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#fbdd93" />
+                                    <stop offset=".55" stop-color="#eeb753" />
+                                    <stop offset="1" stop-color="#d99a33" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                fill="url(#folderBack)" />
+                            <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                transform="rotate(-4 31 18)" />
+                            <path
+                                d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                fill="url(#folderFront)" />
+                            <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                            <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                stroke-linecap="round" />
+                        </svg>
+                        <span class="folder-tile-name">NewJeans</span>
+                        <span class="folder-tile-count" data-count-for="newjeans">0 records</span>
+                        <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                            aria-hidden="true">
+                            <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <div class="bin" id="bin-newjeans">
+                        <div class="bin-inner" data-bin="newjeans"></div>
+                    </div>
+                </div>
+
+                <!-- OLIVIA RODRIGO ROW (WITH SUB-FOLDERS) -->
+                <div class="crate-row" id="row-olivia">
+                    <button type="button" class="folder-tile" aria-expanded="false" aria-controls="bin-olivia">
+                        <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true">
+                            <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                fill="url(#folderBack)" />
+                            <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                transform="rotate(-4 31 18)" />
+                            <path
+                                d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                fill="url(#folderFront)" />
+                            <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                            <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                stroke-linecap="round" />
+                        </svg>
+                        <span class="folder-tile-name">Olivia</span>
+                        <span class="folder-tile-count">2 albums</span>
+                        <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                            aria-hidden="true">
+                            <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <div class="bin" id="bin-olivia">
+                        <div class="sub-folder-group">
+
+                            <!-- SUB-FOLDER 1: YOU SEEM PRETTY SAD FOR A GIRL SO IN LOVE -->
+                            <div class="sub-crate-row" id="row-sour">
+                                <button type="button" class="folder-tile" aria-expanded="false"
+                                    aria-controls="bin-sour">
+                                    <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true">
+                                        <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                            fill="url(#folderBack)" />
+                                        <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                            transform="rotate(-4 31 18)" />
+                                        <path
+                                            d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                            fill="url(#folderFront)" />
+                                        <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                                        <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    <span class="folder-tile-name">You Seem Pretty Sad For A Girl So In Love</span>
+                                    <span class="folder-tile-count" data-count-for="olivia_yspsfagsil">0 records</span>
+                                    <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                                        aria-hidden="true">
+                                        <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+
+                                <div class="bin" id="bin-sour">
+                                    <div class="bin-inner" data-bin="olivia_yspsfagsil"></div>
+                                </div>
+                            </div>
+
+                            <!-- SUB-FOLDER 2: GUTS -->
+                            <div class="sub-crate-row" id="row-guts">
+                                <button type="button" class="folder-tile" aria-expanded="false"
+                                    aria-controls="bin-guts">
+                                    <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true">
+                                        <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                            fill="url(#folderBack)" />
+                                        <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                            transform="rotate(-4 31 18)" />
+                                        <path
+                                            d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                            fill="url(#folderFront)" />
+                                        <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                                        <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    <span class="folder-tile-name">GUTS</span>
+                                    <span class="folder-tile-count" data-count-for="olivia_guts">0 records</span>
+                                    <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                                        aria-hidden="true">
+                                        <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+
+                                <div class="bin" id="bin-guts">
+                                    <div class="bin-inner" data-bin="olivia_guts"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ARIANA GRANDE ROW (WITH SUB-FOLDERS) -->
+                <div class="crate-row" id="row-ariana">
+                    <button type="button" class="folder-tile" aria-expanded="false" aria-controls="bin-ariana">
+                        <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true">
+                            <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                fill="url(#folderBack)" />
+                            <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                transform="rotate(-4 31 18)" />
+                            <path
+                                d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                fill="url(#folderFront)" />
+                            <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                            <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                stroke-linecap="round" />
+                        </svg>
+                        <span class="folder-tile-name">Ariana</span>
+                        <span class="folder-tile-count">1 album</span>
+                        <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                            aria-hidden="true">
+                            <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <div class="bin" id="bin-ariana">
+                        <div class="sub-folder-group">
+
+                            <!-- SUB-FOLDER 1: ETERNAL SUNSHINE -->
+                            <div class="sub-crate-row" id="row-eternalsunshine">
+                                <button type="button" class="folder-tile" aria-expanded="false"
+                                    aria-controls="bin-eternalsunshine">
+                                    <svg class="folder-icon" viewBox="0 0 68 54" xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true">
+                                        <path d="M6 12c0-2.2 1.8-4 4-4h14l5 6h31c2.2 0 4 1.8 4 4v5H6v-11z"
+                                            fill="url(#folderBack)" />
+                                        <rect x="12" y="9" width="38" height="19" rx="2" fill="url(#folderPaper)"
+                                            transform="rotate(-4 31 18)" />
+                                        <path
+                                            d="M4 19c0-2 1.6-3.6 3.6-3.6h52.8c2 0 3.6 1.6 3.6 3.6v27c0 2.8-2.2 5-5 5H9c-2.8 0-5-2.2-5-5V19z"
+                                            fill="url(#folderFront)" />
+                                        <path d="M4 20.5h60.4" stroke="rgba(19,34,58,.14)" stroke-width="1.4" />
+                                        <path d="M9 25h34" stroke="rgba(255,255,255,.55)" stroke-width="2.5"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    <span class="folder-tile-name">eternal sunshine</span>
+                                    <span class="folder-tile-count" data-count-for="ariana_eternalsunshine">0 records</span>
+                                    <svg class="folder-chevron" width="10" height="7" viewBox="0 0 10 7" fill="none"
+                                        aria-hidden="true">
+                                        <path d="M1 1L5 5.5L9 1" stroke="currentColor" stroke-width="1.4"
+                                            stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+
+                                <div class="bin" id="bin-eternalsunshine">
+                                    <div class="bin-inner" data-bin="ariana_eternalsunshine"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAVORITE SONGS ROW -->
+                <div class="crate-row open">
+                    <div class="loose-tag"><span>Favorites</span><em>on repeat</em></div>
+                    <div class="bin static-open">
+                        <div class="bin-inner" data-bin="favorites"></div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <footer>My Playlist · a little road to the music</footer>
+    </div>
+
+    <script src="songs.js"></script>
+    <script>
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        document.querySelectorAll("[data-bin]").forEach(bin => {
+            const key = bin.dataset.bin;
+            const list = PLAYLIST_DATA[key] || [];
+
+            bin.innerHTML = list.map(song => `
+                <a class="record-card"
+                    href="${song.spotify}"
+                    data-spotify="${song.spotify}"
+                    data-youtube="${song.youtube}" target="_blank"
+                    rel="noopener noreferrer">
+                    <div class="record-wrap">
+                        <span class="tonearm"><span class="pivot"></span><span class="arm"></span><span
+                                class="head"></span></span>
+                        <div class="paper-back"></div>
+                        <div class="record">
+                            <div class="label">
+                                <img src="${song.img}" alt="${escapeHTML(song.title)} artwork">
+                            </div>
+                            <div class="hole"></div>
+                        </div>
+                    </div>
+                    <div class="record-meta">
+                        <div class="record-title">${escapeHTML(song.title)}</div>
+                        <div class="record-artist">${escapeHTML(song.artist)}</div>
+                        <div class="record-tag"><span class="record-platform">Spotify</span></div>
+                    </div>
+                </a>
+            `).join("");
+
+            const counter = document.querySelector(`[data-count-for="${key}"]`);
+            if (counter) {
+                counter.textContent = `${list.length} ${list.length === 1 ? "record" : "records"}`;
+            }
+        });
+
+        const heroVinyl = document.querySelector(".hero-vinyl-wrap");
+        requestAnimationFrame(() => heroVinyl.classList.add("dropped"));
+
+        document.querySelectorAll(".folder-tile").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const row = btn.closest(".crate-row, .sub-crate-row");
+                const bin = Array.from(row.children).find(child => child.classList.contains("bin"));
+                if (!bin) return;
+
+                const isOpen = btn.getAttribute("aria-expanded") === "true";
+                btn.setAttribute("aria-expanded", String(!isOpen));
+                row.classList.toggle("open", !isOpen);
+
+                if (!isOpen) {
+                    const revealOverflow = event => {
+                        if (event.propertyName === "max-height") {
+                            bin.style.overflow = "visible";
+                            bin.removeEventListener("transitionend", revealOverflow);
+                        }
+                    };
+                    bin.addEventListener("transitionend", revealOverflow);
+                } else {
+                    bin.style.overflow = "hidden";
+                }
+            });
+        });
+
+        const switcher = document.getElementById("platformSwitch");
+        const records = document.querySelectorAll(".record-card");
+
+        function setPlatform(platform) {
+            switcher.classList.toggle("youtube", platform === "youtube");
+
+            records.forEach((card, i) => {
+                const label = card.querySelector(".label");
+                const platformText = card.querySelector(".record-platform");
+
+                card.href = card.dataset[platform];
+                label.style.transitionDelay = (i * 0.04) + "s";
+
+                label.parentElement.parentElement.classList.toggle("platform-youtube", platform === "youtube");
+                platformText.textContent = platform === "spotify" ? "Spotify" : "YouTube";
+            });
+        }
+
+        switcher.addEventListener("click", event => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            setPlatform(button.dataset.platform);
+        });
+
+        setPlatform("spotify");
+
+        (function () {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+            const SPEED = 360 / 5.5;
+            const RAMP = 0.35;
+            const RETURN_TIME = 0.55;
+            const states = new Map();
+            let raf = null, lastT = 0;
+
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+            function tick(now) {
+                const dt = Math.min((now - lastT) / 1000, 0.05);
+                lastT = now;
+
+                states.forEach((st, disc) => {
+                    if (st.mode === "spin") {
+                        st.speed = Math.min(SPEED, st.speed + (SPEED / RAMP) * dt);
+                        st.angle += st.speed * dt;
+                    } else if (st.mode === "return") {
+                        st.t += dt / RETURN_TIME;
+                        if (st.t >= 1) {
+                            st.angle = 0;
+                            disc.style.transform = "";
+                            states.delete(disc);
+                            return;
+                        }
+                        st.angle = st.from * (1 - easeOut(st.t));
+                    }
+                    disc.style.transform = "rotate(" + st.angle + "deg)";
+                });
+
+                raf = states.size ? requestAnimationFrame(tick) : null;
+            }
+
+            function start() {
+                if (raf === null && states.size) {
+                    lastT = performance.now();
+                    raf = requestAnimationFrame(tick);
+                }
+            }
+
+            function startSpin(disc) {
+                const st = states.get(disc) || { angle: 0, speed: 0 };
+                st.mode = "spin";
+                st.speed = 0;
+                states.set(disc, st);
+                start();
+            }
+
+            function stopSpin(disc) {
+                const st = states.get(disc);
+                if (!st) return;
+                let a = ((st.angle % 360) + 360) % 360;
+                if (a > 180) a -= 360;
+                st.from = a;
+                st.angle = a;
+                st.t = 0;
+                st.mode = "return";
+                start();
+            }
+
+            records.forEach(card => {
+                const disc = card.querySelector(".record");
+                card.addEventListener("pointerenter", () => startSpin(disc));
+                card.addEventListener("pointerleave", () => stopSpin(disc));
+                card.addEventListener("focus", () => { if (card.matches(":focus-visible")) startSpin(disc); });
+                card.addEventListener("blur", () => stopSpin(disc));
+            });
+        })();
+    </script>
+</body>
+
+</html>
