@@ -1,24 +1,5 @@
 /* ==================================================================
    DATABASE KARAKTER — menambah karakter cukup edit file ini.
-   Salin satu blok { ... }, lalu ubah isinya. (Jurus baru: skills.js)
-
-   Kolom:
-     id      unik, huruf kecil tanpa spasi (juga nama foto default & kunci suara)
-     name    nama tampil     series  asal karakter (bebas)
-     types   tipe elemen, 1-2 buah: normal fire water electric grass ice fighting poison
-             ground flying psychic bug rock ghost dragon dark steel fairy
-     image   (opsional) path foto. Kosong -> images/<id>.jpg (tak ada -> huruf inisial)
-     color   warna tema (hex)    hp  darah    speed  kecepatan    power  pengali damage
-     skill   { type, name, ...parameter, element?, sfx? }
-             element : tipe serangan (default = tipe pertama karakter)
-             sfx     : nama suara di SFX (skills.js). Default = suara milik id karakter.
-     type jurus (lihat skills.js):
-       bolt  damage, stun            shots  count, spread, speed, size, damage, bounces, homing
-       dash                          heal   amount
-       roots damage, stun, drain     sonic  damage, cone, speed, glyph
-       flame duration, range, tick   blink  damage, tp, cross
-       shell duration                beam   charge, width, damage, wobble
-       rain  count, radius, damage, shape ('shard' | 'moon'), delay, gap
    ================================================================== */
 window.CHARACTER_DB = [
   // ---------- POKÉMON ----------
@@ -54,16 +35,33 @@ window.CHARACTER_DB = [
     skill: { type: 'blink', name: 'X-Scissor', tp: false, cross: true, damage: [6, 8] } },
   { id: 'gyarados', name: 'Gyarados', series: 'Pokémon', types: ['water', 'flying'], image: 'gyarados.jpg', color: '#2563eb', hp: 105, speed: 0.95, power: 1.1,
     skill: { type: 'beam', name: 'Hydro Pump', charge: 0.5, width: 24, damage: [8, 10], wobble: 6 } },
-  { id: 'snorlax', name: 'Snorlax', series: 'Pokémon', types: ['normal'], image: 'snorlax.jpg', color: '#14b8a6', hp: 140, speed: 0.75, power: 0.9,
-    skill: { type: 'heal', name: 'Rest', amount: 18 } },
+  { id: 'snorlax', name: 'Snorlax', series: 'Pokémon', types: ['normal'], image: 'snorlax.jpg', color: '#14b8a6', hp: 125, speed: 0.72, power: 0.95, chargeRate: 0.38,
+    skill: { type: 'punch', name: 'Body Slam', damage: [8, 11], stun: 0.35, heal: 6 } },
 
-  // ---------- ANIME (contoh — hapus tanda // di depan untuk mengaktifkan) ----------
-  // { id: 'naruto', name: 'Naruto', series: 'Naruto', types: ['normal'], color: '#fb923c', hp: 110, speed: 1.1, power: 1,
-  //   skill: { type: 'shots', name: 'Rasengan', count: 1, speed: 1.3, size: 13, damage: [8, 10], bounces: 0, sfx: 'pikachu' } },
+  // ---------- 10 POKÉMON BARU (JURUS UNIK) ----------
+  { id: 'charizard', name: 'Charizard', series: 'Pokémon', types: ['fire', 'flying'], image: 'charizard.jpg', color: '#f97316', hp: 105, speed: 1.02, power: 1.1,
+    skill: { type: 'fire_spin', name: 'Fire Spin' } },
+  { id: 'greninja', name: 'Greninja', series: 'Pokémon', types: ['water', 'dark'], image: 'greninja.jpg', color: '#0284c7', hp: 92, speed: 1.18, power: 1.05,
+    skill: { type: 'shuriken', name: 'Water Shuriken' } },
+  { id: 'gardevoir', name: 'Gardevoir', series: 'Pokémon', types: ['psychic', 'fairy'], image: 'gardevoir.jpg', color: '#f472b6', hp: 95, speed: 1.0, power: 1.1,
+    skill: { type: 'black_hole', name: 'Singularity' } },
+  { id: 'jolteon', name: 'Jolteon', series: 'Pokémon', types: ['electric'], image: 'jolteon.jpg', color: '#eab308', hp: 92, speed: 1.2, power: 1.05,
+    skill: { type: 'pin_missile', name: 'Pin Missile' } },
+  { id: 'flareon', name: 'Flareon', series: 'Pokémon', types: ['fire'], image: 'flareon.jpg', color: '#ea580c', hp: 100, speed: 1.02, power: 1.12,
+    skill: { type: 'lava_plume', name: 'Lava Plume' } },
+  { id: 'vaporeon', name: 'Vaporeon', series: 'Pokémon', types: ['water'], image: 'vaporeon.jpg', color: '#06b6d4', hp: 112, speed: 0.94, power: 0.95,
+    skill: { type: 'whirlpool', name: 'Whirlpool' } },
+  { id: 'blaziken', name: 'Blaziken', series: 'Pokémon', types: ['fire', 'fighting'], image: 'blaziken.jpg', color: '#e11d48', hp: 98, speed: 1.1, power: 1.12,
+    skill: { type: 'blaze_kick', name: 'Blaze Kick' } },
+  { id: 'tyranitar', name: 'Tyranitar', series: 'Pokémon', types: ['rock', 'dark'], image: 'tyranitar.jpg', color: '#65a30d', hp: 120, speed: 0.85, power: 1.15,
+    skill: { type: 'rock_tomb', name: 'Rock Tomb' } },
+  { id: 'rayquaza', name: 'Rayquaza', series: 'Pokémon', types: ['dragon', 'flying'], image: 'rayquaza.jpg', color: '#10b981', hp: 110, speed: 1.05, power: 1.15,
+    skill: { type: 'dragon_ascent', name: 'Dragon Ascent' } },
+  { id: 'mimikyu', name: 'Mimikyu', series: 'Pokémon', types: ['ghost', 'fairy'], image: 'mimikyu.jpg', color: '#d97706', hp: 95, speed: 1.08, power: 1.08,
+    skill: { type: 'play_rough', name: 'Play Rough' } }
 ];
 
-/* TABEL EFEKTIVITAS TIPE: TYPE_CHART[tipe penyerang][tipe bertahan] = pengali damage.
-   Yang tidak ditulis = 1x. Nilai 0 dihitung sebagai pengali terkecil (0.25x). */
+/* TABEL EFEKTIVITAS TIPE */
 window.TYPE_CHART = {
   normal:   { rock: 0.5, steel: 0.5, ghost: 0 },
   fire:     { grass: 2, ice: 2, bug: 2, steel: 2, fire: 0.5, water: 0.5, rock: 0.5, dragon: 0.5 },

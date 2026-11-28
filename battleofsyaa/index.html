@@ -35,6 +35,55 @@
             align-items: center;
             justify-content: center;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Dekoratif Halaman Utama */
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(250, 204, 21, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.09) 0%, transparent 48%),
+                radial-gradient(circle at 50% 50%, #181c1e 0%, #0f1213 100%);
+        }
+
+        .page-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 35%, transparent 95%);
+            -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85) 35%, transparent 95%);
+        }
+
+        .starfield {
+            position: absolute;
+            inset: 0;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 9999px;
+            background: #ffffff;
+            animation: twinkle var(--dur, 4s) ease-in-out infinite alternate;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: var(--min-op, 0.15);
+                transform: scale(0.85);
+            }
+            100% {
+                opacity: var(--max-op, 0.85);
+                transform: scale(1.15);
+            }
         }
 
         .font-display {
@@ -122,15 +171,17 @@
 </head>
 <body class="px-4 py-4 sm:py-6">
 
+    <!-- Background Kosmik & Cahaya Lembut -->
+    <div class="page-bg" aria-hidden="true">
+        <div class="page-bg-grid"></div>
+        <div id="starfield" class="starfield"></div>
+    </div>
+
     <!-- Container Utama -->
-    <main class="w-full max-w-[440px] flex flex-col gap-3.5">
+    <main class="relative z-10 w-full max-w-[440px] flex flex-col gap-3.5">
 
         <!-- Header & Judul Pertarungan (diisi otomatis dari karakter terpilih) -->
         <header class="text-center">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1c2123] border border-[#2c3336] text-[11px] font-semibold tracking-widest uppercase text-slate-400 mb-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Simulasi Arena Otomatis</span>
-            </div>
             <h1 id="matchTitle" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white"></h1>
         </header>
 
@@ -227,8 +278,8 @@
             <div id="roster" class="grid grid-cols-4 gap-2 max-h-52 overflow-y-auto pr-1"></div>
         </section>
 
-        <!-- Panel Kontrol Tambahan: Suara & Muat Gambar Manual -->
-        <section class="flex flex-wrap items-center justify-between gap-2 bg-[#1c2123] px-3.5 py-2.5 rounded-xl border border-[#2c3336]">
+        <!-- Panel Kontrol Tambahan: Suara -->
+        <section class="flex items-center justify-center bg-[#1c2123] px-3.5 py-2.5 rounded-xl border border-[#2c3336]">
             <button id="btnMute" class="text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer py-1">
                 <svg id="iconSoundOn" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
@@ -238,38 +289,6 @@
                 </svg>
                 <span id="textMute">Suara Aktif</span>
             </button>
-
-            <div class="flex items-center gap-2">
-                <button id="btnToggleUpload" class="text-xs font-medium text-slate-300 hover:text-yellow-400 flex items-center gap-1.5 cursor-pointer py-1 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                    <span>Muat Gambar Manual</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Drawer Opsional untuk Memilih File Gambar Manual dari Perangkat -->
-        <section id="manualUploadPanel" class="hidden bg-[#1c2123] p-3.5 rounded-xl border border-[#2c3336] flex-col gap-3">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-200">Pilih Gambar dari Perangkat</span>
-                <span id="imageStatusBadge" class="text-[10px] px-2 py-0.5 rounded bg-[#141718] text-slate-400 border border-[#2c3336]">
-                    Otomatis dari characters.js
-                </span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-                <label class="flex flex-col items-center justify-center p-2.5 rounded-lg border border-dashed border-yellow-500/40 bg-[#141718]/60 hover:bg-[#141718] cursor-pointer transition-colors">
-                    <span id="upLabel0" class="text-[11px] font-bold mb-0.5">Foto P1</span>
-                    <span id="pikaFileName" class="text-[10px] text-slate-400 truncate max-w-[130px]">Pilih file gambar...</span>
-                    <input type="file" id="inputPikaImg" accept="image/*" class="hidden">
-                </label>
-
-                <label class="flex flex-col items-center justify-center p-2.5 rounded-lg border border-dashed border-sky-500/40 bg-[#141718]/60 hover:bg-[#141718] cursor-pointer transition-colors">
-                    <span id="upLabel1" class="text-[11px] font-bold mb-0.5">Foto P2</span>
-                    <span id="pipFileName" class="text-[10px] text-slate-400 truncate max-w-[130px]">Pilih file gambar...</span>
-                    <input type="file" id="inputPipImg" accept="image/*" class="hidden">
-                </label>
-            </div>
         </section>
 
     </main>
@@ -278,8 +297,35 @@
     <script src="characters.js"></script>
     <script>
         /**
+         * GENERATOR BINTANG KECIL UNTUK BACKGROUND HALAMAN
+         */
+        (function initStarfield() {
+            const container = document.getElementById('starfield');
+            if (!container) return;
+            const starColors = ['#ffffff', '#fef08a', '#bae6fd', '#e2e8f0'];
+            for (let i = 0; i < 65; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                const size = (Math.random() < 0.75 ? 1.5 : 2.5) + 'px';
+                const color = starColors[i % starColors.length];
+                star.style.width = size;
+                star.style.height = size;
+                star.style.left = (Math.random() * 100).toFixed(2) + '%';
+                star.style.top = (Math.random() * 100).toFixed(2) + '%';
+                star.style.backgroundColor = color;
+                if (size === '2.5px') {
+                    star.style.boxShadow = `0 0 6px ${color}`;
+                }
+                star.style.setProperty('--dur', (2.5 + Math.random() * 4).toFixed(2) + 's');
+                star.style.setProperty('--delay', (Math.random() * 5).toFixed(2) + 's');
+                star.style.setProperty('--min-op', (0.1 + Math.random() * 0.2).toFixed(2));
+                star.style.setProperty('--max-op', (0.55 + Math.random() * 0.4).toFixed(2));
+                container.appendChild(star);
+            }
+        })();
+
+        /**
          * SISTEM AUDIO RETRO-SYNTH (WEB AUDIO API)
-         * Menghasilkan efek suara pantulan, sambaran petir, gelembung air, dan kemenangan tanpa file eksternal.
          */
         class SoundSystem {
             constructor() {
@@ -304,7 +350,6 @@
                 return this.muted;
             }
 
-            /** Bahan suara serbaguna untuk SFX per karakter (lihat skills.js) */
             tone({ type = 'sine', f0 = 440, f1 = f0, dur = 0.15, vol = 0.15, delay = 0, vibrato = 0 }) {
                 if (this.muted || !this.ctx) return;
                 const t = this.ctx.currentTime + delay;
@@ -389,7 +434,6 @@
             playThunderbolt() {
                 if (this.muted || !this.ctx) return;
                 const now = this.ctx.currentTime;
-                // Sawtooth zap
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sawtooth';
@@ -456,7 +500,6 @@
 
         /**
          * MANAJER GAMBAR KARAKTER
-         * Memuat foto tiap karakter dari database (field `image`); kalau tidak ada -> fallback huruf inisial.
          */
         class AssetManager {
             constructor() { this.images = {}; }
@@ -466,21 +509,6 @@
                 this.images[c.id] = e;
                 e.img.onload = () => { e.loaded = true; };
                 e.img.src = c.image;
-            }
-
-            loadFromFile(id, file) {
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        this.images[id].img = img;
-                        this.images[id].loaded = true;
-                        renderRoster();
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
             }
         }
 
@@ -501,8 +529,7 @@
             hp: document.getElementById(`p${i}Hp`),
             bar: document.getElementById(`p${i}Bar`),
             skill: document.getElementById(`p${i}Skill`),
-            charge: document.getElementById(`p${i}Charge`),
-            upLabel: document.getElementById(`upLabel${i}`)
+            charge: document.getElementById(`p${i}Charge`)
         }));
         const slotTabs = document.getElementById('slotTabs');
         const roster = document.getElementById('roster');
@@ -527,16 +554,9 @@
         const iconSoundOn = document.getElementById('iconSoundOn');
         const iconSoundOff = document.getElementById('iconSoundOff');
 
-        const btnToggleUpload = document.getElementById('btnToggleUpload');
-        const manualUploadPanel = document.getElementById('manualUploadPanel');
-        const inputPikaImg = document.getElementById('inputPikaImg');
-        const inputPipImg = document.getElementById('inputPipImg');
-        const pikaFileName = document.getElementById('pikaFileName');
-        const pipFileName = document.getElementById('pipFileName');
-
         // Variabel Dimensi & Logika Game
         let logicalSize = 420;
-        let gameState = 'IDLE'; // 'IDLE' | 'RUNNING' | 'PAUSED' | 'GAMEOVER'
+        let gameState = 'IDLE';
         let speedMultiplier = 1;
         let lastTimestamp = 0;
 
@@ -554,9 +574,6 @@
         let floatingTexts = [];
         let shockwaves = [];
 
-        /**
-         * MENYESUAIKAN RESOLUSI CANVAS DENGAN CONTAINER (RETINA / HIGH-DPI READY)
-         */
         function resizeCanvas() {
             const rect = arenaContainer.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -580,7 +597,7 @@
         });
 
         /**
-         * DATABASE KARAKTER (dari characters.js) & PILIHAN PETARUNG
+         * DATABASE KARAKTER & PILIHAN PETARUNG
          */
         const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
         const hexRgb = (h) => {
@@ -603,6 +620,7 @@
                 hp: c.hp || 100,
                 speed: c.speed || 1,
                 power: c.power || 1,
+                chargeRate: c.chargeRate || 1,
                 types: c.types && c.types.length ? c.types : ['normal'],
                 skill: Object.assign({ type: 'shots', name: 'Serangan', element: (c.types && c.types[0]) || 'normal' }, c.skill)
             };
@@ -628,6 +646,7 @@
                 const spd = logicalSize * 0.62 * c.speed;
                 return {
                     id: c.id, name: c.name.toUpperCase(), skill: c.skill, types: c.types, power: c.power, speedMul: c.speed,
+                    chargeRate: c.chargeRate || 1,
                     x: logicalSize * (i ? 0.72 : 0.28), y: logicalSize * (i ? 0.52 : 0.48),
                     vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, radius,
                     hp: c.hp, maxHp: c.hp,
@@ -637,7 +656,6 @@
             });
         }
 
-        /** Siapkan pertandingan baru dari karakter terpilih (layar "Siap Bertarung?") */
         function prepareMatch() {
             gameState = 'IDLE';
             createFighters();
@@ -691,9 +709,6 @@
             });
         }
 
-        /**
-         * RESET & MULAI PERTARUNGAN BARU
-         */
         function startBattle() {
             sound.init();
             resizeCanvas();
@@ -714,17 +729,11 @@
             updateHUD();
         }
 
-        /**
-         * MEMICU GETARAN LAYAR (SCREEN SHAKE)
-         */
         function triggerShake(magnitude, duration) {
             shakeMagnitude = Math.max(shakeMagnitude, magnitude);
             shakeTime = Math.max(shakeTime, duration);
         }
 
-        /**
-         * MENAMBAHKAN ANGKA DAMAGE MELAYANG (-2, -5, -8, DLL)
-         */
         function spawnFloatingDamage(x, y, amount, color, label = '') {
             floatingTexts.push({
                 x: x + (Math.random() - 0.5) * 16,
@@ -738,9 +747,6 @@
             });
         }
 
-        /**
-         * MENAMBAHKAN PARTIKEL LEDAKAN / PERCIKAN
-         */
         function spawnParticles(x, y, color, count = 12, speed = 160) {
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
@@ -758,9 +764,6 @@
             }
         }
 
-        /**
-         * MENAMBAHKAN GELOMBANG KEJUT (SHOCKWAVE RING)
-         */
         function spawnShockwave(x, y, color, maxRadius = 65) {
             shockwaves.push({
                 x,
@@ -772,10 +775,6 @@
             });
         }
 
-        /**
-         * SISTEM JURUS — logika tiap jurus ada di skills.js
-         * effects = efek visual buatan jurus ({update, draw, dead})
-         */
         const effects = [];
         const wins = {};
 
@@ -791,9 +790,6 @@
             fn(f, target, f.skill);
         }
 
-        /**
-         * Helper Membuat Titik Petir Zig-Zag
-         */
         function generateZigZagPoints(x1, y1, x2, y2, segments, jitter) {
             const pts = [{ x: x1, y: y1 }];
             const dx = x2 - x1;
@@ -814,10 +810,6 @@
             return pts;
         }
 
-
-        /**
-         * MENERAPKAN DAMAGE KE PETARUNG & CEK KONDISI MENANG
-         */
         function typeMult(element, defTypes) {
             const row = (window.TYPE_CHART || {})[element] || {};
             return Math.max(0.25, defTypes.reduce((m, d) => m * (row[d] ?? 1), 1));
@@ -848,9 +840,6 @@
             }
         }
 
-        /**
-         * MENGAKHIRI PERTARUNGAN & MENAMPILKAN PEMENANG
-         */
         function endBattle(winner) {
             gameState = 'GAMEOVER';
             wins[winner.id] = (wins[winner.id] || 0) + 1;
@@ -868,9 +857,6 @@
             overlayScreen.classList.remove('opacity-0', 'pointer-events-none');
         }
 
-        /**
-         * UPDATE TAMPILAN HUD (BAR HP & CHARGE JURUS)
-         */
         function renderHeader() {
             fighters.forEach((f, i) => {
                 const h = hud[i];
@@ -881,9 +867,6 @@
                 h.skill.textContent = `${f.types.map(x => x[0].toUpperCase() + x.slice(1)).join('/')} · ${f.skill.name}`;
                 h.bar.style.background = `linear-gradient(90deg, ${shade(f.color, 0.35)}, ${f.color})`;
                 h.bar.style.boxShadow = `0 0 12px ${rgba(f.color, 0.5)}`;
-                h.upLabel.textContent = 'Foto ' + f.name;
-                h.upLabel.style.color = f.color;
-                h.upLabel.parentElement.style.borderColor = rgba(f.color, 0.4);
             });
             const [a, b] = fighters;
             matchTitle.innerHTML = `<span style="color:${a.color}">${a.name}</span><span class="text-slate-500 text-lg sm:text-xl mx-1.5 font-normal">VS</span><span style="color:${b.color}">${b.name}</span>`;
@@ -899,9 +882,6 @@
             });
         }
 
-        /**
-         * LOGIKA FISIKA & PERTARUNGAN PER FRAME
-         */
         function update(dt) {
             if (gameState !== 'RUNNING') return;
 
@@ -927,8 +907,8 @@
 
                 if (f.flashTimer > 0) f.flashTimer = Math.max(0, f.flashTimer - scaledDt);
 
-                // Pengisian energi jurus otomatis seiring waktu
-                f.charge += scaledDt * 24;
+                // Pengisian energi jurus otomatis seiring waktu (dikalikan chargeRate karakter)
+                f.charge += scaledDt * 24 * f.chargeRate;
 
                 if (f.stunTimer > 0) {
                     f.stunTimer = Math.max(0, f.stunTimer - scaledDt);
@@ -937,14 +917,12 @@
                     f.y += f.vy * scaledDt;
                 }
 
-                // Seruduk (dash): kecepatan kembali normal setelah durasi habis
                 if (f.shieldT > 0) f.shieldT -= scaledDt;
                 if (f.dashT > 0) {
                     f.dashT -= scaledDt;
                     if (f.dashT <= 0) normalizeFighterSpeed(f);
                 }
 
-                // Simpan jejak (trail)
                 f.trail.push({ x: f.x, y: f.y });
                 if (f.trail.length > 14) f.trail.shift();
 
@@ -973,10 +951,9 @@
                 if (bounced) {
                     sound.playBounce();
                     f.bounceCount++;
-                    f.charge += 16; // Tambah energi jurus tiap memantul
+                    f.charge += 16 * f.chargeRate;
                     spawnParticles(f.x, f.y, f.color, 5, 90);
 
-                    // Sedikit variasi sudut pantulan agar lintasan tidak monoton
                     const currentSpeed = Math.hypot(f.vx, f.vy);
                     const angle = Math.atan2(f.vy, f.vx) + (Math.random() - 0.5) * 0.14;
                     f.vx = Math.cos(angle) * currentSpeed;
@@ -997,7 +974,6 @@
             const minDist = pika.radius + pip.radius;
 
             if (dist < minDist && dist > 0) {
-                // Pisahkan posisi agar tidak saling menempel
                 const overlap = (minDist - dist) * 0.5;
                 const nx = dx / dist;
                 const ny = dy / dist;
@@ -1007,7 +983,6 @@
                 pip.x += nx * overlap;
                 pip.y += ny * overlap;
 
-                // Pertukaran momentum elastis
                 const dvx = pip.vx - pika.vx;
                 const dvy = pip.vy - pika.vy;
                 const velAlongNormal = dvx * nx + dvy * ny;
@@ -1021,11 +996,9 @@
                     pip.vx += impulse * nx;
                     pip.vy += impulse * ny;
 
-                    // Normalisasi kecepatan agar tetap stabil & seru
                     normalizeFighterSpeed(pika);
                     normalizeFighterSpeed(pip);
 
-                    // Efek benturan & damage ringan (2-3 HP)
                     sound.playClash();
                     hitStopFrames = 2;
                     triggerShake(5, 0.16);
@@ -1046,12 +1019,12 @@
                         applyDamage(pika, dealt[1].d, pip.color, dealt[1].dash ? 'DASH!' : '', false);
                     }
 
-                    pika.charge += 12;
-                    pip.charge += 12;
+                    pika.charge += 12 * pika.chargeRate;
+                    pip.charge += 12 * pip.chargeRate;
                 }
             }
 
-            // 3. Update Proyektil Bubble Beam Piplup
+            // 3. Update Proyektil
             for (let i = projectiles.length - 1; i >= 0; i--) {
                 const p = projectiles[i];
                 if (p.homing) {
@@ -1064,7 +1037,6 @@
                 p.x += p.vx * scaledDt;
                 p.y += p.vy * scaledDt;
 
-                // Pantulan dinding untuk gelembung
                 let hitWall = false;
                 if (p.x - p.radius < 0) {
                     p.x = p.radius;
@@ -1096,7 +1068,6 @@
                     }
                 }
 
-                // Cek kena sasaran (Pikachu)
                 const target = fighters[1 - p.owner];
                 const dTarget = Math.hypot(p.x - target.x, p.y - target.y);
                 if (dTarget < p.radius + target.radius) {
@@ -1109,7 +1080,7 @@
                 }
             }
 
-            // 4. Update Efek Sambaran Petir Thunderbolt
+            // 4. Update Efek Sambaran Petir
             for (let i = lightningBolts.length - 1; i >= 0; i--) {
                 const bolt = lightningBolts[i];
                 bolt.life -= scaledDt;
@@ -1163,26 +1134,19 @@
             f.vy = (f.vy / currentSpeed) * targetSpeed;
         }
 
-        /**
-         * RENDER VISUAL ARENA & KARAKTER
-         */
         function draw() {
             ctx.save();
 
-            // Terapkan getaran layar (Screen Shake)
             if (shakeTime > 0) {
                 const sx = (Math.random() - 0.5) * shakeMagnitude * 2;
                 const sy = (Math.random() - 0.5) * shakeMagnitude * 2;
                 ctx.translate(sx, sy);
             }
 
-            // Bersihkan Canvas
             ctx.clearRect(-20, -20, logicalSize + 40, logicalSize + 40);
 
-            // 1. Gambar Grid & Garis Neon Halus Arena
             drawArenaBackground();
 
-            // 2. Gambar Gelombang Kejut (Shockwaves)
             shockwaves.forEach(sw => {
                 ctx.save();
                 ctx.beginPath();
@@ -1194,13 +1158,11 @@
                 ctx.restore();
             });
 
-            // 3. Gambar Jejak Pantulan (Trail) & Bola Petarung
             fighters.forEach(f => {
                 drawFighterTrail(f);
                 drawFighter(f);
             });
 
-            // 4. Gambar Proyektil Bubble Beam Piplup
             projectiles.forEach(p => {
                 ctx.save();
                 ctx.beginPath();
@@ -1213,7 +1175,6 @@
                 ctx.strokeStyle = tint(p.color, 0.6);
                 ctx.stroke();
 
-                // Kilau gelembung
                 ctx.beginPath();
                 ctx.arc(p.x - p.radius * 0.3, p.y - p.radius * 0.3, p.radius * 0.28, 0, Math.PI * 2);
                 ctx.fillStyle = '#ffffff';
@@ -1221,7 +1182,6 @@
                 ctx.restore();
             });
 
-            // 5. Gambar Sambaran Petir Thunderbolt Pikachu
             lightningBolts.forEach(bolt => {
                 if (bolt.points.length < 2) return;
                 ctx.save();
@@ -1229,7 +1189,6 @@
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
 
-                // Lapisan luar bercahaya kuning
                 ctx.beginPath();
                 ctx.moveTo(bolt.points[0].x, bolt.points[0].y);
                 for (let i = 1; i < bolt.points.length; i++) {
@@ -1241,17 +1200,14 @@
                 ctx.lineWidth = 6;
                 ctx.stroke();
 
-                // Inti petir putih terang
                 ctx.strokeStyle = '#fef9c3';
                 ctx.lineWidth = 2.2;
                 ctx.stroke();
                 ctx.restore();
             });
 
-            // Efek visual jurus (sulur, gelombang suara, api, dst.)
             effects.forEach(e => { ctx.save(); e.draw(ctx); ctx.restore(); });
 
-            // 6. Gambar Partikel Percikan
             particles.forEach(pt => {
                 ctx.save();
                 ctx.globalAlpha = pt.alpha;
@@ -1264,7 +1220,6 @@
                 ctx.restore();
             });
 
-            // 7. Gambar Angka Damage Melayang
             floatingTexts.forEach(ft => {
                 ctx.save();
                 ctx.globalAlpha = ft.alpha;
@@ -1302,12 +1257,8 @@
             ctx.restore();
         }
 
-        /**
-         * GAMBAR LATAR GRID & BINGKAI NEON HALUS DI DALAM ARENA
-         */
         function drawArenaBackground() {
             if (fighters.length === 2) {
-                // Cahaya arena mengikuti warna kedua petarung + debu melayang
                 const t = performance.now() / 1000;
                 fighters.forEach((f, i) => {
                     const gx = i ? logicalSize : 0;
@@ -1345,23 +1296,18 @@
                 ctx.stroke();
             }
 
-            // Lingkaran tengah arena dekoratif
             ctx.beginPath();
             ctx.arc(logicalSize / 2, logicalSize / 2, logicalSize * 0.22, 0, Math.PI * 2);
             ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
             ctx.lineWidth = 1.5;
             ctx.stroke();
 
-            // Bingkai neon dalam halus
             ctx.strokeStyle = 'rgba(250, 204, 21, 0.14)';
             ctx.lineWidth = 2;
             ctx.strokeRect(4, 4, logicalSize - 8, logicalSize - 8);
             ctx.restore();
         }
 
-        /**
-         * GAMBAR JEJAK GERAKAN (TRAIL) DI BELAKANG BOLA
-         */
         function drawFighterTrail(f) {
             if (f.trail.length < 2) return;
             for (let i = 0; i < f.trail.length - 1; i++) {
@@ -1377,14 +1323,10 @@
             }
         }
 
-        /**
-         * GAMBAR BOLA KARAKTER (FOTO TERPOTONG BULAT + FALLBACK GRAFIS BERSIH + HP)
-         */
         function drawFighter(f) {
             ctx.save();
 
             ctx.globalAlpha = f.ghostA;
-            // Lingkaran indikator charge jurus di luar border
             const chargeAngle = (Math.min(100, f.charge) / 100) * Math.PI * 2;
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.radius + 5, -Math.PI / 2, -Math.PI / 2 + chargeAngle);
@@ -1393,7 +1335,6 @@
             ctx.lineCap = 'round';
             ctx.stroke();
 
-            // Clipping lingkaran sempurna untuk gambar atau fallback karakter
             ctx.save();
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
@@ -1401,7 +1342,6 @@
 
             const asset = assets.images[f.id];
             if (asset && asset.loaded && asset.img.complete && asset.img.naturalWidth > 0) {
-                // Gambar foto lokal/pilihan user dengan aspect-fill (cover)
                 const imgW = asset.img.naturalWidth;
                 const imgH = asset.img.naturalHeight;
                 const minSide = Math.min(imgW, imgH);
@@ -1415,14 +1355,12 @@
                     f.x - f.radius, f.y - f.radius, dSize, dSize
                 );
 
-                // Overlay gelap tipis di bagian bawah bola agar teks HP terbaca jelas
                 const grad = ctx.createLinearGradient(f.x, f.y - f.radius * 0.2, f.x, f.y + f.radius);
                 grad.addColorStop(0, 'rgba(15, 23, 42, 0.1)');
                 grad.addColorStop(1, 'rgba(15, 23, 42, 0.78)');
                 ctx.fillStyle = grad;
                 ctx.fillRect(f.x - f.radius, f.y - f.radius, dSize, dSize);
             } else {
-                // Fallback: gradien warna karakter + huruf inisial (jika foto belum tersedia)
                 const bgGrad = ctx.createRadialGradient(
                     f.x - f.radius * 0.3, f.y - f.radius * 0.3, 4,
                     f.x, f.y, f.radius
@@ -1439,15 +1377,13 @@
                 ctx.fillText(f.name[0], f.x, f.y);
             }
 
-            // Kilatan putih saat terkena serangan
             if (f.flashTimer > 0) {
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
                 ctx.fillRect(f.x - f.radius, f.y - f.radius, f.radius * 2, f.radius * 2);
             }
 
-            ctx.restore(); // Akhiri clipping lingkaran
+            ctx.restore();
 
-            // Border Menyala di Sekeliling Bola
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
             ctx.strokeStyle = f.flashTimer > 0 ? '#ffffff' : f.color;
@@ -1456,7 +1392,6 @@
             ctx.lineWidth = 3;
             ctx.stroke();
 
-            // Teks Angka HP di Tengah/Bawah Bola (Gaya TikTok Ball Fight)
             ctx.shadowBlur = 0;
             ctx.font = `800 ${Math.round(f.radius * 0.54)}px "Space Grotesk", sans-serif`;
             ctx.textAlign = 'center';
@@ -1470,7 +1405,6 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillText(f.hp, f.x, textY);
 
-            // Indikator Stun jika terkena Thunderbolt
             if (f.stunTimer > 0) {
                 ctx.font = `700 10px "Plus Jakarta Sans", sans-serif`;
                 ctx.fillStyle = '#fef08a';
@@ -1480,9 +1414,6 @@
             ctx.restore();
         }
 
-        /**
-         * GAME LOOP UTAMA
-         */
         function gameLoop(timestamp) {
             if (!lastTimestamp) lastTimestamp = timestamp;
             const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
@@ -1494,9 +1425,6 @@
             requestAnimationFrame(gameLoop);
         }
 
-        /**
-         * EVENT LISTENERS TOMBOL KONTROL
-         */
         function updatePauseUI() {
             if (gameState === 'PAUSED') {
                 textPause.textContent = 'Lanjut';
@@ -1536,20 +1464,6 @@
             iconSoundOff.classList.toggle('hidden', !isMuted);
         });
 
-        btnToggleUpload.addEventListener('click', () => {
-            manualUploadPanel.classList.toggle('hidden');
-            manualUploadPanel.classList.toggle('flex');
-        });
-
-        [inputPikaImg, inputPipImg].forEach((input, i) => {
-            input.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                (i === 0 ? pikaFileName : pipFileName).textContent = file.name;
-                assets.loadFromFile(selection[i].id, file);
-            });
-        });
-
         btnRandom.addEventListener('click', () => {
             const a = rnd(DB);
             selection = [a, rnd(DB.filter(c => c !== a))];
@@ -1561,7 +1475,6 @@
             saveSelection(); renderRoster(); prepareMatch();
         });
 
-        // Inisialisasi Awal Saat Halaman Dimuat
         window.onload = () => {
             if (DB.length < 2) {
                 overlayTitle.textContent = 'characters.js tidak ditemukan';
