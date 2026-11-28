@@ -1,5 +1,7 @@
 # Puisyaa — Personal Poetry & Digital Anthology Web
 
+![Puisyaa Preview](screenshot.png)
+
 ## 📌 Problem
 Personal poetry collections written in scattered notes or static documents often lack an engaging reading atmosphere, organized navigation, and visual presentation that complements the emotional tone of each piece.
 
