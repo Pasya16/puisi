@@ -3,15 +3,15 @@
 ![Puisyaa Preview](screenshot.png)
 
 ## 📌 Problem
-Personal poetry collections written in scattered notes or static documents often lack an engaging reading atmosphere, organized navigation, and visual presentation that complements the emotional tone of each piece.
+Personal poetry collections stored in scattered notes or static documents often lack an engaging reading atmosphere, structured navigation, and visual presentation that matches the emotional tone of each piece.
 
 ## 💡 Solution
-**Puisyaa** is a lightweight, responsive personal web portal built to archive, curate, and present original poems—such as *"Perjalanan yang Asing"*, *"Penasaran Akanmu"*, and *"Berbeda"*—in a clean, aesthetically tailored interface hosted on GitHub Pages.
+**Puisyaa** is a lightweight, responsive personal web portal built to archive, curate, and showcase original poems—such as *"Perjalanan yang Asing"*, *"Penasaran Akanmu"*, and *"Berbeda"*—in a clean, aesthetically tailored interface hosted on GitHub Pages.
 
 ## 🎯 Results & Key Features
-- **Curated Poetry Showcase:** Structured layout with clean typography designed for comfortable, distraction-free reading.
-- **Atmospheric Aesthetic:** Custom visual styling with soft color palettes and subtle interactive elements that match the mood of the writing.
-- **Responsive & Lightweight:** Built purely with native web technologies for fast loading across both desktop and mobile browsers.
+- **Curated Poetry Showcase:** Clean layout and typography designed for comfortable, distraction-free reading.
+- **Atmospheric Aesthetic:** Custom visual styling with soft color palettes and subtle interactive elements that complement the mood of the writing.
+- **Responsive & Lightweight:** Built purely with native web technologies for smooth performance across desktop and mobile browsers.
 - **Live Demo:** [Visit Puisyaa on GitHub Pages](https://pasya16.github.io/puisi/)
 
 ## 🛠️ Tech Stack
@@ -21,4 +21,10 @@ Personal poetry collections written in scattered notes or static documents often
 ## 🚀 How to Run Locally
 1. Clone this repository:
    ```bash
-   git clone [https://github.com/Pasya16/puisi.git](https://github.com/Pasya16/puisi.git)
+   git clone https://github.com/Pasya16/puisi.git
+   ```
+2. Navigate to the project directory:
+   ```bash
+   cd puisi
+   ```
+3. Open `index.html` directly in your browser or run it via the **Live Server** extension in Visual Studio Code.
