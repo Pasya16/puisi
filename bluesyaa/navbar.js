@@ -1,15 +1,113 @@
-// ─── NAVBAR (shared — jangan diduplikat, cukup <script src="navbar.js"> di tiap halaman) ───
-(function () {
-  const nav = document.getElementById('nav');
-  const menuBtn = document.getElementById('menuBtn');
-  const navLinks = document.getElementById('navLinks');
+document.addEventListener("DOMContentLoaded", () => {
+  const navContainer = document.getElementById("globalNavbar");
+  if (!navContainer) return;
 
-  if (nav) {
-    window.addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 60));
-  }
-  if (menuBtn && navLinks) {
-    menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
-    navLinks.querySelectorAll('a').forEach(a =>
-      a.addEventListener('click', () => navLinks.classList.remove('open')));
-  }
-})();
+  // Deteksi apakah halaman berada di dalam subfolder /karya/
+  const isSubfolder = window.location.pathname.includes("/karya/");
+  const p = isSubfolder ? "../" : "";
+
+  const currentFile = window.location.pathname.split("/").pop() || "index.html";
+
+  navContainer.innerHTML = `
+    <header class="site-header">
+      <nav class="nav-pill" id="navPill">
+        <a href="${p}index.html" class="nav-logo">Puisyaa</a>
+
+        <button class="mobile-toggle" id="mobileToggle" aria-expanded="false">Menu</button>
+
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="${p}index.html" data-page="index.html">Beranda</a></li>
+          <li><a href="${p}index.html#koleksi" data-page="koleksi">Koleksi</a></li>
+          <li><a href="${p}tentang.html" data-page="tentang.html">Tentang</a></li>
+
+          <li class="has-dropdown" id="universeDropdown">
+            <button class="dropdown-trigger" id="universeBtn" type="button" aria-expanded="false">
+              Semesta
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div class="universe-panel">
+              <div class="universe-head">Ruang & Proyek Terhubung</div>
+              <div class="universe-grid">
+                <a href="${p}../playlistsyaa/myplaylist.html" class="u-card">
+                  <span class="u-title">MyPlaylist</span>
+                  <span class="u-desc">Lagu & suasana hati</span>
+                </a>
+                <a href="${p}../newjeans/newjeans.html" class="u-card">
+                  <span class="u-title">NewJeans</span>
+                  <span class="u-desc">Arsip & apresiasi</span>
+                </a>
+                <a href="${p}kdrama.html" class="u-card" data-page="kdrama.html">
+                  <span class="u-title">Kdrama</span>
+                  <span class="u-desc">Catatan tontonan</span>
+                </a>
+                <a href="${p}quotes.html" class="u-card" data-page="quotes.html">
+                  <span class="u-title">Quotes</span>
+                  <span class="u-desc">Kalimat membekas</span>
+                </a>
+                <a href="${p}../lattchas/lattcha.html" class="u-card">
+                  <span class="u-title">Lattcha</span>
+                  <span class="u-desc">Sudut eksplorasi</span>
+                </a>
+                <a href="${p}../pokemon.html" class="u-card">
+                  <span class="u-title">Pokédex</span>
+                  <span class="u-desc">Ensiklopedia saku</span>
+                </a>
+                <a href="${p}../web-ikan/templates/home.html" class="u-card">
+                  <span class="u-title">InfoIkan</span>
+                  <span class="u-desc">Panduan & ragam ikan</span>
+                </a>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </nav>
+    </header>
+  `;
+
+  // Tandai halaman aktif
+  navContainer.querySelectorAll("[data-page]").forEach((el) => {
+    if (el.getAttribute("data-page") === currentFile) {
+      el.classList.add("active");
+      const dropdownParent = el.closest(".has-dropdown");
+      if (dropdownParent) dropdownParent.classList.add("active");
+    }
+  });
+
+  // Efek bayangan halus saat scroll
+  const navPill = document.getElementById("navPill");
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 24) {
+      navPill.classList.add("scrolled");
+    } else {
+      navPill.classList.remove("scrolled");
+    }
+  });
+
+  // Toggle Mobile & Dropdown
+  const mobileToggle = document.getElementById("mobileToggle");
+  const navMenu = document.getElementById("navMenu");
+  const universeDropdown = document.getElementById("universeDropdown");
+  const universeBtn = document.getElementById("universeBtn");
+
+  mobileToggle.addEventListener("click", () => {
+    const isOpen = navMenu.classList.toggle("mobile-open");
+    mobileToggle.setAttribute("aria-expanded", isOpen);
+    mobileToggle.textContent = isOpen ? "Tutup" : "Menu";
+  });
+
+  universeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = universeDropdown.classList.toggle("open");
+    universeBtn.setAttribute("aria-expanded", isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!universeDropdown.contains(e.target)) {
+      universeDropdown.classList.remove("open");
+      universeBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+});

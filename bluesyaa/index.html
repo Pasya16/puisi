@@ -3,527 +3,644 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Puisyaa</title>
+  <title>Puisyaa — Ruang Kata & Semesta Kecil</title>
 
   <link rel="icon" type="image/png" href="picture/logo.png">
 
-  <!-- Preconnect + preload font agar tidak ada blank flash -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=Jost:wght@200;300;400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+
   <link rel="stylesheet" href="navbar.css">
 
   <style>
     /* ─── RESET & VARS ───────────────────────────── */
-    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --ink:       #2a3347;
-      --ink2:      #1e2a3e;
-      --cream:     #f0f4fa;
-      --parch:     #dde6f5;
-      --rose:      #7a9bbf;
-      --rose-pale: #a3bdd8;
-      --gold:      #7b9ec2;
-      --gold-dim:  rgba(123,158,194,0.15);
-      --serif:     'Cormorant Garamond', Georgia, serif;
-      --sans:      'Jost', system-ui, sans-serif;
+      --ink:         #1f293d;
+      --ink-soft:    rgba(31, 41, 61, 0.68);
+      --ink-muted:   rgba(31, 41, 61, 0.42);
+      --bg:          #f5f7fc;
+      --blue:        #6b8fb8;
+      --blue-soft:   rgba(107, 143, 184, 0.14);
+      --pink:        #d8a7c7;
+      --pink-soft:   rgba(232, 206, 224, 0.38);
+      --line:        rgba(107, 143, 184, 0.22);
+      --serif:       'Cormorant Garamond', Georgia, serif;
+      --sans:        'Jost', system-ui, sans-serif;
     }
 
-    html { scroll-behavior: smooth; }
-
-    /* fallback background sama warna body — hilangkan blank putih */
-    html, body {
-      background: #f0f4fa;
-    }
+    html { scroll-behavior: smooth; background: var(--bg); }
 
     body {
       font-family: var(--sans);
+      background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
       cursor: none;
     }
 
-    /* grain */
+    a, button { cursor: none; }
+
+    /* Paper grain halus */
     body::after {
-      content:'';
-      position:fixed; inset:0;
-      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size:160px 160px;
-      opacity:0.025;
-      pointer-events:none;
-      z-index:9000;
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9000;
     }
 
     /* ─── LOADER ─────────────────────────────────── */
     #loader {
-      position:fixed; inset:0; z-index:9999;
-      background: #f0f4fa;
-      display:flex; flex-direction:column;
-      align-items:center; justify-content:center;
-      gap:20px;
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
     }
+    #loader.skip { display: none; }
+    #loader.out { animation: wipeUp .9s cubic-bezier(0.76,0,0.24,1) forwards; }
 
-    #loader.skip { display:none; }
-
-    #loader.out {
-      animation: wipeUp 1s cubic-bezier(0.76,0,0.24,1) forwards;
-    }
-
-    @keyframes wipeUp {
-      to { clip-path: inset(0 0 100% 0); }
-    }
+    @keyframes wipeUp { to { clip-path: inset(0 0 100% 0); } }
 
     .l-wordmark {
       font-family: var(--serif);
-      font-size: clamp(2.5em, 6vw, 4em);
-      font-weight: 300;
-      font-style: italic;
+      font-size: clamp(2.6em, 6vw, 4em);
+      font-weight: 300; font-style: italic;
       letter-spacing: 8px;
       color: var(--ink);
       opacity: 0;
-      animation: lFade .7s ease .2s forwards;
+      animation: lFade .6s ease .15s forwards;
     }
 
     .l-tagline {
-      font-size: .65em;
-      letter-spacing: 5px;
+      font-size: .66em; letter-spacing: 5px;
       text-transform: uppercase;
-      color: rgba(123,158,194,.6);
+      color: var(--blue);
       opacity: 0;
-      animation: lFade .6s ease .7s forwards;
+      animation: lFade .6s ease .55s forwards;
     }
 
     .l-track {
-      width: 160px; height: 1px;
-      background: rgba(123,158,194,.15);
-      position: relative; overflow:hidden;
-      margin-top:8px;
+      width: 130px; height: 1px;
+      background: var(--line);
+      position: relative; overflow: hidden;
     }
-
     .l-track::after {
-      content:'';
-      position:absolute; top:0; left:-100%;
-      width:100%; height:100%;
-      background: linear-gradient(90deg, transparent, var(--rose), transparent);
-      animation: lScan 1.6s cubic-bezier(.4,0,.2,1) .4s forwards;
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, var(--blue), var(--pink), transparent);
+      animation: lScan 1.4s cubic-bezier(.4,0,.2,1) .3s forwards;
     }
 
-    @keyframes lScan  { to { left:100%; } }
-    @keyframes lFade  { to { opacity:1; } }
+    @keyframes lScan { to { left: 100%; } }
+    @keyframes lFade { to { opacity: 1; } }
 
-    /* ─── CURSOR ─────────────────────────────────── */
+    /* ─── CUSTOM CURSOR ──────────────────────────── */
     #cur {
-      position:fixed; width:6px; height:6px;
-      background:var(--rose); border-radius:50%;
-      pointer-events:none; z-index:8000;
-      transform:translate(-50%,-50%);
+      position: fixed; width: 6px; height: 6px;
+      background: var(--blue); border-radius: 50%;
+      pointer-events: none; z-index: 8000;
+      transform: translate(-50%, -50%);
       transition: width .2s, height .2s, background .3s;
     }
     #cur-r {
-      position:fixed; width:30px; height:30px;
-      border:1px solid rgba(123,158,194,.4);
-      border-radius:50%;
-      pointer-events:none; z-index:7999;
-      transform:translate(-50%,-50%);
-      transition: width .5s cubic-bezier(.22,1,.36,1),
-                  height .5s cubic-bezier(.22,1,.36,1),
-                  border-color .4s;
+      position: fixed; width: 32px; height: 32px;
+      border: 1px solid rgba(107, 143, 184, .42);
+      border-radius: 50%;
+      pointer-events: none; z-index: 7999;
+      transform: translate(-50%, -50%);
+      transition: width .4s cubic-bezier(.22,1,.36,1), height .4s cubic-bezier(.22,1,.36,1), border-color .3s;
     }
-    body.cur-hover #cur { width:12px; height:12px; background:var(--ink); }
-    body.cur-hover #cur-r { width:56px; height:56px; border-color:rgba(42,51,71,.3); }
+    body.cur-hover #cur { width: 9px; height: 9px; background: var(--ink); }
+    body.cur-hover #cur-r { width: 50px; height: 50px; border-color: rgba(216, 167, 199, .7); }
 
-    /* ─── HERO ───────────────────────────────────── */
+    /* ─── AMBIENT WASH (PASTEL BLUE & PINK) ──────── */
+    .wash-blue {
+      position: fixed;
+      width: 720px; height: 720px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(156, 184, 217, 0.25) 0%, transparent 68%);
+      top: -180px; right: -140px;
+      pointer-events: none; z-index: -1;
+    }
+    .wash-pink {
+      position: fixed;
+      width: 640px; height: 640px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 205, 226, 0.36) 0%, transparent 68%);
+      bottom: -140px; left: -140px;
+      pointer-events: none; z-index: -1;
+    }
+
+    /* ─── HERO (EDITORIAL BOOK SPREAD) ───────────── */
     .hero {
-      position:relative;
-      min-height:100svh;
-      display:grid;
-      grid-template-rows:1fr auto;
-      overflow:hidden;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 165px 48px 96px;
+      min-height: 94svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
     }
 
-    /* Animated gradient orb */
-    .hero-orb {
-      position:absolute;
-      width:700px; height:700px;
-      border-radius:50%;
-      background: radial-gradient(circle,
-        rgba(163,189,216,.22) 0%,
-        rgba(123,158,194,.1) 40%,
-        transparent 70%);
-      top:50%; right:-100px;
-      transform:translateY(-50%);
-      animation:orbFloat 8s ease-in-out infinite;
-      pointer-events:none;
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 44px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .hero-top.in { animation: up .7s ease forwards; }
+
+    .h-meta {
+      font-size: .68em;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    @keyframes orbFloat {
-      0%,100% { transform:translateY(-50%) scale(1); }
-      50%      { transform:translateY(-55%) scale(1.06); }
+    .h-meta-line {
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
     }
 
-    /* vertical ruled lines */
-    .hero-rules {
-      position:absolute; inset:0;
-      display:flex; gap:0;
-      pointer-events:none;
+    .h-chapter {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05em;
+      color: var(--ink-muted);
     }
 
-    .hero-rules span {
-      flex:1;
-      border-right:1px solid rgba(123,158,194,.07);
+    .hero-main {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 72px;
+      align-items: end;
     }
-
-    .hero-rules span:last-child { border:none; }
-
-    /* content */
-    .hero-body {
-      display:flex;
-      flex-direction:column;
-      justify-content:flex-end;
-      padding:160px 56px 72px;
-      position:relative; z-index:2;
-    }
-
-    .h-eyebrow {
-      font-size:.65em; letter-spacing:5px;
-      text-transform:uppercase; color:var(--rose);
-      margin-bottom:24px;
-      opacity:0; transform:translateY(10px);
-    }
-    .h-eyebrow.in { animation:up .7s ease forwards; }
 
     .hero-title {
-      font-family:var(--serif);
-      font-weight:300;
-      font-size:clamp(4em,10vw,9.5em);
-      line-height:.95;
-      letter-spacing:-1px;
-      color:var(--ink);
-      margin-bottom:44px;
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(3.6em, 7.2vw, 6.6em);
+      line-height: 0.98;
+      letter-spacing: -1px;
+      color: var(--ink);
     }
 
-    .hero-title .row {
-      display:block; overflow:hidden;
+    .hero-title .row { display: block; overflow: hidden; padding-bottom: 6px; }
+    .hero-title .row span { display: block; opacity: 0; transform: translateY(105%); }
+    .hero-title .row:nth-child(1) span { animation: lineUp .85s cubic-bezier(.22,1,.36,1) .12s forwards; }
+    .hero-title .row:nth-child(2) span { animation: lineUp .85s cubic-bezier(.22,1,.36,1) .24s forwards; }
+    .hero-title .row:nth-child(3) span { animation: lineUp .85s cubic-bezier(.22,1,.36,1) .36s forwards; }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--blue);
     }
 
-    .hero-title .row span {
-      display:block;
-      opacity:0; transform:translateY(108%);
+    /* Kolom kanan hero: bersih tanpa kotak kaku */
+    .hero-note {
+      border-left: 1px solid var(--line);
+      padding-left: 32px;
+      padding-bottom: 8px;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .hero-note.in { animation: up .8s ease .45s forwards; }
+
+    .hero-desc {
+      font-size: .92em;
+      font-weight: 300;
+      color: var(--ink-soft);
+      line-height: 1.95;
+      margin-bottom: 30px;
     }
 
-    .hero-title .row:nth-child(1) span { animation:lineUp .9s cubic-bezier(.22,1,.36,1) .2s forwards; }
-    .hero-title .row:nth-child(2) span { animation:lineUp .9s cubic-bezier(.22,1,.36,1) .34s forwards; }
-    .hero-title .row:nth-child(3) span { animation:lineUp .9s cubic-bezier(.22,1,.36,1) .48s forwards; }
-
-    .hero-title em { font-style:italic; color:var(--rose); }
-
-    .hero-foot {
-      display:flex; align-items:center; gap:24px;
-      opacity:0; transform:translateY(10px);
-    }
-    .hero-foot.in { animation:up .7s ease .65s forwards; }
-
-    .hero-foot-line { width:40px; height:1px; background:rgba(123,158,194,.4); }
-
-    .hero-foot p {
-      font-size:.85em; font-weight:300;
-      color:rgba(42,51,71,.5);
-      line-height:1.8; max-width:380px;
+    .hero-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
     }
 
-    /* ghost letter */
-    .hero-ghost {
-      position:absolute; right:-4vw; top:50%;
-      transform:translateY(-50%);
-      font-family:var(--serif);
-      font-size:55vw; font-weight:300; font-style:italic;
-      line-height:1;
-      color:transparent;
-      -webkit-text-stroke:1px rgba(123,158,194,.06);
-      pointer-events:none; user-select:none; z-index:1;
+    .link-underline {
+      position: relative;
+      text-decoration: none;
+      font-size: .74em;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color .3s;
     }
 
-    /* scroll cue */
-    .hero-scroll {
-      position:relative; z-index:2;
-      padding:0 56px 40px;
-      display:flex; align-items:center; gap:14px;
-      opacity:0;
-    }
-    .hero-scroll.in { animation:up .6s ease .9s forwards; }
-
-    .hero-scroll-label {
-      font-size:.6em; letter-spacing:4px;
-      text-transform:uppercase; color:rgba(42,51,71,.3);
+    .link-underline::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 100%; height: 1px;
+      background: var(--ink);
+      transform-origin: right;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), background .3s;
     }
 
-    .hero-scroll-track {
-      width:48px; height:1px;
-      background:rgba(42,51,71,.1);
-      position:relative; overflow:hidden;
+    .link-underline:hover { color: var(--blue); }
+    .link-underline:hover::after { background: var(--blue); }
+
+    .link-subtle {
+      text-decoration: none;
+      font-size: .74em;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 6px;
+      transition: color .3s;
+    }
+    .link-subtle:hover { color: var(--ink); }
+
+    /* Bait Pilihan Tanpa Kartu Kotak (Open Editorial Quote) */
+    .featured-strip {
+      margin-top: 72px;
+      padding-top: 32px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 180px 1fr auto;
+      align-items: center;
+      gap: 32px;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .featured-strip.in { animation: up .8s ease .6s forwards; }
+
+    .fs-label {
+      font-size: .66em;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--blue);
     }
 
-    .hero-scroll-track::after {
-      content:'';
-      position:absolute; top:0; left:-100%;
-      width:100%; height:100%;
-      background:linear-gradient(90deg,transparent,var(--rose));
-      animation:scan 2.2s ease-in-out 1.2s infinite;
+    .fs-tabs {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    @keyframes scan { 0%{left:-100%} 100%{left:100%} }
-    @keyframes up   { to{opacity:1;transform:translateY(0)} }
-    @keyframes lineUp { to{opacity:1;transform:translateY(0)} }
-
-    /* ─── DIVIDER ────────────────────────────────── */
-    .rule {
-      width:100%; height:1px;
-      background:linear-gradient(90deg, transparent, rgba(123,158,194,.25), transparent);
+    .fs-dot {
+      width: 22px;
+      height: 2px;
+      background: var(--line);
+      border: none;
+      transition: all .3s ease;
+    }
+    .fs-dot.active {
+      width: 36px;
+      background: var(--blue);
     }
 
-    /* ─── POEMS ──────────────────────────────────── */
+    .fs-quote {
+      font-family: var(--serif);
+      font-size: clamp(1.3em, 2.1vw, 1.65em);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.5;
+      transition: opacity .25s ease;
+    }
+
+    .fs-read {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05em;
+      color: var(--blue);
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform .3s ease, color .3s ease;
+    }
+    .fs-read:hover {
+      color: var(--ink);
+      transform: translateX(4px);
+    }
+
+    @keyframes up { to { opacity: 1; transform: translateY(0); } }
+    @keyframes lineUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* ─── POEMS ARCHIVE (SPLIT READING LIST) ─────── */
     .poems {
-      padding:100px 56px 130px;
-      position:relative;
-      background: var(--cream);
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 100px 48px 120px;
     }
 
-    .poems-top {
-      display:flex; align-items:flex-end;
-      justify-content:space-between;
-      margin-bottom:72px;
+    .poems-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 56px;
     }
 
     .poems-label {
-      font-size:.65em; letter-spacing:5px;
-      text-transform:uppercase; color:var(--rose);
+      font-size: .68em;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      display: block;
+      margin-bottom: 8px;
     }
 
-    .poems-ghost-num {
-      font-family:var(--serif);
-      font-size:7em; font-weight:300; font-style:italic;
-      color:transparent;
-      -webkit-text-stroke:1px rgba(123,158,194,.12);
-      line-height:1;
+    .poems-header h2 {
+      font-family: var(--serif);
+      font-size: clamp(2.2em, 4.2vw, 3.3em);
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.08;
     }
 
-    /* ── list rows ── */
-    .poem-list { display:flex; flex-direction:column; }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      font-family: var(--sans);
+      font-size: .74em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 4px 0;
+      position: relative;
+      transition: color .3s;
+    }
+
+    .filter-btn:hover { color: var(--ink); }
+    .filter-btn.active { color: var(--ink); }
+    .filter-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -2px;
+      height: 1px;
+      background: var(--blue);
+    }
+
+    .poems-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .poem-list {
+      border-top: 1px solid var(--line);
+    }
 
     .poem-item {
-      border-top:1px solid rgba(123,158,194,.15);
-      position:relative;
-      opacity:0; transform:translateY(18px);
-      transition:border-color .3s;
+      border-bottom: 1px solid var(--line);
+      opacity: 0;
+      transform: translateY(14px);
     }
-
-    .poem-item:last-child { border-bottom:1px solid rgba(123,158,194,.15); }
-    .poem-item.on { animation:up .65s ease forwards; }
-
-    /* full-row hover glow */
-    .poem-item::before {
-      content:'';
-      position:absolute; inset:0;
-      background:linear-gradient(90deg,
-        rgba(163,189,216,0) 0%,
-        rgba(163,189,216,.07) 40%,
-        rgba(163,189,216,0) 100%);
-      opacity:0; transition:opacity .4s; pointer-events:none;
-    }
-    .poem-item:hover::before { opacity:1; }
-    .poem-item:hover { border-color:rgba(123,158,194,.35); }
+    .poem-item.on { animation: up .6s ease forwards; }
+    .poem-item.hidden { display: none; }
 
     .poem-item a {
-      display:grid;
-      grid-template-columns:72px 1fr 120px;
-      align-items:center;
-      gap:28px;
-      padding:34px 0;
-      text-decoration:none; color:inherit;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: baseline;
+      gap: 20px;
+      padding: 26px 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: padding-left .35s cubic-bezier(.22,1,.36,1), background .3s ease;
+    }
+
+    .poem-item:hover a {
+      padding-left: 18px;
+      background: linear-gradient(90deg, rgba(232, 206, 224, 0.22), transparent);
     }
 
     .p-idx {
-      font-family:var(--serif);
-      font-size:.85em; font-style:italic;
-      color:rgba(123,158,194,.5);
-      transition:color .3s;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05em;
+      color: var(--blue);
     }
-    .poem-item:hover .p-idx { color:var(--rose); }
-
-    .p-main {}
 
     .p-title {
-      font-family:var(--serif);
-      font-size:clamp(1.5em,3vw,2.1em);
-      font-weight:300; line-height:1.15;
-      color:var(--ink); margin-bottom:8px;
-      transition:color .35s, letter-spacing .4s;
+      font-family: var(--serif);
+      font-size: clamp(1.5em, 2.5vw, 1.95em);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.25;
+      transition: color .3s ease;
     }
-    .poem-item:hover .p-title { color:var(--rose); letter-spacing:.3px; }
+
+    .poem-item:hover .p-title {
+      color: var(--blue);
+    }
 
     .p-excerpt {
-      font-size:.8em; font-weight:300;
-      color:rgba(42,51,71,.4);
-      font-style:italic;
-      overflow:hidden; white-space:nowrap;
-      text-overflow:ellipsis; max-width:480px;
+      font-size: .85em;
+      font-weight: 300;
+      color: var(--ink-soft);
+      margin-top: 4px;
     }
 
-    .p-action {
-      display:flex; flex-direction:column;
-      align-items:flex-end; gap:10px;
+    .p-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
     .p-year {
-      font-size:.65em; letter-spacing:2px;
-      color:rgba(42,51,71,.25);
+      font-size: .72em;
+      letter-spacing: 2px;
+      color: var(--ink-muted);
     }
 
-    .p-btn {
-      width:38px; height:38px;
-      border:1px solid rgba(123,158,194,.2);
-      border-radius:50%;
-      display:flex; align-items:center; justify-content:center;
-      font-size:.85em; color:rgba(42,51,71,.25);
-      transform:rotate(-45deg);
-      transition:all .4s cubic-bezier(.22,1,.36,1);
-    }
-    .poem-item:hover .p-btn {
-      border-color:var(--rose);
-      background:var(--rose);
-      color:#fff;
-      transform:rotate(0deg);
+    .p-arrow {
+      font-size: 1em;
+      color: var(--blue);
+      opacity: 0.4;
+      transform: translate(-4px, 4px);
+      transition: all .3s ease;
     }
 
-    /* ─── MARQUEE BAND ───────────────────────────── */
+    .poem-item:hover .p-arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    /* Sticky Preview Column (Seperti catatan pinggir buku) */
+    .poem-preview {
+      position: sticky;
+      top: 130px;
+      padding-left: 32px;
+      border-left: 1px solid var(--line);
+    }
+
+    .pv-kicker {
+      font-size: .64em;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 18px;
+    }
+
+    .pv-title {
+      font-family: var(--serif);
+      font-size: 1.75em;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 16px;
+      transition: opacity .25s ease;
+    }
+
+    .pv-verse {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.25em;
+      line-height: 1.75;
+      color: var(--ink-soft);
+      margin-bottom: 24px;
+      transition: opacity .25s ease;
+    }
+
+    .pv-meta {
+      font-size: .72em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ─── MARQUEE ────────────────────────────────── */
     .marquee-band {
-      overflow:hidden;
-      border-top:1px solid rgba(123,158,194,.15);
-      border-bottom:1px solid rgba(123,158,194,.15);
-      padding:20px 0;
-      background:rgba(163,189,216,.06);
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0;
     }
 
     .marquee-track {
-      display:flex; gap:0;
-      white-space:nowrap;
-      animation:marquee 22s linear infinite;
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 30s linear infinite;
     }
 
     .marquee-track span {
-      font-family:var(--serif);
-      font-size:1em; font-style:italic; font-weight:300;
-      color:rgba(123,158,194,.4);
-      letter-spacing:4px;
-      padding:0 48px;
+      font-family: var(--serif);
+      font-size: 1.08em;
+      font-style: italic;
+      color: var(--ink-soft);
+      letter-spacing: 3px;
+      padding: 0 40px;
     }
 
     .marquee-track span b {
-      color:rgba(123,158,194,.3);
-      font-weight:300;
-      padding:0 8px;
+      color: var(--pink);
+      font-weight: 400;
+      padding: 0 10px;
     }
 
-    @keyframes marquee { to { transform:translateX(-50%); } }
+    @keyframes marquee { to { transform: translateX(-50%); } }
 
-    /* ─── QUOTE / ABOUT ──────────────────────────── */
-    .about {
-      padding:120px 56px;
-      position:relative; overflow:hidden;
-      background: linear-gradient(180deg, var(--cream) 0%, #e4ecf7 100%);
+    /* ─── CLOSING NOTE ───────────────────────────── */
+    .closing {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 120px 48px;
+      text-align: center;
     }
 
-    .about::before {
-      content:'';
-      position:absolute; inset:0;
-      background:
-        radial-gradient(ellipse 50% 70% at 15% 60%, rgba(163,189,216,.15) 0%, transparent 65%),
-        radial-gradient(ellipse 40% 60% at 85% 30%, rgba(123,158,194,.1) 0%, transparent 65%);
+    .closing-mark {
+      font-family: var(--serif);
+      font-size: 2.6em;
+      color: var(--pink);
+      line-height: 1;
+      margin-bottom: 16px;
     }
 
-    .about-inner {
-      max-width:640px; margin:0 auto;
-      text-align:center; position:relative; z-index:1;
+    .closing-q {
+      font-family: var(--serif);
+      font-size: clamp(1.55em, 2.9vw, 2.2em);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-bottom: 28px;
     }
 
-    .about-label {
-      font-size:.65em; letter-spacing:5px; text-transform:uppercase;
-      color:var(--rose); margin-bottom:36px;
-      opacity:0;
+    .closing-attr {
+      font-size: .68em;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
     }
-    .about-label.on { animation:up .7s ease forwards; }
-
-    .about-qmark {
-      font-family:var(--serif);
-      font-size:6em; font-weight:300; font-style:italic;
-      line-height:.5; color:rgba(123,158,194,.2);
-      display:block; margin-bottom:20px;
-    }
-
-    .about-q {
-      font-family:var(--serif);
-      font-size:clamp(1.5em,3vw,2.2em);
-      font-weight:300; font-style:italic;
-      line-height:1.65; color:rgba(42,51,71,.65);
-      margin-bottom:28px;
-      opacity:0;
-    }
-    .about-q.on { animation:up .9s ease .1s forwards; }
-
-    .about-attr {
-      font-size:.65em; letter-spacing:4px; text-transform:uppercase;
-      color:rgba(123,158,194,.5);
-      opacity:0;
-    }
-    .about-attr.on { animation:up .7s ease .2s forwards; }
-
-    .about-vline {
-      width:1px; height:56px;
-      background:linear-gradient(180deg,var(--rose),transparent);
-      margin:28px auto 0;
-      opacity:0;
-    }
-    .about-vline.on { animation:up .6s ease .3s forwards; }
 
     /* ─── FOOTER ─────────────────────────────────── */
     footer {
-      padding:36px 56px;
-      border-top:1px solid rgba(123,158,194,.2);
-      display:flex; justify-content:space-between; align-items:center;
-      background: var(--cream);
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 48px 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .footer-logo {
-      font-family:var(--serif); font-style:italic; font-size:1.1em;
-      color:rgba(42,51,71,.35); text-decoration:none;
-      transition:color .3s;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.3em;
+      color: var(--ink);
+      text-decoration: none;
     }
-    .footer-logo:hover { color:var(--ink); }
 
     .footer-copy {
-      font-size:.65em; letter-spacing:2px;
-      color:rgba(42,51,71,.25);
+      font-size: .73em;
+      letter-spacing: 1.5px;
+      color: var(--ink-muted);
     }
 
-    /* ─── MOBILE ─────────────────────────────────── */
-    @media (max-width:768px) {
-      #cur, #cur-r { display:none; }
-      body { cursor:auto; }
+    /* ─── RESPONSIVE ─────────────────────────────── */
+    @media (max-width: 960px) {
+      .hero { padding: 136px 24px 64px; min-height: auto; }
+      .hero-main { grid-template-columns: 1fr; gap: 36px; }
+      .hero-note { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 24px; }
+      .featured-strip { grid-template-columns: 1fr; gap: 16px; margin-top: 48px; }
+      .poems { padding: 72px 24px 90px; }
+      .poems-layout { grid-template-columns: 1fr; }
+      .poem-preview { display: none; }
+      .closing { padding: 84px 24px; }
+      footer { padding: 28px 24px 36px; flex-direction: column; gap: 10px; text-align: center; }
+    }
 
-      .hero-body { padding:130px 24px 56px; }
-      .hero-scroll { padding:0 24px 36px; }
-      .hero-ghost { display:none; }
-
-      .poems { padding:72px 24px 90px; }
-      .poem-item a { grid-template-columns:48px 1fr; gap:14px; }
-      .p-action { display:none; }
-      .p-title { font-size:1.4em; }
-
-      .about { padding:80px 24px; }
-      footer { padding:28px 24px; flex-direction:column; gap:10px; text-align:center; }
+    @media (max-width: 768px) {
+      #cur, #cur-r { display: none; }
+      body, a, button { cursor: auto; }
+      .poem-item a { grid-template-columns: 36px 1fr auto; gap: 12px; }
+      .p-year { display: none; }
     }
   </style>
 </head>
@@ -540,275 +657,384 @@
 <div id="cur"></div>
 <div id="cur-r"></div>
 
-<!-- NAV -->
-<nav id="nav">
-  <a href="#" class="logo">Puisyaa</a>
-  <button class="menu-btn" id="menuBtn">Menu</button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="../newjeans/newjeans.html">NewJeans</a></li>
-    <li><a href="#" class="active">Beranda</a></li>
-    <li><a href="index.html#koleksi">Koleksi</a></li>
-    <li><a href="tentang.html">Tentang</a></li>
-    <li><a href="quotes.html">Quotes</a></li>
-    <li><a href="kdrama.html">Kdrama</a></li>
-    <li><a href="../lattchas/lattcha.html">Lattcha</a></li>
-    <li><a href="../pokemon.html">Pokédex</a></li>
-    <li><a href="../web-ikan/templates/home.html">InfoIkan</a></li>
-    <li><a href="../playlistsyaa/myplaylist.html">MyPlaylist</a></li>
-  </ul>
-</nav>
+<!-- AMBIENT WASH -->
+<div class="wash-blue"></div>
+<div class="wash-pink"></div>
+
+<!-- SHARED NAVBAR -->
+<div id="globalNavbar"></div>
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-orb"></div>
-  <div class="hero-rules">
-    <span></span><span></span><span></span><span></span><span></span><span></span>
+  <div class="hero-top" id="heroTop">
+    <div class="h-meta">
+      <span class="h-meta-line"></span>
+      <span>Antologi Personal · 2025–2026</span>
+    </div>
+    <div class="h-chapter" id="totalPoemLabel">09 Karya Tersimpan</div>
   </div>
-  <div class="hero-ghost">P</div>
 
-  <div class="hero-body">
-    <div class="h-eyebrow" id="eyebrow">Kumpulan Karya · 2025–2026</div>
+  <div class="hero-main">
     <h1 class="hero-title">
       <span class="row"><span>Kata yang</span></span>
       <span class="row"><span>tak pernah</span></span>
       <span class="row"><span><em>tersampaikan.</em></span></span>
     </h1>
-    <div class="hero-foot" id="heroFoot">
-      <div class="hero-foot-line"></div>
-      <p>Di sini kusimpan segala sesuatu yang tak pernah sempat kusampaikan. Rasa yang kupendam dalam diam, harap yang tumbuh tanpa cinta.</p>
+
+    <div class="hero-note" id="heroNote">
+      <p class="hero-desc">
+        Di sini kusimpan segala sesuatu yang tak pernah sempat diucapkan. Rasa yang kupendam dalam diam, harap yang tumbuh tanpa suara, serta sudut-sudut kecil dari hal yang kusukai.
+      </p>
+      <div class="hero-links">
+        <a href="#koleksi" class="link-underline">Jelajahi Puisi <span>↓</span></a>
+        <a href="quotes.html" class="link-subtle">Kutipan</a>
+      </div>
     </div>
   </div>
 
-  <div class="hero-scroll" id="heroScroll">
-    <div class="hero-scroll-track"></div>
-    <span class="hero-scroll-label">Gulir ke bawah</span>
+  <!-- Sorotan Bait (Tanpa Kotak Kaku, Bisa Diganti) -->
+  <div class="featured-strip" id="featuredStrip">
+    <div>
+      <div class="fs-label">Cuplikan Bait</div>
+      <div class="fs-tabs" id="fsTabs">
+        <button class="fs-dot active" data-idx="0" aria-label="Bait 1"></button>
+        <button class="fs-dot" data-idx="1" aria-label="Bait 2"></button>
+        <button class="fs-dot" data-idx="2" aria-label="Bait 3"></button>
+      </div>
+    </div>
+
+    <p class="fs-quote" id="fsQuote">
+      “Kamu bagaikan teka-teki yang tak bisa kuselesaikan, namun tetap kupandang dengan rasa ingin tahu yang tenang.”
+    </p>
+
+    <a href="karya/penasaran.html" class="fs-read" id="fsLink">
+      <span>Baca selengkapnya</span>
+      <span>↗</span>
+    </a>
   </div>
 </section>
 
-<div class="rule"></div>
-
-<!-- POEMS -->
+<!-- POEMS ARCHIVE -->
 <section class="poems" id="koleksi">
-  <div class="poems-top">
-    <span class="poems-label">Karya Terbaru</span>
-    <span class="poems-ghost-num">05</span>
+  <div class="poems-header">
+    <div>
+      <span class="poems-label">Daftar Isi</span>
+      <h2>Kumpulan Puisi</h2>
+    </div>
+
+    <div class="filter-row" role="tablist" aria-label="Filter tahun puisi">
+      <button class="filter-btn active" data-filter="all">Semua</button>
+      <button class="filter-btn" data-filter="2026">2026</button>
+      <button class="filter-btn" data-filter="2025">2025</button>
+    </div>
   </div>
 
-  <div class="poem-list">
+  <div class="poems-layout">
+    <div class="poem-list" id="poemList">
+      <div class="poem-item" data-year="2025" data-verse="“Aku menafsirkan setiap jeda dan tatapanmu sebagai isyarat, padahal bagimu semua itu tak pernah berarti apa-apa.”">
+        <a href="karya/sinyal.html">
+          <span class="p-idx">01</span>
+          <div>
+            <div class="p-title">Sinyal Tanpa Makna</div>
+            <div class="p-excerpt">Harapan yang tumbuh dari tanda palsu yang kau beri.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2025</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
 
-    <div class="poem-item">
-      <a href="karya/sinyal.html">
-        <span class="p-idx">01</span>
-        <div class="p-main">
-          <div class="p-title">Sinyal Tanpa Makna</div>
-          <div class="p-excerpt">Harapan yang tumbuh dari tanda palsu yang kau beri.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2025</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
+      <div class="poem-item" data-year="2025" data-verse="“Kupikir hangatmu adalah tempat pulang paling aman, sampai kusadari pelukan itu perlahan melukai.”">
+        <a href="karya/pelukan.html">
+          <span class="p-idx">02</span>
+          <div>
+            <div class="p-title">Pelukan yang Menjerat</div>
+            <div class="p-excerpt">Yang kupikir adalah rumah ternyata duri yang menusuk.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2025</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2025" data-verse="“Ada garis tipis yang tak sanggup kulangkahi—tempat namamu tinggal tanpa pernah kumiliki.”">
+        <a href="karya/antara.html">
+          <span class="p-idx">03</span>
+          <div>
+            <div class="p-title">Antara Kita yang Tak Mungkin</div>
+            <div class="p-excerpt">Belajar melepaskanmu yang tak pernah benar-benar kugenggam.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2025</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2025" data-verse="“Bukan marah yang tersisa di ujung cerita, melainkan sunyi yang akhirnya berhenti menunggumu.”">
+        <a href="karya/akhir.html">
+          <span class="p-idx">04</span>
+          <div>
+            <div class="p-title">Akhirnya Mati Rasa</div>
+            <div class="p-excerpt">Akhir yang tak pernah kubayangkan, namun lebih baik daripada berharap.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2025</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2026" data-verse="“Kita berjalan di arah yang sama untuk sesaat, sebelum langkahmu berbelok menuju seseorang yang bukan aku.”">
+        <a href="karya/perjalanan.html">
+          <span class="p-idx">05</span>
+          <div>
+            <div class="p-title">Perjalanan yang Asing</div>
+            <div class="p-excerpt">Bukan aku yang kau pilih.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2026</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2026" data-verse="“Kamu bagaikan teka-teki yang tak bisa kuselesaikan, namun tetap kupandang dengan rasa ingin tahu yang tenang.”">
+        <a href="karya/penasaran.html">
+          <span class="p-idx">06</span>
+          <div>
+            <div class="p-title">Penasaran, akanmu</div>
+            <div class="p-excerpt">Kamu bagaikan teka-teki yang tak bisa kuselesaikan.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2026</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2026" data-verse="“Di antara keramaian yang seragam, caramu melihat dunia terasa begitu berbeda hingga aku ingin mengenalnya lebih jauh.”">
+        <a href="karya/unik.html">
+          <span class="p-idx">07</span>
+          <div>
+            <div class="p-title">Unik. Ternyata ada ya, orang sepertimu</div>
+            <div class="p-excerpt">Izinkan aku untuk memahamimu.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2026</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2026" data-verse="“Yang kubayangkan tentangmu perlahan luruh saat kenyataan memperlihatkan sisi yang tak pernah kuduga.”">
+        <a href="karya/berbeda.html">
+          <span class="p-idx">08</span>
+          <div>
+            <div class="p-title">Berbeda</div>
+            <div class="p-excerpt">Ternyata Tak Sesuai Harapan.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2026</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="poem-item" data-year="2026" data-verse="“Nada-nada yang menemani hari-hari sunyi, tumbuh menjadi kenangan yang tak akan pernah padam.”">
+        <a href="karya/njz.html">
+          <span class="p-idx">09</span>
+          <div>
+            <div class="p-title">NewJeans</div>
+            <div class="p-excerpt">Never Die.</div>
+          </div>
+          <div class="p-right">
+            <span class="p-year">2026</span>
+            <span class="p-arrow">↗</span>
+          </div>
+        </a>
+      </div>
     </div>
 
-    <div class="poem-item">
-      <a href="karya/pelukan.html">
-        <span class="p-idx">02</span>
-        <div class="p-main">
-          <div class="p-title">Pelukan yang Menjerat</div>
-          <div class="p-excerpt">Yang ku pikir adalah rumah ternyata duri yang menusuk.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2025</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/antara.html">
-        <span class="p-idx">03</span>
-        <div class="p-main">
-          <div class="p-title">Antara Kita yang Tak Mungkin</div>
-          <div class="p-excerpt">Belajar melepaskanmu yang tak pernah benar-benar kugenggam.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2025</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/akhir.html">
-        <span class="p-idx">04</span>
-        <div class="p-main">
-          <div class="p-title">Akhirnya Mati Rasa</div>
-          <div class="p-excerpt">Akhir yang tak pernah ku bayangkan, namun lebih baik daripada berharap.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2025</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/perjalanan.html">
-        <span class="p-idx">05</span>
-        <div class="p-main">
-          <div class="p-title">Perjalanan yang Asing</div>
-          <div class="p-excerpt">Bukan aku yang kau pilih.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2026</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/penasaran.html">
-        <span class="p-idx">06</span>
-        <div class="p-main">
-          <div class="p-title">Penasaran, akanmu</div>
-          <div class="p-excerpt">Kamu bagaikan teka teki yang tak bisa ku selesaikan.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2026</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/unik.html">
-        <span class="p-idx">07</span>
-        <div class="p-main">
-          <div class="p-title">Unik. Ternyata ada ya, orang sepertimu</div>
-          <div class="p-excerpt">Izinkan aku untuk memahamimu.</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2026</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-    <div class="poem-item">
-      <a href="karya/berbeda.html">
-        <span class="p-idx">08</span>
-        <div class="p-main">
-          <div class="p-title">Berbeda</div>
-          <div class="p-excerpt">Ternyata Tak Sesuai Harapan</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2026</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
-     <div class="poem-item">
-      <a href="karya/njz.html">
-        <span class="p-idx">09</span>
-        <div class="p-main">
-          <div class="p-title">NewJeans</div>
-          <div class="p-excerpt">Never Die</div>
-        </div>
-        <div class="p-action">
-          <span class="p-year">2026</span>
-          <div class="p-btn">↗</div>
-        </div>
-      </a>
-    </div>
-
+    <!-- Pratinjau Halaman (Muncul saat arahkan kursor ke daftar) -->
+    <aside class="poem-preview" aria-live="polite">
+      <div class="pv-kicker">Pratinjau Lembar</div>
+      <div class="pv-title" id="pvTitle">Penasaran, akanmu</div>
+      <p class="pv-verse" id="pvVerse">“Kamu bagaikan teka-teki yang tak bisa kuselesaikan, namun tetap kupandang dengan rasa ingin tahu yang tenang.”</p>
+      <div class="pv-meta" id="pvMeta">Karya 06 · 2026</div>
+    </aside>
   </div>
 </section>
 
 <!-- MARQUEE -->
 <div class="marquee-band">
   <div class="marquee-track">
-    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi <b>·</b> Rasa yang kupendam <b>·</b> 2025</span>
-    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi <b>·</b> Rasa yang kupendam <b>·</b> 2025</span>
-    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi <b>·</b> Rasa yang kupendam <b>·</b> 2025</span>
+    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi & Semesta Kecil <b>·</b> 2025–2026</span>
+    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi & Semesta Kecil <b>·</b> 2025–2026</span>
+    <span>Puisyaa <b>·</b> Kata yang tak tersampaikan <b>·</b> Puisi & Semesta Kecil <b>·</b> 2025–2026</span>
   </div>
 </div>
 
-<div class="rule"></div>
-
-<!-- ABOUT -->
-<section class="about">
-  <div class="about-inner">
-    <div class="about-label" id="aLabel">Tentang</div>
-    <span class="about-qmark">"</span>
-    <p class="about-q" id="aQ">Semua yang tak bisa diucapkan, ditulis di sini. Bukan untuk dibaca siapa pun — tapi kalau kau menemukan dirimu di dalamnya, mungkin kita merasakan hal yang sama.</p>
-    <div class="about-attr" id="aAttr">Puisyaa · 2025</div>
-    <div class="about-vline" id="aLine"></div>
-  </div>
+<!-- CLOSING -->
+<section class="closing">
+  <div class="closing-mark">“</div>
+  <p class="closing-q">Semua yang tak bisa diucapkan, ditulis di sini. Bukan untuk dibaca siapa pun — tapi kalau kau menemukan dirimu di dalamnya, mungkin kita merasakan hal yang sama.</p>
+  <div class="closing-attr">Puisyaa · 2025–2026</div>
 </section>
 
 <!-- FOOTER -->
 <footer>
   <a href="#" class="footer-logo">Puisyaa</a>
-  <span class="footer-copy">© 2025 — Semua rasa tersimpan di sini</span>
+  <span class="footer-copy">© 2025–2026 — Semua rasa & cerita tersimpan di sini</span>
 </footer>
 
 <script src="navbar.js"></script>
+
 <script>
-  // ── LOADER — skip jika sudah pernah buka ──────────
+  // ── LOADER ────────────────────────────────────────
   const loader = document.getElementById('loader');
   if (sessionStorage.getItem('seen')) {
     loader.classList.add('skip');
     triggerHero();
   } else {
-    sessionStorage.setItem('seen','1');
-    // tunggu font + aset siap
-    const go = () => {
+    sessionStorage.setItem('seen', '1');
+    document.fonts.ready.then(() => {
       setTimeout(() => {
         loader.classList.add('out');
-        setTimeout(() => { loader.classList.add('skip'); triggerHero(); }, 1000);
-      }, 1800);
-    };
-    document.fonts.ready.then(go);
+        setTimeout(() => { loader.classList.add('skip'); triggerHero(); }, 900);
+      }, 1500);
+    });
   }
 
   function triggerHero() {
-    document.getElementById('eyebrow').classList.add('in');
-    document.getElementById('heroFoot').classList.add('in');
-    document.getElementById('heroScroll').classList.add('in');
+    ['heroTop', 'heroNote', 'featuredStrip'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('in');
+    });
   }
 
-  // ── CURSOR ────────────────────────────────────────
-  const cur=document.getElementById('cur'), curR=document.getElementById('cur-r');
-  let mx=0,my=0,rx=0,ry=0;
-  document.addEventListener('mousemove',e=>{
-    mx=e.clientX; my=e.clientY;
-    cur.style.left=mx+'px'; cur.style.top=my+'px';
+  // ── ROTASI BAIT SOROTAN DI HERO ───────────────────
+  const highlights = [
+    {
+      quote: '“Kamu bagaikan teka-teki yang tak bisa kuselesaikan, namun tetap kupandang dengan rasa ingin tahu yang tenang.”',
+      href: 'karya/penasaran.html'
+    },
+    {
+      quote: '“Belajar melepaskanmu yang tak pernah benar-benar kugenggam, di antara batas yang tak mungkin kita lewati.”',
+      href: 'karya/antara.html'
+    },
+    {
+      quote: '“Bukan marah yang tersisa di ujung cerita, melainkan sunyi yang akhirnya berhenti menunggumu.”',
+      href: 'karya/akhir.html'
+    }
+  ];
+
+  const fsQuote = document.getElementById('fsQuote');
+  const fsLink = document.getElementById('fsLink');
+  const fsDots = document.querySelectorAll('.fs-dot');
+  let activeSlide = 0;
+
+  function setHighlight(idx) {
+    activeSlide = idx;
+    fsDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    fsQuote.style.opacity = '0';
+    setTimeout(() => {
+      fsQuote.textContent = highlights[idx].quote;
+      fsLink.href = highlights[idx].href;
+      fsQuote.style.opacity = '1';
+    }, 180);
+  }
+
+  fsDots.forEach(dot => {
+    dot.addEventListener('click', () => setHighlight(Number(dot.dataset.idx)));
   });
-  (function loop(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
-    curR.style.left=rx+'px'; curR.style.top=ry+'px';
-    requestAnimationFrame(loop); })();
-  document.querySelectorAll('a,.poem-item').forEach(el=>{
-    el.addEventListener('mouseenter',()=>document.body.classList.add('cur-hover'));
-    el.addEventListener('mouseleave',()=>document.body.classList.remove('cur-hover'));
+
+  setInterval(() => {
+    setHighlight((activeSlide + 1) % highlights.length);
+  }, 6500);
+
+  // ── FILTER & PRATINJAU PUISI ──────────────────────
+  const items = document.querySelectorAll('#poemList .poem-item');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const totalLabel = document.getElementById('totalPoemLabel');
+
+  const pvTitle = document.getElementById('pvTitle');
+  const pvVerse = document.getElementById('pvVerse');
+  const pvMeta = document.getElementById('pvMeta');
+
+  if (totalLabel) {
+    totalLabel.textContent = `${String(items.length).padStart(2, '0')} Karya Tersimpan`;
+  }
+
+  items.forEach(item => {
+    item.addEventListener('mouseenter', () => {
+      const title = item.querySelector('.p-title').textContent;
+      const idx = item.querySelector('.p-idx').textContent;
+      const year = item.dataset.year;
+      const verse = item.dataset.verse;
+
+      pvTitle.textContent = title;
+      pvVerse.textContent = verse;
+      pvMeta.textContent = `Karya ${idx} · ${year}`;
+    });
+  });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const year = btn.dataset.filter;
+      items.forEach(item => {
+        if (year === 'all' || item.dataset.year === year) {
+          item.classList.remove('hidden');
+          item.classList.add('on');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  // ── CUSTOM CURSOR ─────────────────────────────────
+  const cur = document.getElementById('cur'), curR = document.getElementById('cur-r');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  });
+  (function loop() {
+    rx += (mx - rx) * .12;
+    ry += (my - ry) * .12;
+    curR.style.left = rx + 'px'; curR.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  })();
+
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest('a, button, .poem-item')) {
+      document.body.classList.add('cur-hover');
+    }
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest('a, button, .poem-item')) {
+      document.body.classList.remove('cur-hover');
+    }
   });
 
   // ── SCROLL REVEAL ─────────────────────────────────
-  const io = new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(!e.isIntersecting) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
       e.target.classList.add('on');
       io.unobserve(e.target);
     });
-  },{threshold:0.12});
+  }, { threshold: 0.1 });
 
-  document.querySelectorAll('.poem-item').forEach((el,i)=>{
-    el.style.animationDelay=(i*.09)+'s';
+  items.forEach((el, i) => {
+    el.style.animationDelay = (i * .06) + 's';
     io.observe(el);
-  });
-
-  ['aLabel','aQ','aAttr','aLine'].forEach(id=>{
-    const el=document.getElementById(id); if(el) io.observe(el);
   });
 </script>
 </body>
