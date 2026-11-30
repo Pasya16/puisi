@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SYAA BEAT // Pastel Pixel Arcade</title>
+  <title>SYAA BEAT // Rhythm Stage</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-sky: #e6f4ff;
-      --bg-panel: #ffffff;
-      --blue-soft: #bae0ff;
-      --blue-mid: #69b1ff;
-      --blue-dark: #1d39c4;
-      --border-pixel: #2f54eb;
-      --accent-pink: #ffadd2;
-      --text-main: #10239e;
-      --lane-bg: rgba(255, 255, 255, 0.72);
+      --bg-outer: #0b132b;
+      --bg-card: #111c3d;
+      --blue-pastel: #a2d2ff;
+      --blue-glow: #38bdf8;
+      --navy-deep: #070d1f;
+      --border-subtle: rgba(162, 210, 255, 0.18);
+      --text-light: #f0f7ff;
+      --text-muted: #8da9c4;
     }
 
     * {
@@ -28,123 +27,133 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg-sky);
-      background-image:
-        linear-gradient(to right, rgba(105, 177, 255, 0.18) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(105, 177, 255, 0.18) 1px, transparent 1px);
-      background-size: 24px 24px;
-      font-family: 'VT323', monospace;
-      color: var(--text-main);
+      background: radial-gradient(circle at top, #172a5e 0%, var(--bg-outer) 70%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-light);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    /* Pixel Border Box */
-    .pixel-box {
-      background: var(--bg-panel);
-      border: 4px solid var(--border-pixel);
-      box-shadow: 6px 6px 0px var(--blue-mid);
-    }
-
-    .arcade-wrapper {
+    .game-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(56, 189, 248, 0.12);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* Header Arcade */
-    .header-bar {
-      padding: 12px 16px;
+    /* Header */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .title {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 13px;
-      color: var(--blue-dark);
-      line-height: 1.4;
+    .brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: var(--blue-pastel);
     }
 
-    .badge-mode {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      background: var(--blue-soft);
-      border: 2px solid var(--border-pixel);
-      padding: 4px 8px;
-      color: var(--blue-dark);
+    .diff-pill {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(162, 210, 255, 0.14);
+      color: var(--blue-pastel);
+      border: 1px solid rgba(162, 210, 255, 0.3);
     }
 
-    /* Control Panel */
-    .control-panel {
-      padding: 12px;
+    /* Track Controls */
+    .track-controls {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    select, button {
-      font-family: 'VT323', monospace;
-      font-size: 20px;
-      border: 3px solid var(--border-pixel);
-      background: var(--bg-sky);
-      color: var(--text-main);
-      padding: 6px 12px;
-      cursor: pointer;
-      box-shadow: 3px 3px 0px var(--blue-mid);
     }
 
     select {
       flex: 1;
-      min-width: 180px;
+      background: var(--navy-deep);
+      color: var(--text-light);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    button {
+      background: linear-gradient(135deg, #7cc6fe 0%, #38bdf8 100%);
+      color: #061026;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
     }
 
     button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--blue-mid);
+      transform: scale(0.96);
     }
 
-    .btn-play {
-      background: var(--blue-mid);
+    button.is-stop {
+      background: linear-gradient(135deg, #fda4af 0%, #f43f5e 100%);
       color: #ffffff;
-      font-weight: bold;
     }
 
-    /* Score Strip */
-    .hud-strip {
+    /* HUD */
+    .hud-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
       text-align: center;
-      padding: 8px;
-      background: #f0f8ff;
     }
 
-    .hud-label {
-      font-size: 16px;
-      opacity: 0.8;
+    .hud-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
     }
 
-    .hud-val {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
-      margin-top: 4px;
+    .hud-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      color: var(--text-light);
+      margin-top: 2px;
     }
 
-    /* Game Stage */
-    .stage-container {
+    /* Stage */
+    .stage-wrap {
       position: relative;
       width: 100%;
-      height: 460px;
+      height: 440px;
+      border-radius: 14px;
       overflow: hidden;
-      background: linear-gradient(180deg, #d6ecff 0%, #f5faff 100%);
+      background: linear-gradient(180deg, #070d1f 0%, #0f1d42 100%);
+      border: 1px solid var(--border-subtle);
     }
 
     canvas {
@@ -153,118 +162,114 @@
       height: 100%;
     }
 
-    /* Floating Judgement Text */
-    .judgement-popup {
+    .judge-badge {
       position: absolute;
-      top: 38%;
+      top: 42%;
       left: 50%;
-      transform: translate(-50%, -50%);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 16px;
+      transform: translate(-50%, -50%) scale(0.9);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      letter-spacing: 1.5px;
       pointer-events: none;
-      text-shadow: 2px 2px 0px #ffffff;
       opacity: 0;
-      transition: opacity 0.12s ease;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      text-shadow: 0 0 14px currentColor;
     }
 
-    /* Touch / Key Pads */
-    .key-row {
+    .judge-badge.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Keys */
+    .keys-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
 
-    .key-btn {
-      height: 58px;
+    .key-pad {
+      height: 52px;
+      border-radius: 12px;
+      background: var(--navy-deep);
+      border: 1px solid var(--border-subtle);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #ffffff;
-      border: 3px solid var(--border-pixel);
-      box-shadow: 0 4px 0 var(--blue-mid);
-      font-family: 'Press Start 2P', monospace;
-      font-size: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      color: var(--blue-pastel);
       cursor: pointer;
+      transition: all 0.08s ease;
     }
 
-    .key-btn.active {
-      background: var(--blue-soft);
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--blue-mid);
+    .key-pad.active {
+      background: rgba(162, 210, 255, 0.25);
+      border-color: var(--blue-pastel);
+      box-shadow: 0 0 16px rgba(162, 210, 255, 0.45);
+      transform: translateY(2px);
+      color: #ffffff;
     }
 
-    .hint-text {
+    .footer-note {
       text-align: center;
-      font-size: 18px;
-      color: var(--blue-dark);
+      font-size: 11px;
+      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
 
-  <div class="arcade-wrapper">
-    <!-- Header -->
-    <div class="pixel-box header-bar">
-      <div class="title">SYAA RHYTHM<br><span style="font-size:9px; color:#597ef7;">ARCADE PROTOTYPE</span></div>
-      <div class="badge-mode">MODE: EASY</div>
+  <div class="game-shell">
+    <div class="top-bar">
+      <div class="brand">SYAA BEAT</div>
+      <div class="diff-pill">EASY STAGE</div>
     </div>
 
-    <!-- Track Selector -->
-    <div class="pixel-box control-panel">
+    <div class="track-controls">
       <select id="trackSelect"></select>
-      <button id="startBtn" class="btn-play">START</button>
+      <button id="startBtn">PLAY</button>
     </div>
 
-    <!-- HUD Score -->
-    <div class="pixel-box hud-strip">
+    <div class="hud-bar">
       <div>
-        <div class="hud-label">SCORE</div>
-        <div class="hud-val" id="scoreVal">00000</div>
+        <div class="hud-title">SCORE</div>
+        <div class="hud-number" id="scoreVal">000000</div>
       </div>
       <div>
-        <div class="hud-label">COMBO</div>
-        <div class="hud-val" id="comboVal">0</div>
+        <div class="hud-title">COMBO</div>
+        <div class="hud-number" id="comboVal">0</div>
       </div>
       <div>
-        <div class="hud-label">MAX</div>
-        <div class="hud-val" id="maxComboVal">0</div>
+        <div class="hud-title">MAX COMBO</div>
+        <div class="hud-number" id="maxComboVal">0</div>
       </div>
     </div>
 
-    <!-- Canvas Area -->
-    <div class="pixel-box stage-container">
-      <canvas id="gameCanvas" width="440" height="460"></canvas>
-      <div id="judgeText" class="judgement-popup">PERFECT!</div>
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="408" height="440"></canvas>
+      <div id="judgeText" class="judge-badge">PERFECT</div>
     </div>
 
-    <!-- 4-Lane Buttons -->
-    <div class="key-row">
-      <div class="key-btn" data-lane="0">D</div>
-      <div class="key-btn" data-lane="1">F</div>
-      <div class="key-btn" data-lane="2">J</div>
-      <div class="key-btn" data-lane="3">K</div>
+    <div class="keys-grid">
+      <div class="key-pad" data-lane="0">D</div>
+      <div class="key-pad" data-lane="1">F</div>
+      <div class="key-pad" data-lane="2">J</div>
+      <div class="key-pad" data-lane="3">K</div>
     </div>
 
-    <div class="hint-text">Tekan D / F / J / K di keyboard atau tap tombol di atas</div>
+    <div class="footer-note">Gunakan tombol D F J K atau tap langsung pada pad</div>
   </div>
 
-  <!-- Hidden Audio Player untuk file MP3 dari GitHub -->
-  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+  <audio id="audioPlayer"></audio>
 
   <script>
-    /**
-     * ==========================================
-     * 1. KONFIGURASI LAGU (EDIT BAGIAN INI)
-     * ==========================================
-     * Masukkan path file .mp3 yang kamu upload ke repo GitHub kaamu.
-     * Contoh: { title: "Ditto - NewJeans", src: "audio/ditto.mp3" }
-     */
     const PLAYLIST = [
       { title: "[DEMO] Pastel Synth Beat (Test)", src: "DEMO_SYNTH" },
-      { title: "Track 1 (audio/ditto.mp3)", src: "audio/ditto.mp3" },
-      { title: "Track 2 (audio/track2.mp3)", src: "audio/track2.mp3" },
-      { title: "Track 3 (audio/track3.mp3)", src: "audio/track3.mp3" }];
+      { title: "Ditto - NewJeans", src: "audio/Ditto.mp3" },
+      { title: "Track 2", src: "audio/track2.mp3" },
+      { title: "Track 3", src: "audio/track3.mp3" }
+    ];
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -275,9 +280,8 @@
     const comboVal = document.getElementById('comboVal');
     const maxComboVal = document.getElementById('maxComboVal');
     const judgeText = document.getElementById('judgeText');
-    const keyBtns = document.querySelectorAll('.key-btn');
+    const keyPads = document.querySelectorAll('.key-pad');
 
-    // Populate dropdown lagu
     PLAYLIST.forEach((track, idx) => {
       const opt = document.createElement('option');
       opt.value = idx;
@@ -285,24 +289,22 @@
       trackSelect.appendChild(opt);
     });
 
-    // Game Constants (Easy Mode Tuning)
     const LANES = 4;
     const LANE_WIDTH = canvas.width / LANES;
-    const HIT_LINE_Y = 395;
-    const NOTE_HEIGHT = 22;
-    const NOTE_SPEED = 3.2; // Kecepatan santai untuk Easy Mode
+    const HIT_LINE_Y = 382;
+    const NOTE_HEIGHT = 16;
+    const NOTE_SPEED = 3.5;
     const KEYS = ['d', 'f', 'j', 'k'];
 
-    // State
     let isPlaying = false;
     let notes = [];
     let score = 0;
     let combo = 0;
     let maxCombo = 0;
     let laneFlash = [0, 0, 0, 0];
+    let hitRipples = [];
     let judgeTimeout = null;
 
-    // Web Audio API State
     let audioCtx = null;
     let analyser = null;
     let sourceNode = null;
@@ -326,7 +328,6 @@
       }
     }
 
-    // Synth Beat Generator khusus tombol DEMO (biar bisa dites tanpa file mp3)
     function startDemoSynth() {
       initAudioContext();
       let step = 0;
@@ -335,10 +336,10 @@
         if (!isPlaying) return;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'square'; // Suara 8-bit pixel arcade
+        osc.type = 'triangle';
         osc.frequency.value = notesFreq[step % notesFreq.length];
 
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
 
         osc.connect(gain);
@@ -348,7 +349,6 @@
         osc.start();
         osc.stop(audioCtx.currentTime + 0.25);
 
-        // Spawn note tiap 2 ketukan (Easy rhythm)
         if (step % 2 === 0) {
           spawnNote(Math.floor(Math.random() * LANES));
         }
@@ -356,7 +356,8 @@
       }, 340);
     }
 
-    function stopAllAudio() {
+    // Stop langsung membersihkan semua note di layar seketika
+    function stopGameCompletely() {
       isPlaying = false;
       audioPlayer.pause();
       audioPlayer.currentTime = 0;
@@ -364,11 +365,16 @@
         clearInterval(demoInterval);
         demoInterval = null;
       }
-      startBtn.textContent = 'START';
+      notes = [];
+      hitRipples = [];
+      judgeText.classList.remove('show');
+      startBtn.textContent = 'PLAY';
+      startBtn.classList.remove('is-stop');
     }
 
-    function resetGame() {
+    function resetStats() {
       notes = [];
+      hitRipples = [];
       score = 0;
       combo = 0;
       maxCombo = 0;
@@ -376,7 +382,7 @@
     }
 
     function updateHUD() {
-      scoreVal.textContent = String(score).padStart(5, '0');
+      scoreVal.textContent = String(score).padStart(6, '0');
       comboVal.textContent = combo;
       maxComboVal.textContent = maxCombo;
     }
@@ -384,11 +390,11 @@
     function showJudgement(text, color) {
       judgeText.textContent = text;
       judgeText.style.color = color;
-      judgeText.style.opacity = '1';
+      judgeText.classList.add('show');
       clearTimeout(judgeTimeout);
       judgeTimeout = setTimeout(() => {
-        judgeText.style.opacity = '0';
-      }, 350);
+        judgeText.classList.remove('show');
+      }, 320);
     }
 
     function spawnNote(lane) {
@@ -399,35 +405,29 @@
       });
     }
 
-    // Auto Beat Detection dari MP3 (khusus Easy Mode: cooldown agak longgar)
     function detectBeatAndSpawn(now) {
       if (!analyser || !freqData) return;
       analyser.getByteFrequencyData(freqData);
 
-      // Ambil rata-rata frekuensi bass rendah (index 1 - 6)
       let bassSum = 0;
       for (let i = 1; i <= 6; i++) {
         bassSum += freqData[i];
       }
       const bassAvg = bassSum / 6;
 
-      // Threshold + jeda minimal 420ms supaya pola Easy tidak terlalu rapat
-      if (bassAvg > 165 && (now - lastSpawnTime) > 420) {
-        const lane = Math.floor(Math.random() * LANES);
-        spawnNote(lane);
+      if (bassAvg > 160 && (now - lastSpawnTime) > 400) {
+        spawnNote(Math.floor(Math.random() * LANES));
         lastSpawnTime = now;
       }
     }
 
-    // Handle Input Pemain
     function triggerLane(lane) {
       laneFlash[lane] = 1.0;
-      keyBtns[lane].classList.add('active');
-      setTimeout(() => keyBtns[lane].classList.remove('active'), 100);
+      keyPads[lane].classList.add('active');
+      setTimeout(() => keyPads[lane].classList.remove('active'), 90);
 
       if (!isPlaying) return;
 
-      // Cari note terdekat di jalur tersebut
       let targetIndex = -1;
       let minDist = Infinity;
 
@@ -444,47 +444,53 @@
 
       if (targetIndex !== -1 && minDist <= 55) {
         notes[targetIndex].hit = true;
+        hitRipples.push({
+          x: lane * LANE_WIDTH + LANE_WIDTH / 2,
+          y: HIT_LINE_Y,
+          radius: 10,
+          alpha: 1.0
+        });
+
         if (minDist <= 24) {
           score += 100;
           combo++;
-          showJudgement('PERFECT!', '#1d39c4');
+          showJudgement('PERFECT', '#a2d2ff');
         } else {
           score += 50;
           combo++;
-          showJudgement('GOOD!', '#096dd9');
+          showJudgement('GOOD', '#38bdf8');
         }
         if (combo > maxCombo) maxCombo = combo;
         updateHUD();
       }
     }
 
-    // Keyboard & Touch Listeners
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const idx = KEYS.indexOf(e.key.toLowerCase());
       if (idx !== -1) triggerLane(idx);
     });
 
-    keyBtns.forEach(btn => {
+    keyPads.forEach(btn => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        const lane = parseInt(btn.dataset.lane);
-        triggerLane(lane);
+        triggerLane(parseInt(btn.dataset.lane));
       });
     });
 
     startBtn.addEventListener('click', () => {
       if (isPlaying) {
-        stopAllAudio();
+        stopGameCompletely();
         return;
       }
 
-      resetGame();
+      resetStats();
       const selected = PLAYLIST[trackSelect.value];
 
       if (selected.src === 'DEMO_SYNTH') {
         isPlaying = true;
         startBtn.textContent = 'STOP';
+        startBtn.classList.add('is-stop');
         startDemoSynth();
       } else {
         initAudioContext();
@@ -492,105 +498,141 @@
         audioPlayer.play().then(() => {
           isPlaying = true;
           startBtn.textContent = 'STOP';
-        }).catch(() => {
-          alert('File "' + selected.src + '" belum ditemukan di folder repo. Pilih "[DEMO] Pastel Synth Beat" dulu untuk tes!');
+          startBtn.classList.add('is-stop');
+        }).catch((err) => {
+          alert(
+            'Gagal memutar "' + selected.src + '".\n\n' +
+            'Pastikan:\n' +
+            '1. Kamu membuka web lewat VS Code Live Server atau GitHub Pages (bukan double-click file langsung).\n' +
+            '2. Nama folder "audio" dan nama file "' + selected.src + '" sudah persis sama huruf besar/kecilnya.'
+          );
         });
       }
     });
 
-    audioPlayer.addEventListener('ended', () => {
-      stopAllAudio();
-      showJudgement('CLEAR!', '#1d39c4');
+    trackSelect.addEventListener('change', () => {
+      if (isPlaying) stopGameCompletely();
     });
 
-    // Main Render Loop
+    audioPlayer.addEventListener('ended', () => {
+      stopGameCompletely();
+      showJudgement('STAGE CLEAR', '#a2d2ff');
+    });
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 1. Audio Visualizer Background (Batang Pixel Pastel)
+      // 1. Sleek Audio Visualizer
       if (analyser && freqData && isPlaying) {
         analyser.getByteFrequencyData(freqData);
-        const barCount = 16;
+        const barCount = 24;
         const barW = canvas.width / barCount;
         for (let i = 0; i < barCount; i++) {
           const val = freqData[i] || 0;
-          const barH = (val / 255) * 180;
-          ctx.fillStyle = 'rgba(105, 177, 255, 0.22)';
-          // Efek stepped pixel
-          const snappedH = Math.floor(barH / 8) * 8;
-          ctx.fillRect(i * barW + 2, canvas.height - snappedH, barW - 4, snappedH);
+          const barH = (val / 255) * 160;
+          const grad = ctx.createLinearGradient(0, canvas.height - barH, 0, canvas.height);
+          grad.addColorStop(0, 'rgba(162, 210, 255, 0.25)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * barW + 2, canvas.height - barH, barW - 4, barH);
         }
       }
 
-      // 2. Lane Dividers & Flash Effect
+      // 2. Lane Beams & Dividers
       for (let i = 0; i < LANES; i++) {
         const x = i * LANE_WIDTH;
 
         if (laneFlash[i] > 0) {
-          ctx.fillStyle = `rgba(145, 202, 255, ${laneFlash[i] * 0.45})`;
-          ctx.fillRect(x, 0, LANE_WIDTH, canvas.height);
+          const beamGrad = ctx.createLinearGradient(0, HIT_LINE_Y - 180, 0, HIT_LINE_Y);
+          beamGrad.addColorStop(0, 'rgba(162, 210, 255, 0)');
+          beamGrad.addColorStop(1, `rgba(162, 210, 255, ${laneFlash[i] * 0.35})`);
+          ctx.fillStyle = beamGrad;
+          ctx.fillRect(x, HIT_LINE_Y - 180, LANE_WIDTH, 180);
           laneFlash[i] = Math.max(0, laneFlash[i] - 0.08);
         }
 
         if (i > 0) {
-          ctx.strokeStyle = 'rgba(47, 84, 235, 0.25)';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = 'rgba(162, 210, 255, 0.1)';
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, 0);
           ctx.lineTo(x, canvas.height);
           ctx.stroke();
-          ctx.setLineDash([]);
         }
       }
 
-      // 3. Target Hit Zone (Garis Batas Bawah)
-      ctx.fillStyle = 'rgba(186, 224, 255, 0.55)';
-      ctx.fillRect(0, HIT_LINE_Y - 12, canvas.width, 24);
-      ctx.strokeStyle = '#2f54eb';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(2, HIT_LINE_Y - 12, canvas.width - 4, 24);
+      // 3. Target Judgement Line
+      ctx.fillStyle = 'rgba(162, 210, 255, 0.08)';
+      ctx.fillRect(0, HIT_LINE_Y - 10, canvas.width, 20);
 
-      // 4. Update & Draw Falling Pixel Notes
-      if (isPlaying && PLAYLIST[trackSelect.value].src !== 'DEMO_SYNTH') {
-        detectBeatAndSpawn(performance.now());
+      ctx.strokeStyle = '#a2d2ff';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(12, HIT_LINE_Y);
+      ctx.lineTo(canvas.width - 12, HIT_LINE_Y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 4. Hit Ripples
+      for (let i = hitRipples.length - 1; i >= 0; i--) {
+        const r = hitRipples[i];
+        r.radius += 2.5;
+        r.alpha -= 0.06;
+        if (r.alpha <= 0) {
+          hitRipples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(162, 210, 255, ${r.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
-      for (let i = notes.length - 1; i >= 0; i--) {
-        const n = notes[i];
-        n.y += NOTE_SPEED;
-
-        if (n.hit) {
-          notes.splice(i, 1);
-          continue;
+      // 5. Update & Render Notes (hanya jika isPlaying == true)
+      if (isPlaying) {
+        if (PLAYLIST[trackSelect.value].src !== 'DEMO_SYNTH') {
+          detectBeatAndSpawn(performance.now());
         }
 
-        // Missed Note
-        if (n.y > HIT_LINE_Y + 45) {
-          notes.splice(i, 1);
-          combo = 0;
-          updateHUD();
-          showJudgement('MISS', '#ff4d4f');
-          continue;
+        for (let i = notes.length - 1; i >= 0; i--) {
+          const n = notes[i];
+          n.y += NOTE_SPEED;
+
+          if (n.hit) {
+            notes.splice(i, 1);
+            continue;
+          }
+
+          if (n.y > HIT_LINE_Y + 45) {
+            notes.splice(i, 1);
+            combo = 0;
+            updateHUD();
+            showJudgement('MISS', '#fda4af');
+            continue;
+          }
+
+          const nx = n.lane * LANE_WIDTH + 10;
+          const nw = LANE_WIDTH - 20;
+          const ny = n.y - NOTE_HEIGHT / 2;
+
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = (n.lane === 1 || n.lane === 2) ? '#a2d2ff' : '#7cc6fe';
+          drawRoundedRect(nx, ny, nw, NOTE_HEIGHT, 6);
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          drawRoundedRect(nx + 4, ny + 3, nw - 8, 4, 2);
         }
-
-        // Gambar Balok Nada Pixel
-        const nx = n.lane * LANE_WIDTH + 10;
-        const nw = LANE_WIDTH - 20;
-        const ny = Math.floor(n.y / 4) * 4; // Gerakan grid pixel halus
-
-        // Body Note
-        ctx.fillStyle = (n.lane === 1 || n.lane === 2) ? '#69b1ff' : '#91caff';
-        ctx.fillRect(nx, ny - NOTE_HEIGHT / 2, nw, NOTE_HEIGHT);
-
-        // Highlight Pixel di atas balok
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(nx + 4, ny - NOTE_HEIGHT / 2 + 3, nw - 8, 4);
-
-        // Border Pixel Tegas
-        ctx.strokeStyle = '#1d39c4';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(nx, ny - NOTE_HEIGHT / 2, nw, NOTE_HEIGHT);
       }
 
       requestAnimationFrame(draw);
