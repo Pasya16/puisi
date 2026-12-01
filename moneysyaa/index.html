@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#EDF1F8">
+  <title>Moneysyaa - Personal Finance</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 10h18M5 10v9h14v-9M8 10V6h8v4M12 13v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="top">
+      <h1>Moneysyaa</h1>
+      <button id="btn-pdf" class="pill" type="button">
+        <svg class="i"><use href="#i-pdf"/></svg>Export PDF
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="side">
+        <div class="hero">
+          <p class="hero-label">Total aset</p>
+          <p class="hero-total" id="saldo-total">Rp 0</p>
+          <div class="alloc" aria-hidden="true"><span id="bar-gopay"></span><span id="bar-bni"></span></div>
+          <div class="wallets">
+            <div>
+              <p class="w-name"><i class="dot" style="background:#5EE0C1"></i>GoPay</p>
+              <strong id="saldo-gopay">Rp 0</strong>
+            </div>
+            <div>
+              <p class="w-name"><i class="dot" style="background:#8FB2FF"></i>Tabungan BNI</p>
+              <strong id="saldo-bni">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="act" data-open="pemasukan">
+            <span class="ic ic-pemasukan"><svg class="i"><use href="#i-in"/></svg></span>Pemasukan
+          </button>
+          <button type="button" class="act" data-open="pengeluaran">
+            <span class="ic ic-pengeluaran"><svg class="i"><use href="#i-out"/></svg></span>Pengeluaran
+          </button>
+          <button type="button" class="act" data-open="tabung">
+            <span class="ic ic-tabung"><svg class="i"><use href="#i-save"/></svg></span>Nabung
+          </button>
+        </div>
+      </section>
+
+      <section class="history">
+        <h2>Riwayat transaksi</h2>
+        <div class="chips" id="chips">
+          <button type="button" class="chip on" data-filter="semua">Semua</button>
+          <button type="button" class="chip" data-filter="pemasukan">Masuk</button>
+          <button type="button" class="chip" data-filter="pengeluaran">Keluar</button>
+          <button type="button" class="chip" data-filter="tabung">Nabung</button>
+        </div>
+        <div id="transaction-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="fab" data-open="pengeluaran" aria-label="Tambah transaksi">
+    <svg class="i"><use href="#i-plus"/></svg>
+  </button>
+
+  <div class="sheet-wrap" id="sheet">
+    <div class="scrim" data-close></div>
+    <form class="sheet" id="finance-form" data-tipe="pengeluaran" role="dialog" aria-label="Tambah transaksi">
+      <div class="grab"></div>
+      <div class="sheet-head">
+        <h2>Tambah transaksi</h2>
+        <button type="button" class="x" data-close aria-label="Tutup"><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+
+      <div class="seg">
+        <button type="button" data-seg="pengeluaran" class="on">Pengeluaran</button>
+        <button type="button" data-seg="pemasukan">Pemasukan</button>
+        <button type="button" data-seg="tabung">Nabung</button>
+      </div>
+
+      <label class="amount-field" for="nominal">
+        <span>Rp</span>
+        <input type="text" id="nominal" placeholder="0" inputmode="numeric" autocomplete="off" required>
+      </label>
+      <p class="hint" id="mode-indicator">Dikurangi dari saldo GoPay</p>
+
+      <div class="field" id="group-tujuan">
+        <label for="tujuan">Dibayar lewat</label>
+        <select id="tujuan">
+          <option value="QRIS / Merchant">QRIS / Merchant (Toko/Kantin)</option>
+          <option value="E-Wallet">E-Wallet (OVO/ShopeePay/DANA)</option>
+          <option value="Bank BNI">Bank BNI</option>
+          <option value="Bank Lain">Bank Lain (BCA/Mandiri/BRI)</option>
+          <option value="Cash / Cashout">Tarik Tunai / Cash</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="keterangan" id="label-keterangan">Catatan</label>
+        <input type="text" id="keterangan" placeholder="Contoh: Makan siang, beli kuota" autocomplete="off">
+      </div>
+
+      <button type="submit" class="btn-primary">Simpan transaksi</button>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

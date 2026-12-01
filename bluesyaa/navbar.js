@@ -2,10 +2,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const navContainer = document.getElementById("globalNavbar");
   if (!navContainer) return;
 
-  // Deteksi apakah halaman berada di dalam subfolder /karya/
   const isSubfolder = window.location.pathname.includes("/karya/");
   const p = isSubfolder ? "../" : "";
-
   const currentFile = window.location.pathname.split("/").pop() || "index.html";
 
   navContainer.innerHTML = `
@@ -63,6 +61,22 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="u-title">Moneysyaa</span>
                   <span class="u-desc">Catatan keuangan</span>
                 </a>
+                <a href="${p}../paintsyaa/paintsyaa.html" class="u-card">
+                  <span class="u-title">Paintsyaa</span>
+                  <span class="u-desc">Melukis</span>
+                </a>
+              </div>
+
+              <div class="universe-head" style="margin-top: 16px;">Eksperimen & Hal Random</div>
+              <div class="universe-grid">
+                <a href="${p}../flowers/flower.html" class="u-card">
+                  <span class="u-title">Vas Bunga</span>
+                  <span class="u-desc">ASCII 3D interaktif</span>
+                </a>
+                <a href="${p}../liriklagu/thecure/thecure.html" class="u-card">
+                  <span class="u-title">The Cure</span>
+                  <span class="u-desc">Code lyric visualizer</span>
+                </a>
               </div>
             </div>
           </li>
@@ -71,7 +85,6 @@ document.addEventListener("DOMContentLoaded", () => {
     </header>
   `;
 
-  // Tandai halaman aktif
   navContainer.querySelectorAll("[data-page]").forEach((el) => {
     if (el.getAttribute("data-page") === currentFile) {
       el.classList.add("active");
@@ -80,7 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Efek bayangan halus saat scroll
   const navPill = document.getElementById("navPill");
   window.addEventListener("scroll", () => {
     if (window.scrollY > 24) {
@@ -90,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Toggle Mobile & Dropdown
   const mobileToggle = document.getElementById("mobileToggle");
   const navMenu = document.getElementById("navMenu");
   const universeDropdown = document.getElementById("universeDropdown");
