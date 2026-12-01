@@ -14,6 +14,7 @@
     <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 10h18M5 10v9h14v-9M8 10V6h8v4M12 13v3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12l-4-4M17 17H5l4 4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></symbol>
@@ -54,7 +55,7 @@
             <span class="ic ic-pengeluaran"><svg class="i"><use href="#i-out"/></svg></span>Pengeluaran
           </button>
           <button type="button" class="act" data-open="tabung">
-            <span class="ic ic-tabung"><svg class="i"><use href="#i-save"/></svg></span>Nabung
+            <span class="ic ic-tabung"><svg class="i"><use href="#i-save"/></svg></span>Transfer
           </button>
         </div>
       </section>
@@ -65,7 +66,7 @@
           <button type="button" class="chip on" data-filter="semua">Semua</button>
           <button type="button" class="chip" data-filter="pemasukan">Masuk</button>
           <button type="button" class="chip" data-filter="pengeluaran">Keluar</button>
-          <button type="button" class="chip" data-filter="tabung">Nabung</button>
+          <button type="button" class="chip" data-filter="transfer">Transfer</button>
         </div>
         <div id="transaction-list"></div>
       </section>
@@ -88,7 +89,7 @@
       <div class="seg">
         <button type="button" data-seg="pengeluaran" class="on">Pengeluaran</button>
         <button type="button" data-seg="pemasukan">Pemasukan</button>
-        <button type="button" data-seg="tabung">Nabung</button>
+        <button type="button" data-seg="tabung">Transfer</button>
       </div>
 
       <label class="amount-field" for="nominal">
@@ -96,6 +97,14 @@
         <input type="text" id="nominal" placeholder="0" inputmode="numeric" autocomplete="off" required>
       </label>
       <p class="hint" id="mode-indicator">Dikurangi dari saldo GoPay</p>
+
+      <div class="field" id="group-akun">
+        <label id="label-akun">Masuk ke</label>
+        <div class="seg two" id="seg-akun">
+          <button type="button" data-akun="gopay" class="on">GoPay</button>
+          <button type="button" data-akun="bni">Tabungan BNI</button>
+        </div>
+      </div>
 
       <div class="field" id="group-tujuan">
         <label for="tujuan">Dibayar lewat</label>

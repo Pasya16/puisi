@@ -77,7 +77,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; flex: none; }
 .ic-pemasukan { background: #DFF5EC; color: var(--in); }
 .ic-pengeluaran { background: #FDE7E8; color: var(--out); }
-.ic-tabung { background: #E4ECFD; color: var(--save); }
+.ic-tabung, .ic-tarik { background: #E4ECFD; color: var(--save); }
 
 /* History */
 .history { background: #fff; border-radius: 28px; padding: 20px 16px 8px; }
@@ -96,7 +96,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .amt { font-size: 0.92rem; font-weight: 700; white-space: nowrap; }
 .amt-pemasukan { color: var(--in); }
 .amt-pengeluaran { color: var(--out); }
-.amt-tabung { color: var(--save); }
+.amt-tabung, .amt-tarik { color: var(--save); }
 .del { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #A7B0C0; }
 .del:hover { color: var(--out); background: #FDE7E8; }
 .empty { padding: 36px 12px; text-align: center; font-size: 0.9rem; color: var(--muted); }
@@ -127,6 +127,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #EEF2F8; }
 
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: #EEF2F8; }
+.seg.two { grid-template-columns: 1fr 1fr; }
 .seg button { min-height: 44px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 .seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(14, 26, 43, 0.12); }
 .seg button.on[data-seg="pemasukan"] { color: var(--in); }
