@@ -33,15 +33,15 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="universe-grid">
                 <a href="${p}../playlistsyaa/myplaylist.html" class="u-card">
                   <span class="u-title">MyPlaylist</span>
-                  <span class="u-desc">Lagu & suasana hati</span>
+                  <span class="u-desc">Folder lagu</span>
                 </a>
                 <a href="${p}../newjeans/newjeans.html" class="u-card">
                   <span class="u-title">NewJeans</span>
-                  <span class="u-desc">Arsip & apresiasi</span>
+                  <span class="u-desc">Archive of Memories</span>
                 </a>
                 <a href="${p}kdrama.html" class="u-card" data-page="kdrama.html">
                   <span class="u-title">Kdrama</span>
-                  <span class="u-desc">Catatan tontonan</span>
+                  <span class="u-desc">Emotional Journeys</span>
                 </a>
                 <a href="${p}quotes.html" class="u-card" data-page="quotes.html">
                   <span class="u-title">Quotes</span>
@@ -49,15 +49,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 </a>
                 <a href="${p}../lattchas/lattcha.html" class="u-card">
                   <span class="u-title">Lattcha</span>
-                  <span class="u-desc">Sudut eksplorasi</span>
+                  <span class="u-desc">Cafe</span>
                 </a>
-                <a href="${p}../pokemon.html" class="u-card">
-                  <span class="u-title">Pokédex</span>
-                  <span class="u-desc">Ensiklopedia saku</span>
+                <a href="${p}../pokesyaa/pokemon.html" class="u-card">
+                  <span class="u-title">Pokésyaa</span>
+                  <span class="u-desc">Data Pokémon</span>
                 </a>
                 <a href="${p}../web-ikan/templates/home.html" class="u-card">
                   <span class="u-title">InfoIkan</span>
-                  <span class="u-desc">Panduan & ragam ikan</span>
+                  <span class="u-desc">Ensiklopedia ikan</span>
+                </a>
+                <a href="${p}../moneysyaa/index.html" class="u-card">
+                  <span class="u-title">Moneysyaa</span>
+                  <span class="u-desc">Catatan keuangan</span>
                 </a>
               </div>
             </div>
