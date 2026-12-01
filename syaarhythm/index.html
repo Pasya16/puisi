@@ -60,6 +60,7 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
 @keyframes gs{to{background-position:200% 0}}
 #menu>:not(.bgn){position:relative}
 .list{display:flex;flex-direction:column;gap:10px;width:100%;max-height:32%;overflow:auto;touch-action:pan-y;flex:none;padding:2px}
+.ov *{touch-action:pan-y}.list{overscroll-behavior:contain}
 .song{width:100%;padding:11px 14px 11px 12px;border:0;border-radius:18px;background:#ffffff14;color:var(--ink);font:600 15px 'Plus Jakarta Sans',sans-serif;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 1.5px #ffffff1f;transition:transform .15s,background .2s;animation:sl .45s both}
 .song:nth-child(2){animation-delay:.07s}.song:nth-child(3){animation-delay:.14s}.song:nth-child(n+4){animation-delay:.2s}
 @keyframes sl{from{opacity:0;transform:translateX(-18px)}}
@@ -104,15 +105,9 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 #res{overflow:hidden;background:#0b0e26c8}
 .pk{margin-top:0!important}
-.hero{position:relative;flex:none;margin-top:auto;padding-top:46px}
-.ct{position:absolute;width:56px;height:56px;bottom:72px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 4px 6px #0005)}
-.c1{left:6px;color:#ffe3c2}.c2{left:50%;margin-left:-28px;color:#cfd8ff;animation-delay:.5s}.c3{right:6px;color:#ffd0e1;animation-delay:1s}
-@keyframes bob{50%{transform:translateY(-6px)}}
-.bgn i svg{width:1.1em;height:1.1em;color:inherit;vertical-align:middle}
-.mas{width:84px;height:84px;color:#ffe3c2;flex:none;filter:drop-shadow(0 6px 10px #0006);animation:wob 2.4s ease-in-out infinite}
-@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3px)}}
+.hero{position:relative;flex:none;margin-top:auto}
 .hearts{display:flex;gap:3px;justify-content:flex-end;min-width:76px}
-.lf{width:23px;height:23px;color:#f6b26b;transition:transform .3s,opacity .3s}
+.lf{width:22px;height:22px;color:var(--red);transition:transform .3s,opacity .3s}
 .lf.lost{filter:grayscale(1);opacity:.28;transform:scale(.8)}
 .bigc{position:absolute;top:86px;left:0;right:0;display:flex;flex-direction:column;align-items:center;line-height:.95;pointer-events:none;opacity:0;transition:opacity .25s}
 .bigc.on{opacity:1}
@@ -127,12 +122,7 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="cf" viewBox="0 0 64 64"><path d="M10 28L12 6L26 16Q32 14.5 38 16L52 6L54 28Q57 36 52 44Q44 56 32 56Q20 56 12 44Q7 36 10 28Z" fill="currentColor"/><path d="M14 12L15 24L23 18ZM50 12L49 24L41 18Z" fill="#ffb7cf"/><ellipse cx="23" cy="35" rx="3.2" ry="4" fill="#12163a"/><ellipse cx="41" cy="35" rx="3.2" ry="4" fill="#12163a"/><circle cx="24.2" cy="33.6" r="1.1" fill="#fff"/><circle cx="42.2" cy="33.6" r="1.1" fill="#fff"/><path d="M29.5 41H34.5L32 44Z" fill="#ff8fb1"/><path d="M32 44Q29 48 26 46M32 44Q35 48 38 46" stroke="#12163a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 40L18 42M6 47L18 45M58 40L46 42M58 47L46 45" stroke="#12163a" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></symbol>
-<symbol id="cfh" viewBox="0 0 64 64"><path d="M10 28L12 6L26 16Q32 14.5 38 16L52 6L54 28Q57 36 52 44Q44 56 32 56Q20 56 12 44Q7 36 10 28Z" fill="currentColor"/><path d="M14 12L15 24L23 18ZM50 12L49 24L41 18Z" fill="#ffb7cf"/><path d="M19 36Q23 30 27 36M37 36Q41 30 45 36" stroke="#12163a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="17" cy="42" r="3.4" fill="#ff8fb1" opacity=".55"/><circle cx="47" cy="42" r="3.4" fill="#ff8fb1" opacity=".55"/><path d="M29.5 41H34.5L32 44Z" fill="#ff8fb1"/><path d="M32 44Q29 50 25 46M32 44Q35 50 39 46" stroke="#12163a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 40L18 42M6 47L18 45M58 40L46 42M58 47L46 45" stroke="#12163a" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></symbol>
-<symbol id="cfs" viewBox="0 0 64 64"><path d="M10 28L12 6L26 16Q32 14.5 38 16L52 6L54 28Q57 36 52 44Q44 56 32 56Q20 56 12 44Q7 36 10 28Z" fill="currentColor"/><path d="M14 12L15 24L23 18ZM50 12L49 24L41 18Z" fill="#ffb7cf"/><ellipse cx="23" cy="36" rx="3.2" ry="4" fill="#12163a"/><ellipse cx="41" cy="36" rx="3.2" ry="4" fill="#12163a"/><path d="M18 30L27 32M46 30L37 32" stroke="#12163a" stroke-width="1.8" stroke-linecap="round"/><path d="M44 41Q42 45 44 47Q46 45 44 41Z" fill="#8fd0ff"/><path d="M29.5 41H34.5L32 44Z" fill="#ff8fb1"/><path d="M27 50Q32 45 37 50" stroke="#12163a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M6 40L18 42M6 47L18 45M58 40L46 42M58 47L46 45" stroke="#12163a" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round"/></symbol>
-<symbol id="paw" viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="13" cy="28" rx="6" ry="8" transform="rotate(-20 13 28)"/><ellipse cx="25" cy="16" rx="6" ry="8.5"/><ellipse cx="39" cy="16" rx="6" ry="8.5"/><ellipse cx="51" cy="28" rx="6" ry="8" transform="rotate(20 51 28)"/></g></symbol>
-</defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="hrt" viewBox="0 0 24 24"><path d="M12 21.2l-1.5-1.3C5.4 15.300 2 12.300 2 8.500 2 5.400 4.400 3 7.500 3c1.700 0 3.400.8 4.500 2.100C13.100 3.800 14.800 3 16.500 3 19.600 3 22 5.400 22 8.500c0 3.800-3.400 6.800-8.500 11.400z" fill="currentColor"/></symbol></defs></svg>
 <div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="hud" id="hud">
@@ -145,8 +135,8 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
   <div class="judge" id="jd"></div>
 
   <div class="ov on" id="menu">
-    <div class="bgn"><i><svg viewBox="0 0 64 64"><use href="#paw"/></svg></i><i>♫</i><i>♪</i><i><svg viewBox="0 0 64 64"><use href="#paw"/></svg></i><i>♬</i><i><svg viewBox="0 0 64 64"><use href="#paw"/></svg></i></div>
-    <div class="hero"><svg class="ct c1" viewBox="0 0 64 64"><use href="#cf"/></svg><svg class="ct c2" viewBox="0 0 64 64"><use href="#cf"/></svg><svg class="ct c3" viewBox="0 0 64 64"><use href="#cf"/></svg><div class="pk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u style="left:14.285%"></u><u style="left:28.57%"></u><u style="left:57.14%"></u><u style="left:71.42%"></u><u style="left:85.7%"></u></div></div>
+    <div class="bgn"><i>♫</i><i>♪</i><i>♬</i><i>♪</i><i>♫</i><i>♬</i></div>
+    <div class="hero"><div class="pk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u style="left:14.285%"></u><u style="left:28.57%"></u><u style="left:57.14%"></u><u style="left:71.42%"></u><u style="left:85.7%"></u></div></div>
     <h1>Syaa Piano</h1>
     <p>Mainkan lagu favoritmu. Ketuk tile, tahan yang panjang.</p>
     <div class="list" id="list"></div>
@@ -160,8 +150,7 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
 
   <div class="ov soft" id="pz">
     <div class="pc">
-      <svg class="mas" viewBox="0 0 64 64"><use href="#cf"/></svg>
-      <h2>Dijeda</h2>
+            <h2>Dijeda</h2>
       <p id="pzs"></p>
       <div class="row3">
         <div><button class="rb" id="bMenu1" aria-label="Pilih lagu"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.5H4zm0 5h16v2.5H4zm0 5h16v2.5H4z"/></svg></button>Lagu</div>
@@ -173,8 +162,7 @@ p{margin:0;color:var(--mute);font-size:14px;line-height:1.45;max-width:320px}
   <div class="ov soft" id="cdv"><div class="cd" id="cd">3</div></div>
   <div class="ov" id="res">
     <div class="pc">
-      <svg class="mas" viewBox="0 0 64 64"><use id="masu" href="#cfh"/></svg>
-      <h2 id="rt"></h2>
+            <h2 id="rt"></h2>
       <p id="rs"></p>
       <div class="stars" id="rst"></div>
       <div class="stats"><div><b id="r1">0</b><span>Skor</span></div><div><b id="r2">0</b><span>Terbaik</span></div><div><b id="r3">0</b><span>Combo</span></div></div>
@@ -232,7 +220,7 @@ async function chart(tr){
 
 /* alur game */
 function show(id){['menu','pz','cdv','res'].forEach(k=>$('#'+k).classList.toggle('on',k===id));const g=id===null||id==='pz'||id==='cdv';$('#hud').classList.toggle('on',g);$('#prog').classList.toggle('on',g)}
-function hearts(){let h='';for(let i=0;i<LIVES;i++)h+='<svg viewBox="0 0 64 64" class="lf'+(i<lives?'':' lost')+'"><use href="#cf"/></svg>';$('#hr').innerHTML=h}
+function hearts(){let h='';for(let i=0;i<LIVES;i++)h+='<svg viewBox="0 0 24 24" class="lf'+(i<lives?'':' lost')+'"><use href="#hrt"/></svg>';$('#hr').innerHTML=h}
 function hud(){const sc=$('#sc');if(sc.textContent!=score){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}sc.textContent=score;const cbx=$('#cb'),cn=$('#cbn');cbx.classList.toggle('on',combo>1);cbx.dataset.t=combo>=30?3:combo>=10?2:1;if(cn.textContent!=combo){cn.textContent=combo;cn.classList.remove('pop');void cn.offsetWidth;cn.classList.add('pop')}hearts()}
 function judge(txt){const j=$('#jd');j.textContent=txt;j.classList.remove('go');void j.offsetWidth;j.classList.add('go')}
 async function start(){
@@ -253,7 +241,7 @@ function finish(win){
   const tot=notes.length,acc=hits/tot,st=win?(acc>=.9?3:acc>=.7?2:acc>=.5?1:0):0;
   const d=load(),k=track.title+'|'+dif,o=d[k]||{best:0,stars:0};o.best=Math.max(o.best,score);o.stars=Math.max(o.stars,st);d[k]=o;save(d);
   setTimeout(()=>{
-    $('#masu').setAttribute('href',win?'#cfh':'#cfs');$('#rt').textContent=win?'Lagu selesai':'Nyawa habis';
+    $('#rt').textContent=win?'Lagu selesai':'Nyawa habis';
     $('#rs').textContent=track.title+' · '+DIFFS[dif].n+' · '+hits+' dari '+tot+' tile ('+Math.round(acc*100)+'%)';
     $('#rst').innerHTML=[0,1,2].map(i=>i<st?'<em style="animation-delay:'+(.5+i*.35)+'s">★</em>':'★').join('');
     $('#r1').textContent=score;$('#r2').textContent=o.best;$('#r3').textContent=maxCombo;show('res');if(win){sfxWin();confetti()}else sfxLose();for(let i=0;i<st;i++)setTimeout(()=>blip(880+i*220,.4,.1,'sine'),(win?900:500)+i*350)},500)
@@ -284,7 +272,7 @@ let fx=[],pulse=0,vig=0,hs=0;const holding={};
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 function relLane(l){const n=holding[l];if(!n)return;delete holding[l];n.hold=0;if(t<n.time+n.len-.15){n.done=1;n.miss=performance.now();combo=0;judge('Lepas');hud()}}
 function cdTick(n){const c=$('#cd');c.textContent=n;c.classList.remove('tick');void c.offsetWidth;c.classList.add('tick')}
-function pawD(x,y,s,c,a){cx.globalAlpha=a;cx.fillStyle=c;const e=(ex,ey,rx,ry,rot)=>{cx.beginPath();cx.ellipse(x+ex*s,y+ey*s,rx*s,ry*s,rot||0,0,6.28);cx.fill()};e(0,.22,.3,.25);e(-.36,-.06,.12,.17,-.35);e(-.13,-.3,.12,.17);e(.13,-.3,.12,.17);e(.36,-.06,.12,.17,.35);cx.globalAlpha=1}
+function glow(x,y,s,c,a){cx.globalAlpha=a*.6;cx.fillStyle=c;cx.beginPath();cx.arc(x,y,s*.38,0,6.28);cx.fill();cx.globalAlpha=1}
 function burst(lane,y){const x=lane*LW+LW/2;fx.push({k:'p',x,y:y-34,a:1,s:36,c:LANEC[lane][0]});fx.push({k:'r',x,y,r:8,a:.9});for(let i=0;i<9;i++){const an=Math.random()*6.28,sp=80+Math.random()*220;fx.push({k:'s',x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-80,a:1,c:['#5fb0f5','#a2d2ff','#ffd76a','#ff9ec7'][i%4]})}}
 function hurt(){vig=1;const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');vib([90,40,90]);const h=$('#hr');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit')}
 function sfxWin(){const c=[523.25,659.25,783.99,1046.5];c.forEach((f,i)=>setTimeout(()=>{blip(f,.5,.14);blip(f/2,.6,.08,'sine')},i*140));setTimeout(()=>c.forEach(f=>blip(f,1.2,.1)),700)}
@@ -326,7 +314,7 @@ function frame(now){
       cx.globalAlpha=1
     }
   }
-  for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.k==='p'){f.a-=dt*1.6;f.y-=dt*50;pawD(f.x,f.y,f.s*(1+(1-f.a)*.25),f.c,Math.max(0,f.a)*.55)}else if(f.k==='r'){f.r+=dt*320;f.a-=dt*2.6;cx.strokeStyle='rgba(95,176,245,'+Math.max(0,f.a)*.6+')';cx.lineWidth=2;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.stroke()}else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt;f.a-=dt*2;cx.globalAlpha=Math.max(0,f.a);cx.fillStyle=f.c;cx.beginPath();cx.arc(f.x,f.y,2.5,0,6.28);cx.fill();cx.globalAlpha=1}if(f.a<=0)fx.splice(i,1)}
+  for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(f.k==='p'){f.a-=dt*1.6;f.y-=dt*50;glow(f.x,f.y,f.s*(1+(1-f.a)*.25),f.c,Math.max(0,f.a)*.55)}else if(f.k==='r'){f.r+=dt*320;f.a-=dt*2.6;cx.strokeStyle='rgba(95,176,245,'+Math.max(0,f.a)*.6+')';cx.lineWidth=2;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.stroke()}else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt;f.a-=dt*2;cx.globalAlpha=Math.max(0,f.a);cx.fillStyle=f.c;cx.beginPath();cx.arc(f.x,f.y,2.5,0,6.28);cx.fill();cx.globalAlpha=1}if(f.a<=0)fx.splice(i,1)}
   if(vig>0){const g=cx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.7);g.addColorStop(0,'rgba(255,107,134,0)');g.addColorStop(1,'rgba(255,107,134,'+vig*.55+')');cx.fillStyle=g;cx.fillRect(0,0,W,H);vig=Math.max(0,vig-dt*2.5)}
   cx.fillStyle='#0d1226';cx.fillRect(0,H*.9,W,H*.1);
   cx.font='800 15px "Plus Jakarta Sans",sans-serif';cx.textAlign='center';
