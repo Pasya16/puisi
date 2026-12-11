@@ -77,6 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="u-title">PokéMerge Syaa</span>
                   <span class="u-desc">Pertandingan Pokémon</span>
                 </a>
+                <a href="${p}../farmsyaa/index.html" class="u-card">
+                  <span class="u-title">Farmsyaa</span>
+                  <span class="u-desc">Pertanian Santai</span>
+                </a>
               </div>
 
               <div class="universe-head" style="margin-top: 16px;">Eksperimen & Hal Random</div>
