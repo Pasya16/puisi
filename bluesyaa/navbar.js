@@ -119,6 +119,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const isOpen = navMenu.classList.toggle("mobile-open");
     mobileToggle.setAttribute("aria-expanded", isOpen);
     mobileToggle.textContent = isOpen ? "Tutup" : "Menu";
+    if (!isOpen) {
+      universeDropdown.classList.remove("open");
+      universeBtn.setAttribute("aria-expanded", "false");
+    }
   });
 
   universeBtn.addEventListener("click", (e) => {

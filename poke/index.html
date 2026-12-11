@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéMerge Dex — Starter Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <!-- Library Physics Engine Matter.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+  <main class="pokedex-shell">
+    <!-- Bagian Atas Pokédex (Lensa & LED) -->
+    <header class="pokedex-top">
+      <div class="lens-group">
+        <div class="camera-lens"></div>
+        <div class="led-group">
+          <span class="led red"></span>
+          <span class="led yellow"></span>
+          <span class="led green"></span>
+        </div>
+      </div>
+      <div class="mode-selector">
+        <label for="typeSelect">MODE TIPE:</label>
+        <select id="typeSelect">
+          <option value="grass">GRASS (Gen 1–9)</option>
+          <option value="fire">FIRE (Gen 1–9)</option>
+          <option value="water">WATER (Gen 1–9)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Area Utama: Layar Arena + Panel Informasi -->
+    <section class="pokedex-body">
+      <!-- Layar Kotak Permainan -->
+      <div class="screen-bezel">
+        <div id="gameContainer" class="game-screen">
+          <div class="danger-line"><span>BATAS MAKSIMAL</span></div>
+          <canvas id="gameCanvas"></canvas>
+
+          <!-- Overlay Game Over -->
+          <div id="gameOverOverlay" class="overlay hidden">
+            <h2>SCAN PENUH</h2>
+            <p>Skor Akhir: <strong id="finalScore">0</strong></p>
+            <button id="restartBtn" class="dex-btn primary">SCAN ULANG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Samping Pokédex -->
+      <aside class="side-panel">
+        <div class="info-card">
+          <span class="label">SKOR SAAT INI</span>
+          <div id="scoreDisplay" class="value">0</div>
+        </div>
+
+        <div class="info-card">
+          <span class="label">REKOR TERTINGGI</span>
+          <div id="highScoreDisplay" class="value accent">0</div>
+        </div>
+
+        <div class="info-card next-card">
+          <span class="label">NEXT SCAN</span>
+          <div id="nextPreview" class="next-preview"></div>
+          <span id="nextName" class="next-name">-</span>
+        </div>
+
+        <div class="action-group">
+          <button id="shakeBtn" class="dex-btn warning">
+            SHAKE BOX (<span id="shakeCount">3</span>)
+          </button>
+          <button id="resetBtn" class="dex-btn secondary">RESET</button>
+          <button id="muteBtn" class="dex-btn secondary">SUARA: ON</button>
+        </div>
+
+        <!-- Daftar Rantai Evolusi -->
+        <div class="evolution-box">
+          <span class="label">RANTAI TIER (1 → 9)</span>
+          <ul id="evolutionList" class="evolution-list"></ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Load JS secara berurutan -->
+  <script src="js/pokemonData.js"></script>
+  <script src="js/audio.js"></script>
+  <!-- Efek visual: harus dimuat SEBELUM game.js -->
+  <script src="js/fx.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
