@@ -209,6 +209,7 @@ header.site-header {
 }
 
 /* ─── RESPONSIVE MOBILE (HP) ─────────────────── */
+/* ─── RESPONSIVE MOBILE (HP) ─────────────────── */
 @media (max-width: 768px) {
   header.site-header {
     padding: 0 14px;
@@ -219,9 +220,6 @@ header.site-header {
     padding: 10px 18px;
     border-radius: 22px;
     flex-wrap: wrap;
-    max-height: calc(100vh - 24px); /* Supaya menu HP tidak pernah melebihi layar */
-    overflow-y: auto;
-    overscroll-behavior: contain;
     background: rgba(248, 250, 255, 0.96);
   }
 
@@ -238,6 +236,9 @@ header.site-header {
     padding-top: 14px;
     margin-top: 12px;
     border-top: 1px solid rgba(122, 155, 191, 0.22);
+    max-height: calc(100vh - 85px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .nav-menu.mobile-open {
@@ -254,7 +255,7 @@ header.site-header {
 
   .nav-menu > li > a.active::after,
   .has-dropdown.active > .dropdown-trigger::after {
-    display: none; /* Hilangkan titik bawah di mobile agar lebih bersih */
+    display: none;
   }
 
   .nav-menu > li > a.active {
@@ -262,29 +263,31 @@ header.site-header {
     color: #5279a4;
   }
 
-  /* Accordion Semesta di HP (Tertutup secara default, buka saat diklik) */
+  /* Panel Semesta di HP: dibuat scroll internal yang mulus */
   .universe-panel {
     display: none;
     position: static;
     width: 100%;
-    max-height: none;
+    max-height: 52vh; /* Batasi tinggi panel agar jari bebas scroll sampai paling bawah */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     opacity: 1;
     visibility: visible;
     transform: none;
-    box-shadow: none;
-    background: rgba(235, 241, 250, 0.55);
-    border: 1px solid rgba(122, 155, 191, 0.18);
+    box-shadow: inset 0 2px 8px rgba(35, 45, 66, 0.04);
+    background: rgba(235, 241, 250, 0.65);
+    border: 1px solid rgba(122, 155, 191, 0.22);
     border-radius: 14px;
     margin-top: 6px;
-    margin-bottom: 6px;
-    padding: 12px;
+    margin-bottom: 8px;
+    padding: 12px 12px 20px 12px; /* Padding bawah ekstra agar item terakhir tidak mepet */
   }
 
   .has-dropdown.open .universe-panel {
     display: block;
   }
 
-  /* Tetap 2 kolom di HP agar ringkas & tidak memanjang */
   .universe-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
@@ -292,8 +295,8 @@ header.site-header {
 
   .u-card {
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.65);
-    border: 1px solid rgba(122, 155, 191, 0.12);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(122, 155, 191, 0.14);
   }
 
   .u-title {
