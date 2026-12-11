@@ -5,419 +5,453 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NewJeans — Puisyaa</title>
   <link rel="icon" type="image/png" href="picture/logo.png">
-  
-  <!-- Soft Cute Fonts -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <style>
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg-base: #fff0f5;
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --card-border: #ff94b8;
-      --text-main: #5c3a4d;
-      --text-muted: #9e7589;
-      --accent-pink: #ff6b8b;
-      --accent-soft: #ffc2d1;
-      --accent-glow: rgba(255, 107, 139, 0.2);
+      --bg: #fff5f8;
+      --ink: #3a1d2b;
+      --soft: #8f6b7b;
+      --pink: #ff4f81;
+      --pink-soft: #ffb9cf;
+      --glass: rgba(255, 255, 255, .62);
+      --hair: rgba(58, 29, 43, .09);
+      --serif: 'Instrument Serif', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --ease: cubic-bezier(.22, .8, .24, 1);
     }
+
+    html { background: var(--bg); scroll-behavior: smooth; }
 
     body {
-      background-color: var(--bg-base);
-      background-image: 
-        radial-gradient(var(--accent-soft) 1px, transparent 1px),
-        radial-gradient(var(--accent-soft) 1px, var(--bg-base) 1px);
-      background-size: 36px 36px;
-      background-position: 0 0, 18px 18px;
-      color: var(--text-main);
-      font-family: 'Comfortaa', cursive, sans-serif;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px 80px;
-      position: relative;
     }
 
-    /* ── Tombol Back Melayang di Pojok Kiri Atas Layar ── */
-    .btn-fixed-back {
-      position: fixed;
-      top: 24px;
-      left: 24px;
-      z-index: 99;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 18px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 2px dashed var(--accent-pink);
-      border-radius: 20px;
-      color: var(--accent-pink);
-      font-family: 'Fredoka', cursive;
-      font-size: 0.9rem;
-      text-decoration: none;
-      box-shadow: 0 4px 12px var(--accent-glow);
-      transition: all 0.25s ease;
-    }
-
-    .btn-fixed-back:hover {
-      background: var(--accent-pink);
-      color: #ffffff;
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 6px 16px var(--accent-glow);
-    }
-
-    .btn-fixed-back svg {
-      transition: transform 0.25s ease;
-    }
-
-    .btn-fixed-back:hover svg {
-      transform: translateX(-3px);
-    }
-
-    /* ── Main Outer Card ── */
-    .poem-card {
-      width: 100%;
-      max-width: 580px;
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 4px dashed var(--card-border);
-      border-radius: 36px;
-      padding: 48px 36px 44px;
-      box-shadow: 0 16px 40px var(--accent-glow);
-      position: relative;
-    }
-
-    /* ── Play Button Positioned Top-Left (Di Dalam Card) ── */
-    .clean-play-btn {
+    /* ── Latar: kabut pink yang bergerak pelan + grain halus ── */
+    .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
+    .bg i {
       position: absolute;
-      top: 24px;
-      left: 24px;
-      width: 44px;
-      height: 44px;
       border-radius: 50%;
-      background: #ffffff;
-      border: 1.5px solid var(--accent-pink);
-      color: var(--accent-pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      filter: blur(80px);
+      will-change: transform;
+    }
+    .bg i:nth-child(1) { width: 52vmax; height: 52vmax; background: #ffc7da; top: -20vmax; left: -14vmax; animation: drift1 26s ease-in-out infinite alternate; }
+    .bg i:nth-child(2) { width: 44vmax; height: 44vmax; background: #ffdcc8; bottom: -18vmax; right: -12vmax; animation: drift2 32s ease-in-out infinite alternate; }
+    .bg i:nth-child(3) { width: 30vmax; height: 30vmax; background: #f6c6ff; top: 38vh; left: 52vw; opacity: .45; animation: drift3 38s ease-in-out infinite alternate; }
+    @keyframes drift1 { to { transform: translate(12vmax, 10vmax) scale(1.12); } }
+    @keyframes drift2 { to { transform: translate(-10vmax, -8vmax) scale(1.1); } }
+    @keyframes drift3 { to { transform: translate(-14vmax, 8vmax) scale(.9); } }
+
+    .grain {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    /* garis progres baca */
+    .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 20; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--pink-soft), var(--pink)); }
+
+    /* ── Tombol: kecil, kaca, tenang ── */
+    .glass {
+      border: 1px solid rgba(255, 255, 255, .9);
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 8px 24px -10px rgba(143, 58, 90, .28);
+      color: var(--ink);
+    }
+
+    .back {
+      position: fixed; top: 20px; left: 20px; z-index: 30;
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center;
+      text-decoration: none;
+      transition: transform .4s var(--ease), background .3s;
+    }
+    .back:hover { transform: translateX(-3px); background: #fff; }
+
+    .player {
+      position: fixed; right: 20px; bottom: 20px; z-index: 30;
+      height: 46px; padding: 0 20px 0 16px; border-radius: 99px;
+      display: flex; align-items: center; gap: 12px;
+      font: 500 .8rem var(--sans); letter-spacing: .01em;
       cursor: pointer;
-      box-shadow: 0 4px 12px var(--accent-glow);
-      transition: all 0.25s ease;
-      outline: none;
-      z-index: 10;
+      transition: transform .4s var(--ease), background .3s;
+    }
+    .player:hover { transform: translateY(-2px); background: #fff; }
+
+    .eq { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+    .eq i { width: 2.5px; height: 4px; border-radius: 2px; background: var(--pink); transition: height .3s; }
+    .player.playing .eq i { animation: eq 1s ease-in-out infinite; }
+    .eq i:nth-child(2) { animation-delay: -.7s; }
+    .eq i:nth-child(3) { animation-delay: -.35s; }
+    .eq i:nth-child(4) { animation-delay: -.85s; }
+    @keyframes eq { 0%,100% { height: 4px; } 50% { height: 14px; } }
+
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+    /* ── Pembuka ── */
+    .hero {
+      height: 92vh; height: 92svh; min-height: 520px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; position: relative; overflow: hidden;
     }
 
-    .clean-play-btn:hover {
-      transform: scale(1.1) rotate(6deg);
-      background: var(--accent-pink);
-      color: #ffffff;
+    /* tulisan outline besar yang berjalan pelan di belakang judul */
+    .marquee {
+      position: absolute; top: 50%; left: 0; width: max-content;
+      transform: translateY(-50%);
+      display: flex; white-space: nowrap;
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(9rem, 30vw, 24rem); line-height: 1;
+      color: transparent; -webkit-text-stroke: 1px rgba(255, 79, 129, .22);
+      animation: marquee 70s linear infinite;
+      user-select: none; pointer-events: none;
     }
+    .marquee span { padding-right: .35em; }
+    @keyframes marquee { to { transform: translate(-50%, -50%); } }
 
-    /* ── Title Block ── */
-    .title-block {
-      text-align: center;
-      margin-top: 10px;
-      margin-bottom: 36px;
+    .hero-inner { position: relative; will-change: transform, opacity; }
+
+    .hero h1 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(3.8rem, 15vw, 9rem);
+      line-height: 1; letter-spacing: -.03em; padding-bottom: .1em;
+      display: flex; justify-content: center;
     }
-
-    .poem-title {
-      font-family: 'Fredoka', cursive;
-      font-size: clamp(2.8rem, 8vw, 3.8rem);
-      color: var(--accent-pink);
-      letter-spacing: 0.02em;
-      line-height: 1.1;
-    }
-
-    .poem-subtitle {
-      font-size: 0.78rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    /* ── Poem Body ── */
-    .poem-body {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .stanza p {
-      font-size: 0.95rem;
-      line-height: 2.1;
-      color: var(--text-main);
-    }
-
-    .nj-badge {
-      text-align: center;
-      margin: 10px 0;
-    }
-
-    .nj-badge span {
+    .hero h1 span {
       display: inline-block;
-      font-family: 'Fredoka', cursive;
-      font-size: 1.3rem;
-      color: var(--accent-pink);
-      background: rgba(255, 182, 193, 0.25);
-      border: 2px dashed var(--accent-pink);
-      padding: 6px 24px;
-      border-radius: 20px;
+      background: linear-gradient(180deg, #ff4f81 20%, #ff9fbd 120%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      opacity: 0; transform: translateY(40%) rotate(4deg); filter: blur(10px);
+      animation: letter 1.2s var(--ease) forwards;
+      animation-delay: calc(.15s + var(--n) * .07s);
+    }
+    @keyframes letter { to { opacity: 1; transform: none; filter: none; } }
+
+    .hero p {
+      font-family: var(--serif); font-style: italic; font-size: 1.35rem; color: var(--soft);
+      opacity: 0; animation: rise 1.2s var(--ease) 1s forwards;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    .scroll-cue {
+      position: absolute; bottom: 28px; left: 50%; width: 1px; height: 56px; overflow: hidden;
+      background: rgba(255, 79, 129, .2);
+      opacity: 0; animation: rise 1s ease 1.6s forwards;
+    }
+    .scroll-cue::after {
+      content: ''; position: absolute; left: 0; top: -100%; width: 100%; height: 100%;
+      background: var(--pink); animation: cue 2.2s var(--ease) infinite;
+    }
+    @keyframes cue { to { top: 100%; } }
+
+    /* ── Puisi ── */
+    .poem {
+      max-width: 560px; margin: 0 auto;
+      padding: 40px 24px 150px;
+      display: flex; flex-direction: column; gap: 40px;
     }
 
-    .highlight-box {
-      background: rgba(255, 182, 193, 0.2);
-      border-left: 4px dashed var(--accent-pink);
-      padding: 16px 20px;
-      border-radius: 0 16px 16px 0;
+    .stanza p { font-size: 1.02rem; line-height: 1.85; color: var(--ink); }
+    .stanza p + p { margin-top: 6px; }
+
+    .l { display: block; text-wrap: balance; }
+
+    .stanza.lead p { font-family: var(--serif); font-size: clamp(1.55rem, 4.6vw, 1.95rem); line-height: 1.35; }
+
+    /* bait yang ditekankan: garis gradasi di kiri */
+    .stanza.hl {
+      position: relative; padding: 4px 0 4px 22px;
+    }
+    .stanza.hl::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px;
+      background: linear-gradient(var(--pink), var(--pink-soft));
+      transform: scaleY(0); transform-origin: top; transition: transform 1.2s var(--ease) .1s;
+    }
+    .stanza.hl.show::before { transform: scaleY(1); }
+    .stanza.hl p { font-family: var(--serif); font-size: clamp(1.5rem, 4.4vw, 1.8rem); line-height: 1.35; }
+    .stanza.hl p strong { font-weight: 400; font-style: italic; color: var(--pink); }
+
+    /* nama besar */
+    .name { text-align: center; padding: 20px 0; }
+    .name span {
+      font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 11vw, 4.6rem); line-height: 1.1;
+      background: linear-gradient(100deg, #ff4f81, #ff9fbd 50%, #ff4f81);
+      background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shine 7s linear infinite;
+      display: inline-block; padding-bottom: .1em;
+    }
+    @keyframes shine { to { background-position: -200% 0; } }
+
+    /* kutipan "another life" */
+    .quote {
+      position: relative; text-align: center; padding: 56px 26px 44px; border-radius: 28px;
+    }
+    .quote::before {
+      content: '“'; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      font-family: var(--serif); font-size: 7rem; line-height: 1; color: var(--pink-soft);
+    }
+    .quote p { font-family: var(--serif); font-style: italic; font-size: clamp(1.7rem, 5.6vw, 2.3rem); line-height: 1.25; }
+
+    .finale { text-align: center; padding-top: 24px; }
+    .finale p { font-family: var(--serif); font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.1; color: var(--pink); }
+
+    .stanza .muted { color: var(--soft); }
+
+    /* ── Animasi muncul: tiap baris naik pelan, dari buram ke jelas ── */
+    .js .l {
+      opacity: 0; transform: translateY(14px); filter: blur(5px);
+      transition: opacity 1s var(--ease), transform 1s var(--ease), filter 1s var(--ease);
+      transition-delay: calc(var(--i) * 110ms);
+    }
+    .js .show .l { opacity: 1; transform: none; filter: none; }
+
+    .js .name span, .js .quote, .js .finale p {
+      /* diatur lewat .reveal di bawah */
+    }
+    .js .reveal { opacity: 0; transform: translateY(18px) scale(.98); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+    .js .reveal.show { opacity: 1; transform: none; }
+
+    @media (max-width: 600px) {
+      .back { top: 14px; left: 14px; }
+      .player { right: 14px; bottom: 14px; }
+      .poem { padding: 24px 22px 130px; gap: 34px; }
+      .stanza p { font-size: .98rem; }
     }
 
-    .quote-box {
-      text-align: center;
-      padding: 18px 0;
-      border-top: 2px dashed var(--card-border);
-      border-bottom: 2px dashed var(--card-border);
-      margin: 10px 0;
-    }
-
-    .quote-box p {
-      font-family: 'Fredoka', cursive;
-      font-size: 1.15rem;
-      color: var(--accent-pink);
-    }
-
-    .final-statement {
-      text-align: center;
-      margin-top: 12px;
-    }
-
-    .final-statement p {
-      font-family: 'Fredoka', cursive;
-      font-size: 1.4rem;
-      color: var(--accent-pink);
-      letter-spacing: 0.05em;
-    }
-
-    @media (max-width: 480px) {
-      .btn-fixed-back { top: 12px; left: 12px; padding: 6px 14px; font-size: 0.82rem; }
-      .poem-card { padding: 40px 22px 32px; }
-      .clean-play-btn { top: 18px; left: 18px; width: 38px; height: 38px; }
-      .stanza p { font-size: 0.9rem; line-height: 1.95; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .hero h1 span { opacity: 1; transform: none; filter: none; }
+      .hero p, .scroll-cue { opacity: 1; }
+      .js .l, .js .reveal { opacity: 1; transform: none; filter: none; }
     }
   </style>
 </head>
 <body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
 
-  <!-- Tombol Kembali di Pojok Kiri Atas Layar -->
-  <a href="../index.html" class="btn-fixed-back">
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 12H5M12 19l-7-7 7-7"/>
-    </svg>
-    Kembali
+  <a href="../index.html" class="back glass" aria-label="Kembali">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
   </a>
 
-  <!-- Card Utama Puisi -->
-  <main class="poem-card">
+  <header class="hero" id="hero">
+    <div class="marquee" aria-hidden="true">
+      <span>NewJeans</span><span>NewJeans</span><span>NewJeans</span><span>NewJeans</span>
+    </div>
+    <div class="hero-inner" id="heroInner">
+      <h1 aria-label="NewJeans" id="title">NewJeans</h1>
+      <p>sebuah puisi</p>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"></div>
+  </header>
 
-    <!-- Play Button -->
-    <button class="clean-play-btn" id="playBtn" title="Play / Pause Music">
-      <svg id="iconPlay" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M8 5v14l11-7z"/>
-      </svg>
-      <svg id="iconPause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none">
-        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-      </svg>
-    </button>
+  <main class="poem" id="poem">
 
-    <!-- Title -->
-    <div class="title-block">
-      <h1 class="poem-title">NewJeans</h1>
-      <p class="poem-subtitle">Sebuah Puisi</p>
+    <div class="stanza lead">
+      <p>Sebuah nama yang tak pernah benar-benar hilang,<br>
+      meski berkali-kali kucoba untuk melepaskannya.</p>
     </div>
 
-    <!-- Poem Body -->
-    <div class="poem-body">
+    <div class="stanza">
+      <p>Kalian sudah terlanjur tinggal di dalam hati—<br>
+      bukan hanya sebagai lima nama,<br>
+      tetapi sebagai lima sosok<br>
+      yang pernah membuat duniaku terasa lebih berwarna.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Sebuah nama yang tak pernah benar-benar hilang,<br>
-        meski berkali-kali kucoba untuk melepaskannya.</p>
-      </div>
+    <div class="name reveal"><span>NewJeans.</span></div>
 
-      <div class="stanza">
-        <p>Kalian sudah terlanjur tinggal di dalam hati—<br>
-        bukan hanya sebagai lima nama,<br>
-        tetapi sebagai lima sosok<br>
-        yang pernah membuat duniaku terasa lebih berwarna.</p>
-      </div>
+    <div class="stanza">
+      <p>Lewat kalian, aku mengenal musik dengan cara yang berbeda.<br>
+      Aku belajar bagaimana rasanya menyukai sesuatu<br>
+      dengan begitu tulus,<br>
+      menunggu setiap kabar,<br>
+      menghafal setiap senyum,<br>
+      dan bertahan pada sesuatu<br>
+      meski keadaan perlahan memaksaku untuk melepaskannya.</p>
+    </div>
 
-      <div class="nj-badge">
-        <span>NewJeans.</span>
-      </div>
+    <div class="stanza hl">
+      <p>Tapi sekarang,<br>
+      entah sejak kapan semuanya terasa begitu berbeda.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Lewat kalian, aku mengenal musik dengan cara yang berbeda.<br>
-        Aku belajar bagaimana rasanya menyukai sesuatu<br>
-        dengan begitu tulus,<br>
-        menunggu setiap kabar,<br>
-        menghafal setiap senyum,<br>
-        dan bertahan pada sesuatu<br>
-        meski keadaan perlahan memaksaku untuk melepaskannya.</p>
-      </div>
+    <div class="stanza">
+      <p>Lima orang yang dulu kulihat selalu bersama,<br>
+      kini harus berjalan melewati jalan<br>
+      yang bahkan mungkin tidak pernah kalian bayangkan sebelumnya.</p>
+    </div>
 
-      <div class="stanza highlight-box">
-        <p>Tapi sekarang,<br>
-        entah sejak kapan semuanya terasa begitu berbeda.</p>
-      </div>
+    <div class="stanza">
+      <p>Ada keputusan yang harus kalian hadapi,<br>
+      ada hal-hal yang tidak bisa kalian kendalikan,<br>
+      dan ada luka yang mungkin tidak pernah kami lihat<br>
+      di balik layar.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Lima orang yang dulu kulihat selalu bersama,<br>
-        kini harus berjalan melewati jalan<br>
-        yang bahkan mungkin tidak pernah kalian bayangkan sebelumnya.</p>
-      </div>
+    <div class="stanza">
+      <p>Aku sering bertanya-tanya,<br>
+      seberapa berat semua ini untuk kalian?</p>
+    </div>
 
-      <div class="stanza">
-        <p>Ada keputusan yang harus kalian hadapi,<br>
-        ada hal-hal yang tidak bisa kalian kendalikan,<br>
-        dan ada luka yang mungkin tidak pernah kami lihat<br>
-        di balik layar.</p>
-      </div>
+    <div class="stanza">
+      <p>Apakah senyum yang kalian tunjukkan<br>
+      benar-benar senyum yang sama seperti dulu?</p>
+    </div>
 
-      <div class="stanza">
-        <p>Aku sering bertanya-tanya,<br>
-        seberapa berat semua ini untuk kalian?</p>
-      </div>
+    <div class="stanza">
+      <p>Atau kalian hanya sedang berusaha tersenyum<br>
+      agar kami yang menyayangi kalian<br>
+      tidak ikut merasakan beratnya semua ini?</p>
+    </div>
 
-      <div class="stanza">
-        <p>Apakah senyum yang kalian tunjukkan<br>
-        benar-benar senyum yang sama seperti dulu?</p>
-      </div>
+    <div class="stanza">
+      <p>Aku tidak tahu siapa yang benar.<br>
+      Aku tidak tahu bagaimana semuanya akan berakhir.<br>
+      Dan mungkin, sebagai seseorang yang hanya melihat kalian<br>
+      dari kejauhan,<br>
+      aku memang tidak pernah benar-benar tahu<br>
+      apa yang kalian rasakan.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Atau kalian hanya sedang berusaha tersenyum<br>
-        agar kami yang menyayangi kalian<br>
-        tidak ikut merasakan beratnya semua ini?</p>
-      </div>
+    <div class="stanza hl">
+      <p>Tapi ada satu hal yang aku tahu.<br>
+      <strong>Aku hanya ingin kalian bahagia.</strong></p>
+    </div>
 
-      <div class="stanza">
-        <p>Aku tidak tahu siapa yang benar.<br>
-        Aku tidak tahu bagaimana semuanya akan berakhir.<br>
-        Dan mungkin, sebagai seseorang yang hanya melihat kalian<br>
-        dari kejauhan,<br>
-        aku memang tidak pernah benar-benar tahu<br>
-        apa yang kalian rasakan.</p>
-      </div>
+    <div class="stanza">
+      <p>Bukan bahagia yang harus dipaksakan.<br>
+      Bukan senyum yang harus diberikan demi siapa pun.<br>
+      Bukan kebersamaan yang harus dipertahankan<br>
+      hanya karena kami menginginkannya.</p>
+    </div>
 
-      <div class="stanza highlight-box">
-        <p>Tapi ada satu hal yang aku tahu.</p>
-        <p style="font-weight: 700; margin-top: 4px;">Aku hanya ingin kalian bahagia.</p>
-      </div>
+    <div class="stanza">
+      <p>Aku hanya ingin kalian bisa hidup<br>
+      tanpa harus kehilangan diri kalian sendiri.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Bukan bahagia yang harus dipaksakan.<br>
-        Bukan senyum yang harus diberikan demi siapa pun.<br>
-        Bukan kebersamaan yang harus dipertahankan<br>
-        hanya karena kami menginginkannya.</p>
-      </div>
+    <div class="stanza">
+      <p>Dan kalau memang dunia ini<br>
+      tidak memberikan kalian kesempatan untuk tetap bersama,<br>
+      aku akan menyimpan satu harapan kecil:</p>
+    </div>
 
-      <div class="stanza">
-        <p>Aku hanya ingin kalian bisa hidup<br>
-        tanpa harus kehilangan diri kalian sendiri.</p>
-      </div>
+    <blockquote class="quote glass reveal" lang="en">
+      <p>I hope that in another life,<br>you can always be together.</p>
+    </blockquote>
 
-      <div class="stanza">
-        <p>Dan kalau memang dunia ini<br>
-        tidak memberikan kalian kesempatan untuk tetap bersama,<br>
-        aku akan menyimpan satu harapan kecil:</p>
-      </div>
+    <div class="stanza">
+      <p>Lima orang.<br>
+      Satu nama.<br>
+      Tanpa perpisahan.<br>
+      Tanpa luka yang sama.</p>
+    </div>
 
-      <div class="quote-box">
-        <p>I hope that in another life,<br>you can always be together.</p>
-      </div>
+    <div class="stanza">
+      <p>Hanya kalian,<br>
+      seperti ketika semuanya masih terasa sederhana.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Lima orang.<br>
-        Satu nama.<br>
-        Tanpa perpisahan.<br>
-        Tanpa luka yang sama.</p>
-      </div>
+    <div class="name reveal"><span>NewJeans.</span></div>
 
-      <div class="stanza">
-        <p>Hanya kalian,<br>
-        seperti ketika semuanya masih terasa sederhana.</p>
-      </div>
+    <div class="stanza">
+      <p>Sebuah nama yang mungkin tidak lagi terdengar<br>
+      seperti pertama kali aku mengenalnya.</p>
+    </div>
 
-      <div class="nj-badge">
-        <span>NewJeans.</span>
-      </div>
+    <div class="stanza">
+      <p>Namun bagiku,<br>
+      kalian akan selalu menjadi lima orang<br>
+      yang pernah datang ke hidupku<br>
+      dan meninggalkan warna<br>
+      yang tidak bisa begitu saja kuhapus.</p>
+    </div>
 
-      <div class="stanza">
-        <p>Sebuah nama yang mungkin tidak lagi terdengar<br>
-        seperti pertama kali aku mengenalnya.</p>
-      </div>
-
-      <div class="stanza">
-        <p>Namun bagiku,<br>
-        kalian akan selalu menjadi lima orang<br>
-        yang pernah datang ke hidupku<br>
-        dan meninggalkan warna<br>
-        yang tidak bisa begitu saja kuhapus.</p>
-      </div>
-
-      <div class="final-statement">
-        <p>NewJeans never die.</p>
-      </div>
-
+    <div class="finale reveal" lang="en">
+      <p>NewJeans never die.</p>
     </div>
 
   </main>
 
-  <audio id="audio" loop>
+  <button class="player glass" id="playBtn" type="button" aria-pressed="false">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="playLabel">Putar lagu</span>
+  </button>
+
+  <audio id="audio" loop preload="metadata">
     <source src="../musik/DariPlanetLain.mp3" type="audio/mpeg">
   </audio>
 
   <script>
+    /* ── Musik ── */
     const audio = document.getElementById('audio');
     const playBtn = document.getElementById('playBtn');
-    const iconPlay = document.getElementById('iconPlay');
-    const iconPause = document.getElementById('iconPause');
-
-    let isPlaying = false;
+    const playLabel = document.getElementById('playLabel');
     const REFF_START_TIME = 90;
     let hasStarted = false;
 
-    function setPlayState(playing) {
-      isPlaying = playing;
-      iconPlay.style.display = playing ? 'none' : 'block';
-      iconPause.style.display = playing ? 'block' : 'none';
+    function setPlayState(p) {
+      playBtn.classList.toggle('playing', p);
+      playBtn.setAttribute('aria-pressed', p);
+      playLabel.textContent = p ? 'Jeda' : 'Putar lagu';
     }
-
-    function playAudio() {
-      if (!hasStarted) {
-        audio.currentTime = REFF_START_TIME;
-        hasStarted = true;
-      }
-      audio.play().then(() => setPlayState(true)).catch(() => {});
-    }
-
     playBtn.addEventListener('click', () => {
-      isPlaying ? audio.pause() : playAudio();
+      if (!audio.paused) return audio.pause();
+      if (!hasStarted) { audio.currentTime = REFF_START_TIME; hasStarted = true; }
+      audio.play().catch(() => {});
     });
-
     audio.addEventListener('play', () => setPlayState(true));
     audio.addEventListener('pause', () => setPlayState(false));
+
+    /* ── Judul: huruf muncul satu-satu ── */
+    const title = document.getElementById('title');
+    title.innerHTML = [...title.textContent].map((c, n) => `<span style="--n:${n}" aria-hidden="true">${c}</span>`).join('');
+
+    /* ── Tiap baris puisi dibungkus agar bisa muncul bergantian ── */
+    document.querySelectorAll('.stanza p').forEach(p => {
+      p.innerHTML = p.innerHTML.split(/<br\s*\/?>/i).map(t => t.trim()).filter(Boolean)
+        .map(t => `<span class="l">${t}</span>`).join('');
+      p.querySelectorAll('.l').forEach((l, n) => l.style.setProperty('--i', n));
+    });
+
+    /* ── Muncul saat di-scroll ── */
+    const targets = document.querySelectorAll('.stanza, .reveal');
+    if ('IntersectionObserver' in window) {
+      document.documentElement.classList.add('js');
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+      }), { rootMargin: '0px 0px -10% 0px', threshold: .12 });
+      targets.forEach(t => io.observe(t));
+    }
+
+    /* ── Progres baca + judul memudar saat turun ── */
+    const bar = document.getElementById('progress');
+    const heroInner = document.getElementById('heroInner');
+    let ticking = false;
+    function onScroll() {
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      const f = Math.min(1, y / (innerHeight * .7));
+      heroInner.style.opacity = 1 - f;
+      heroInner.style.transform = `translateY(${y * .25}px)`;
+      ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
   </script>
 </body>
 </html>

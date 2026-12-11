@@ -275,7 +275,7 @@
                     <button id="btnRandom" class="btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Acak</button>
                 </div>
             </div>
-            <div id="roster" class="grid grid-cols-4 gap-2 max-h-52 overflow-y-auto pr-1"></div>
+            <div id="roster" class="grid grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1 pt-1"></div>
         </section>
 
         <!-- Panel Kontrol Tambahan: Suara -->
@@ -568,11 +568,8 @@
 
         // Entitas Pertarungan
         let fighters = [];
-        let projectiles = [];
-        let lightningBolts = [];
         let particles = [];
         let floatingTexts = [];
-        let shockwaves = [];
 
         function resizeCanvas() {
             const rect = arenaContainer.getBoundingClientRect();
@@ -651,7 +648,8 @@
                     vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, radius,
                     hp: c.hp, maxHp: c.hp,
                     color: c.color, secondaryColor: tint(c.color, 0.55), glowColor: rgba(c.color, 0.55),
-                    trail: [], charge: 0, stunTimer: 0, flashTimer: 0, bounceCount: 0, dashT: 0, shieldT: 0, ghostA: 1
+                    trail: [], charge: 0, stunTimer: 0, flashTimer: 0, bounceCount: 0, dashT: 0, shieldT: 0, ghostA: 1,
+                    scale: 1, hold: 0, air: 0, auraT: 0
                 };
             });
         }
@@ -659,7 +657,7 @@
         function prepareMatch() {
             gameState = 'IDLE';
             createFighters();
-            projectiles = []; lightningBolts = []; particles = []; floatingTexts = []; shockwaves = [];
+            particles = []; floatingTexts = []; shakeTime = 0;
             effects.length = 0; countdown = 0;
             renderHeader();
             updateHUD();
@@ -713,11 +711,8 @@
             sound.init();
             resizeCanvas();
             createFighters();
-            projectiles = [];
-            lightningBolts = [];
             particles = [];
             floatingTexts = [];
-            shockwaves = [];
             shakeTime = 0;
             hitStopFrames = 0;
             countdown = 2;
@@ -748,31 +743,11 @@
         }
 
         function spawnParticles(x, y, color, count = 12, speed = 160) {
-            for (let i = 0; i < count; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const spd = (0.3 + Math.random() * 0.7) * speed;
-                particles.push({
-                    x,
-                    y,
-                    vx: Math.cos(angle) * spd,
-                    vy: Math.sin(angle) * spd,
-                    size: 2 + Math.random() * 3.5,
-                    color,
-                    alpha: 1,
-                    life: 0.35 + Math.random() * 0.25
-                });
-            }
+            burst(x, y, count, { kind: 'spark', color, speed: [speed * 0.3, speed], size: [2.5, 5], add: true, life: [0.25, 0.5] });
         }
 
         function spawnShockwave(x, y, color, maxRadius = 65) {
-            shockwaves.push({
-                x,
-                y,
-                radius: 8,
-                maxRadius,
-                color,
-                alpha: 0.85
-            });
+            ring(x, y, color, maxRadius, 0.35, 5);
         }
 
         const effects = [];
@@ -882,7 +857,29 @@
             });
         }
 
+        function updateVisuals(dt) {
+            updateParticles(dt);
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                ft.alpha = Math.min(1, ft.life * 1.5);
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+            for (let i = effects.length - 1; i >= 0; i--) {
+                const e = effects[i];
+                e.update(dt);
+                if (e.dead) effects.splice(effects.indexOf(e), 1);
+            }
+        }
+
         function update(dt) {
+            // setelah KO, animasi tetap diselesaikan
+            if (gameState === 'GAMEOVER') {
+                shakeTime = Math.max(0, shakeTime - dt);
+                updateVisuals(dt * speedMultiplier);
+                return;
+            }
             if (gameState !== 'RUNNING') return;
 
             if (countdown > 0) { countdown -= dt; return; }
@@ -910,7 +907,13 @@
                 // Pengisian energi jurus otomatis seiring waktu (dikalikan chargeRate karakter)
                 f.charge += scaledDt * 24 * f.chargeRate;
 
-                if (f.stunTimer > 0) {
+                if (f.air > 0) f.air = Math.max(0, f.air - scaledDt);
+                emitAura(f, scaledDt);
+
+                if (f.hold > 0) {
+                    // sedang memperagakan jurus: posisinya diatur oleh efek jurus
+                    f.hold = Math.max(0, f.hold - scaledDt);
+                } else if (f.stunTimer > 0) {
                     f.stunTimer = Math.max(0, f.stunTimer - scaledDt);
                 } else {
                     f.x += f.vx * scaledDt;
@@ -923,6 +926,8 @@
                     if (f.dashT <= 0) normalizeFighterSpeed(f);
                 }
 
+                const prev = f.trail[f.trail.length - 1];
+                if (prev && Math.hypot(f.x - prev.x, f.y - prev.y) > f.radius * 1.8) f.trail.length = 0; // habis teleport
                 f.trail.push({ x: f.x, y: f.y });
                 if (f.trail.length > 14) f.trail.shift();
 
@@ -973,7 +978,7 @@
             const dist = Math.hypot(dx, dy);
             const minDist = pika.radius + pip.radius;
 
-            if (dist < minDist && dist > 0) {
+            if (dist < minDist && dist > 0 && !pika.hold && !pip.hold && !pika.air && !pip.air) {
                 const overlap = (minDist - dist) * 0.5;
                 const nx = dx / dist;
                 const ny = dy / dist;
@@ -1024,105 +1029,8 @@
                 }
             }
 
-            // 3. Update Proyektil
-            for (let i = projectiles.length - 1; i >= 0; i--) {
-                const p = projectiles[i];
-                if (p.homing) {
-                    const tg = fighters[1 - p.owner], sp = Math.hypot(p.vx, p.vy), cur = Math.atan2(p.vy, p.vx);
-                    let d = Math.atan2(tg.y - p.y, tg.x - p.x) - cur;
-                    d = Math.atan2(Math.sin(d), Math.cos(d));
-                    p.vx = Math.cos(cur + d * Math.min(1, p.homing * scaledDt)) * sp;
-                    p.vy = Math.sin(cur + d * Math.min(1, p.homing * scaledDt)) * sp;
-                }
-                p.x += p.vx * scaledDt;
-                p.y += p.vy * scaledDt;
-
-                let hitWall = false;
-                if (p.x - p.radius < 0) {
-                    p.x = p.radius;
-                    p.vx = Math.abs(p.vx);
-                    hitWall = true;
-                } else if (p.x + p.radius > logicalSize) {
-                    p.x = logicalSize - p.radius;
-                    p.vx = -Math.abs(p.vx);
-                    hitWall = true;
-                }
-                if (p.y - p.radius < 0) {
-                    p.y = p.radius;
-                    p.vy = Math.abs(p.vy);
-                    hitWall = true;
-                } else if (p.y + p.radius > logicalSize) {
-                    p.y = logicalSize - p.radius;
-                    p.vy = -Math.abs(p.vy);
-                    hitWall = true;
-                }
-
-                if (hitWall) {
-                    if (p.bouncesLeft > 0) {
-                        p.bouncesLeft--;
-                        spawnParticles(p.x, p.y, p.color, 4, 70);
-                    } else {
-                        spawnParticles(p.x, p.y, p.color, 6, 90);
-                        projectiles.splice(i, 1);
-                        continue;
-                    }
-                }
-
-                const target = fighters[1 - p.owner];
-                const dTarget = Math.hypot(p.x - target.x, p.y - target.y);
-                if (dTarget < p.radius + target.radius) {
-                    sound.playHitImpact(p.damage >= 4);
-                    spawnParticles(p.x, p.y, p.color, 12, 160);
-                    spawnShockwave(p.x, p.y, p.color, 45);
-                    triggerShake(p.damage >= 4 ? 5.5 : 3, 0.15);
-                    applyDamage(target, p.damage, p.color, p.label);
-                    projectiles.splice(i, 1);
-                }
-            }
-
-            // 4. Update Efek Sambaran Petir
-            for (let i = lightningBolts.length - 1; i >= 0; i--) {
-                const bolt = lightningBolts[i];
-                bolt.life -= scaledDt;
-                bolt.alpha = Math.max(0, bolt.life / bolt.maxLife);
-                if (bolt.life <= 0) {
-                    lightningBolts.splice(i, 1);
-                }
-            }
-
-            // 5. Update Partikel
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const pt = particles[i];
-                pt.x += pt.vx * scaledDt;
-                pt.y += pt.vy * scaledDt;
-                pt.life -= scaledDt;
-                pt.alpha = Math.max(0, pt.life * 2);
-                if (pt.life <= 0) particles.splice(i, 1);
-            }
-
-            // 6. Update Gelombang Kejut (Shockwaves)
-            for (let i = shockwaves.length - 1; i >= 0; i--) {
-                const sw = shockwaves[i];
-                sw.radius += 210 * scaledDt;
-                sw.alpha -= 2.4 * scaledDt;
-                if (sw.alpha <= 0 || sw.radius >= sw.maxRadius) {
-                    shockwaves.splice(i, 1);
-                }
-            }
-
-            // 7. Update Teks Damage Melayang
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                const ft = floatingTexts[i];
-                ft.y += ft.vy * scaledDt;
-                ft.life -= scaledDt;
-                ft.alpha = Math.min(1, ft.life * 1.5);
-                if (ft.life <= 0) floatingTexts.splice(i, 1);
-            }
-
-            for (let i = effects.length - 1; i >= 0; i--) {
-                effects[i].update(scaledDt);
-                if (effects[i].dead) effects.splice(i, 1);
-            }
+            // 3. Partikel, teks damage, dan efek jurus
+            updateVisuals(scaledDt);
 
             updateHUD();
         }
@@ -1147,90 +1055,29 @@
 
             drawArenaBackground();
 
-            shockwaves.forEach(sw => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = sw.color;
-                ctx.globalAlpha = Math.max(0, sw.alpha);
-                ctx.lineWidth = 2.5;
-                ctx.stroke();
-                ctx.restore();
-            });
+            effects.forEach(e => { ctx.save(); e.under(ctx); ctx.restore(); });
 
-            fighters.forEach(f => {
-                drawFighterTrail(f);
-                drawFighter(f);
-            });
-
-            projectiles.forEach(p => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = rgba(p.color, 0.35);
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 12;
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = tint(p.color, 0.6);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(p.x - p.radius * 0.3, p.y - p.radius * 0.3, p.radius * 0.28, 0, Math.PI * 2);
-                ctx.fillStyle = '#ffffff';
-                ctx.fill();
-                ctx.restore();
-            });
-
-            lightningBolts.forEach(bolt => {
-                if (bolt.points.length < 2) return;
-                ctx.save();
-                ctx.globalAlpha = bolt.alpha;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-
-                ctx.beginPath();
-                ctx.moveTo(bolt.points[0].x, bolt.points[0].y);
-                for (let i = 1; i < bolt.points.length; i++) {
-                    ctx.lineTo(bolt.points[i].x, bolt.points[i].y);
-                }
-                ctx.strokeStyle = bolt.color;
-                ctx.shadowColor = bolt.color;
-                ctx.shadowBlur = 18;
-                ctx.lineWidth = 6;
-                ctx.stroke();
-
-                ctx.strokeStyle = '#fef9c3';
-                ctx.lineWidth = 2.2;
-                ctx.stroke();
-                ctx.restore();
-            });
+            fighters.forEach(drawFighterTrail);
+            // yang sedang melompat digambar paling atas
+            [...fighters].sort((a, b) => a.scale - b.scale).forEach(drawFighter);
 
             effects.forEach(e => { ctx.save(); e.draw(ctx); ctx.restore(); });
-
-            particles.forEach(pt => {
-                ctx.save();
-                ctx.globalAlpha = pt.alpha;
-                ctx.fillStyle = pt.color;
-                ctx.shadowColor = pt.color;
-                ctx.shadowBlur = 8;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
+            drawParticles(ctx);
 
             floatingTexts.forEach(ft => {
                 ctx.save();
-                ctx.globalAlpha = ft.alpha;
+                ctx.globalAlpha = Math.max(0, ft.alpha);
                 ctx.font = `800 ${Math.round(15 * ft.scale)}px "Space Grotesk", sans-serif`;
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#0f172a';
-                ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(8, 12, 20, 0.92)';
+                const half = ctx.measureText(ft.text).width / 2 + 6;
+                const x = Math.max(half, Math.min(logicalSize - half, ft.x));
+                const y = Math.max(18, ft.y);
+                ctx.strokeText(ft.text, x, y);
                 ctx.fillStyle = ft.color;
-                ctx.shadowColor = ft.color;
-                ctx.shadowBlur = 10;
-                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.fillText(ft.text, x, y);
                 ctx.restore();
             });
 
@@ -1309,108 +1156,154 @@
         }
 
         function drawFighterTrail(f) {
-            if (f.trail.length < 2) return;
-            for (let i = 0; i < f.trail.length - 1; i++) {
-                const ratio = i / f.trail.length;
-                const pt = f.trail[i];
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, f.radius * (0.25 + ratio * 0.55), 0, Math.PI * 2);
-                ctx.fillStyle = f.color;
-                ctx.globalAlpha = ratio * 0.16;
-                ctx.fill();
-                ctx.restore();
-            }
+            if (f.trail.length < 2 || f.ghostA < 0.5) return;
+            ctx.save();
+            ctx.globalAlpha = 0.16;
+            ribbon(ctx, f.trail, f.radius * 1.8, f.color);
+            ctx.globalAlpha = 0.28;
+            ribbon(ctx, f.trail, f.radius * 0.8, f.color);
+            ctx.restore();
+        }
+
+        /* Warna & partikel khas tiap tipe */
+        const TYPE_LOOK = {
+            fire:     { color: '#f97316', p: 'flame',   g: -90, add: true },
+            water:    { color: '#38bdf8', p: 'bubble',  g: -50 },
+            electric: { color: '#facc15', p: 'spark',   g: 0, add: true },
+            grass:    { color: '#4ade80', p: 'leaf',    g: 40 },
+            ice:      { color: '#a5f3fc', p: 'star',    g: 25, add: true },
+            fighting: { color: '#fb7185', p: 'star5',   g: 0 },
+            poison:   { color: '#c084fc', p: 'bubble',  g: -45 },
+            ground:   { color: '#d97706', p: 'rock',    g: 140 },
+            flying:   { color: '#bfdbfe', p: 'feather', g: 35 },
+            psychic:  { color: '#f472b6', p: 'ring',    g: -35, add: true },
+            bug:      { color: '#a3e635', p: 'dot',     g: -20, add: true },
+            rock:     { color: '#a8a29e', p: 'rock',    g: 130 },
+            ghost:    { color: '#8b5cf6', p: 'smoke',   g: -45 },
+            dragon:   { color: '#818cf8', p: 'shard',   g: -45, add: true },
+            dark:     { color: '#6366f1', p: 'smoke',   g: -30 },
+            steel:    { color: '#cbd5e1', p: 'star',    g: 0, add: true },
+            fairy:    { color: '#f9a8d4', p: 'heart',   g: -35 },
+            normal:   { color: '#e7d3b0', p: 'star',    g: -20, add: true }
+        };
+
+        function emitAura(f, dt) {
+            f.auraT -= dt;
+            if (f.auraT > 0 || f.ghostA < 0.6) return;
+            f.auraT = f.charge > 75 ? 0.06 : 0.14;
+            const look = TYPE_LOOK[f.types[Math.floor(Math.random() * f.types.length)]] || TYPE_LOOK.normal;
+            const a = Math.random() * Math.PI * 2;
+            emit({
+                x: f.x + Math.cos(a) * f.radius * 1.05, y: f.y + Math.sin(a) * f.radius * 1.05,
+                vx: Math.cos(a) * 22, vy: Math.sin(a) * 22, g: look.g, add: look.add,
+                kind: look.p, color: look.color, size: (look.p === 'smoke' ? 6 : 3.2) * unit(),
+                rot: look.p === 'flame' ? 0 : a, vr: look.p === 'flame' ? 0 : 3, life: 0.55
+            });
         }
 
         function drawFighter(f) {
+            const r = f.radius, look = TYPE_LOOK[f.types[0]] || TYPE_LOOK.normal;
+            const second = (TYPE_LOOK[f.types[1]] || look).color;
+            const time = performance.now() / 1000;
+
+            // bayangan & cahaya di bawah petarung
             ctx.save();
-
-            ctx.globalAlpha = f.ghostA;
-            const chargeAngle = (Math.min(100, f.charge) / 100) * Math.PI * 2;
+            ctx.globalAlpha = 0.35 * f.ghostA / f.scale;
+            ctx.fillStyle = '#000';
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.radius + 5, -Math.PI / 2, -Math.PI / 2 + chargeAngle);
-            ctx.strokeStyle = f.secondaryColor;
-            ctx.lineWidth = 2.5;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-            ctx.clip();
-
-            const asset = assets.images[f.id];
-            if (asset && asset.loaded && asset.img.complete && asset.img.naturalWidth > 0) {
-                const imgW = asset.img.naturalWidth;
-                const imgH = asset.img.naturalHeight;
-                const minSide = Math.min(imgW, imgH);
-                const sx = (imgW - minSide) / 2;
-                const sy = (imgH - minSide) / 2;
-                const dSize = f.radius * 2;
-
-                ctx.drawImage(
-                    asset.img,
-                    sx, sy, minSide, minSide,
-                    f.x - f.radius, f.y - f.radius, dSize, dSize
-                );
-
-                const grad = ctx.createLinearGradient(f.x, f.y - f.radius * 0.2, f.x, f.y + f.radius);
-                grad.addColorStop(0, 'rgba(15, 23, 42, 0.1)');
-                grad.addColorStop(1, 'rgba(15, 23, 42, 0.78)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(f.x - f.radius, f.y - f.radius, dSize, dSize);
-            } else {
-                const bgGrad = ctx.createRadialGradient(
-                    f.x - f.radius * 0.3, f.y - f.radius * 0.3, 4,
-                    f.x, f.y, f.radius
-                );
-                bgGrad.addColorStop(0, f.secondaryColor);
-                bgGrad.addColorStop(1, shade(f.color, 0.55));
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(f.x - f.radius, f.y - f.radius, f.radius * 2, f.radius * 2);
-
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-                ctx.font = `800 ${Math.round(f.radius * 1.3)}px "Space Grotesk", sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(f.name[0], f.x, f.y);
-            }
-
-            if (f.flashTimer > 0) {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-                ctx.fillRect(f.x - f.radius, f.y - f.radius, f.radius * 2, f.radius * 2);
-            }
-
+            ctx.ellipse(f.x, f.y + r * (0.9 + (f.scale - 1)), r * 0.9, r * 0.32, 0, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
 
+            ctx.save();
+            ctx.globalAlpha = f.ghostA;
+            ctx.translate(f.x, f.y - (f.scale - 1) * r * 0.9);
+            ctx.scale(f.scale, f.scale);
+
+            glow(ctx, 0, 0, r * (1.75 + 0.08 * Math.sin(time * 4)), f.color, 0.5);
+
+            // potret
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-            ctx.strokeStyle = f.flashTimer > 0 ? '#ffffff' : f.color;
-            ctx.shadowColor = f.glowColor;
-            ctx.shadowBlur = 14;
-            ctx.lineWidth = 3;
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.clip();
+            const asset = assets.images[f.id];
+            if (asset && asset.loaded && asset.img.complete && asset.img.naturalWidth > 0) {
+                const w = asset.img.naturalWidth, h = asset.img.naturalHeight, m = Math.min(w, h);
+                ctx.drawImage(asset.img, (w - m) / 2, (h - m) / 2, m, m, -r, -r, r * 2, r * 2);
+            } else {
+                const bg = ctx.createRadialGradient(-r * 0.35, -r * 0.4, 2, 0, 0, r * 1.15);
+                bg.addColorStop(0, f.secondaryColor);
+                bg.addColorStop(0.55, f.color);
+                bg.addColorStop(1, shade(f.color, 0.65));
+                ctx.fillStyle = bg;
+                ctx.fillRect(-r, -r, r * 2, r * 2);
+                // lambang tipe + inisial (diganti foto kalau filenya sudah ada)
+                if (look.p !== 'smoke' && look.p !== 'spark') {
+                    ctx.globalAlpha *= 0.28;
+                    shape(ctx, look.p, 0, 0, r * 0.52, '#ffffff', look.p === 'leaf' || look.p === 'feather' ? -0.7 : 0);
+                    ctx.globalAlpha = f.ghostA;
+                }
+                ctx.font = `800 ${Math.round(r * 0.95)}px "Space Grotesk", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(f.name[0], 0, 1);
+            }
+            // bayangan tepi supaya terlihat seperti bola kaca
+            const rim = ctx.createRadialGradient(0, 0, r * 0.65, 0, 0, r);
+            rim.addColorStop(0, 'rgba(0,0,0,0)');
+            rim.addColorStop(1, 'rgba(8,12,24,0.5)');
+            ctx.fillStyle = rim;
+            ctx.fillRect(-r, -r, r * 2, r * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = r * 0.09;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.8, Math.PI * 1.08, Math.PI * 1.42);
             ctx.stroke();
+            if (f.flashTimer > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+                ctx.fillRect(-r, -r, r * 2, r * 2);
+            }
+            ctx.restore();
 
-            ctx.shadowBlur = 0;
-            ctx.font = `800 ${Math.round(f.radius * 0.54)}px "Space Grotesk", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            const textY = asset && asset.loaded ? f.y + f.radius * 0.36 : f.y;
+            // bingkai dua warna tipe
             ctx.lineWidth = 3.5;
-            ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
-            ctx.strokeText(f.hp, f.x, textY);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(f.hp, f.x, textY);
-
-            if (f.stunTimer > 0) {
-                ctx.font = `700 10px "Plus Jakarta Sans", sans-serif`;
-                ctx.fillStyle = '#fef08a';
-                ctx.fillText('STUN', f.x, f.y - f.radius - 11);
+            ctx.strokeStyle = f.flashTimer > 0 ? '#ffffff' : f.color;
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+            if (f.types[1]) {
+                ctx.strokeStyle = second;
+                ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
             }
 
+            // cincin energi jurus
+            const charge = Math.min(100, f.charge) / 100;
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.beginPath(); ctx.arc(0, 0, r + 6, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = charge > 0.8 && Math.sin(time * 18) > 0 ? '#ffffff' : f.secondaryColor;
+            ctx.beginPath(); ctx.arc(0, 0, r + 6, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2); ctx.stroke();
+
+            // pil HP
+            const pw = r * 1.25, ph = r * 0.55, py = r * 0.68;
+            ctx.fillStyle = 'rgba(8, 12, 20, 0.88)';
+            ctx.strokeStyle = f.color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(-pw / 2, py, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+            ctx.font = `800 ${Math.round(r * 0.42)}px "Space Grotesk", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(f.hp, 0, py + ph / 2 + 1);
+
+            // bintang berputar saat stun
+            if (f.stunTimer > 0.08) {
+                for (let i = 0; i < 3; i++) {
+                    const a = time * 7 + i * Math.PI * 2 / 3;
+                    shape(ctx, 'star5', Math.cos(a) * r * 0.75, -r - 8 + Math.sin(a) * r * 0.2, 3.5, '#fde047', a);
+                }
+            }
             ctx.restore();
         }
 
