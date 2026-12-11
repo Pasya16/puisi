@@ -111,8 +111,8 @@ header.site-header {
   top: calc(100% + 16px);
   right: -12px;
   width: 500px;
-  max-height: calc(100vh - 110px); /* Batas tinggi agar muat di layar laptop */
-  overflow-y: auto; /* Bisa di-scroll halus di dalam panel */
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
   overscroll-behavior: contain;
   background: rgba(250, 252, 255, 0.96);
   backdrop-filter: blur(20px);
@@ -127,7 +127,6 @@ header.site-header {
   transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Custom Scrollbar Tipis untuk Panel Semesta */
 .universe-panel::-webkit-scrollbar {
   width: 5px;
 }
@@ -209,7 +208,6 @@ header.site-header {
 }
 
 /* ─── RESPONSIVE MOBILE (HP) ─────────────────── */
-/* ─── RESPONSIVE MOBILE (HP) ─────────────────── */
 @media (max-width: 768px) {
   header.site-header {
     padding: 0 14px;
@@ -236,7 +234,7 @@ header.site-header {
     padding-top: 14px;
     margin-top: 12px;
     border-top: 1px solid rgba(122, 155, 191, 0.22);
-    max-height: calc(100vh - 85px);
+    max-height: calc(100dvh - 95px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -263,15 +261,15 @@ header.site-header {
     color: #5279a4;
   }
 
-  /* Panel Semesta di HP: dibuat scroll internal yang mulus */
   .universe-panel {
     display: none;
     position: static;
     width: 100%;
-    max-height: 52vh; /* Batasi tinggi panel agar jari bebas scroll sampai paling bawah */
+    max-height: 46dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    touch-action: pan-y;
     opacity: 1;
     visibility: visible;
     transform: none;
@@ -280,8 +278,8 @@ header.site-header {
     border: 1px solid rgba(122, 155, 191, 0.22);
     border-radius: 14px;
     margin-top: 6px;
-    margin-bottom: 8px;
-    padding: 12px 12px 20px 12px; /* Padding bawah ekstra agar item terakhir tidak mepet */
+    margin-bottom: 12px;
+    padding: 12px 12px 24px 12px;
   }
 
   .has-dropdown.open .universe-panel {

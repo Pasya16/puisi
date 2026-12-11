@@ -119,6 +119,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const isOpen = navMenu.classList.toggle("mobile-open");
     mobileToggle.setAttribute("aria-expanded", isOpen);
     mobileToggle.textContent = isOpen ? "Tutup" : "Menu";
+    document.body.style.overflow = isOpen ? "hidden" : "";
+
     if (!isOpen) {
       universeDropdown.classList.remove("open");
       universeBtn.setAttribute("aria-expanded", "false");
@@ -135,6 +137,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!universeDropdown.contains(e.target)) {
       universeDropdown.classList.remove("open");
       universeBtn.setAttribute("aria-expanded", "false");
+    }
+    if (!navPill.contains(e.target) && navMenu.classList.contains("mobile-open")) {
+      navMenu.classList.remove("mobile-open");
+      mobileToggle.setAttribute("aria-expanded", "false");
+      mobileToggle.textContent = "Menu";
+      document.body.style.overflow = "";
     }
   });
 });
