@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="icon" type="image/png" href="picture/logo.png"
+    <link rel="icon" type="image/png" href="picture/logo.png">
     <title>My Playlist — Vinyl</title>
 
     <style>
@@ -429,7 +429,7 @@
             transition: max-height .65s cubic-bezier(.2, .8, .2, 1)
         }
 
-        .crate-row.open .bin {
+        .crate-row.open > .bin {
             max-height: 4000px;
         }
 
@@ -533,9 +533,9 @@
             transition: opacity .4s ease, transform .4s cubic-bezier(.34, 1.45, .55, 1)
         }
 
-        .crate-row.open .record-card,
-        .sub-crate-row.open .record-card,
-        .loose-tag+.bin .record-card {
+        .crate-row.open > .bin > .bin-inner > .record-card,
+        .sub-crate-row.open > .bin > .bin-inner > .record-card,
+        .loose-tag + .bin .record-card {
             opacity: 1;
             transform: translateY(0);
         }
