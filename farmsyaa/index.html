@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Farmsyaa — Cozy Meadow Ranch</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2387ceeb' stroke='%234a2e1b' stroke-width='6'/><path d='M10 68 Q50 52 90 68 L90 92 L10 92 Z' fill='%235cb85c'/><polygon points='50,24 26,44 74,44' fill='%23d9534f' stroke='%234a2e1b' stroke-width='4'/><rect x='32' y='44' width='36' height='26' fill='%23e74c3c' stroke='%234a2e1b' stroke-width='4'/></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-viewport">
+    <!-- Kanvas Dunia Peternakan Fullscreen -->
+    <canvas id="farmCanvas"></canvas>
+
+    <!-- HUD Atas: Profil Kebun, Koin, Cuaca & Tema -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="badge-level">
+          <span class="lvl-num" id="levelDisplay">1</span>
+          <div class="lvl-meta">
+            <strong>Farmsyaa</strong>
+            <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+        </div>
+
+        <div class="badge-pill coin-pill">
+          <span class="coin-icon">●</span>
+          <strong id="coinDisplay">150</strong>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="badge-pill weather-pill" id="weatherBadge">Cerah</div>
+        <select id="themeSelect" class="hud-select" aria-label="Suasana Langit">
+          <option value="day">Pagi Cerah</option>
+          <option value="sunset">Senja Hangat</option>
+          <option value="pastel">Pastel Dream</option>
+        </select>
+        <button type="button" class="hud-btn" id="soundBtn" title="Suara">SFX: ON</button>
+      </div>
+    </header>
+
+    <!-- Petunjuk Singkat Melayang -->
+    <div class="floating-tip" id="floatingTip">Klik atau geser jari di petak tanah untuk menanam!</div>
+
+    <!-- HUD Bawah: Dock Alat, Bibit & Toko Ternak -->
+    <footer class="hud-dock">
+      <div class="dock-tabs">
+        <button type="button" class="dock-tab active" data-tab="tools">Alat & Bibit</button>
+        <button type="button" class="dock-tab" data-tab="animals">Kandang Ternak</button>
+        <button type="button" class="dock-tab danger" id="resetBtn">Reset</button>
+      </div>
+      <div class="dock-items" id="dockItems"></div>
+    </footer>
+  </div>
+
+  <script src="js/farmData.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

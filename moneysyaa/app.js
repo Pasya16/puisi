@@ -110,8 +110,8 @@ function renderDonut() {
     const b = Math.max(bni, 0);
     centerLabel = 'Total aset';
     centerVal = g + b;
-    if (g > 0) slices.push({ name: 'GoPay', value: g, color: '#0E9F6E' });
-    if (b > 0) slices.push({ name: 'Tabungan BNI', value: b, color: '#3E6AE1' });
+    if (g > 0) slices.push({ name: 'GoPay', value: g, color: '#10B981', grad: ['#6EE7B7', '#059669'] });
+    if (b > 0) slices.push({ name: 'Tabungan BNI', value: b, color: '#3E6AE1', grad: ['#93C5FD', '#2563EB'] });
   } else if (chartMode === 'arus') {
     let totalIn = 0;
     let totalOut = 0;
@@ -122,10 +122,16 @@ function renderDonut() {
     });
     centerLabel = 'Arus kas';
     centerVal = totalIn + totalOut;
-    if (totalIn > 0) slices.push({ name: 'Pemasukan', value: totalIn, color: '#0E9F6E' });
-    if (totalOut > 0) slices.push({ name: 'Pengeluaran', value: totalOut, color: '#E5484D' });
+    if (totalIn > 0) slices.push({ name: 'Pemasukan', value: totalIn, color: '#0E9F6E', grad: ['#6EE7B7', '#059669'] });
+    if (totalOut > 0) slices.push({ name: 'Pengeluaran', value: totalOut, color: '#E5484D', grad: ['#FDA4AF', '#E11D48'] });
   } else if (chartMode === 'metode') {
-    const palette = ['#3E6AE1', '#0E9F6E', '#E0A83E', '#7C5DFA', '#E5484D'];
+    const palette = [
+      { color: '#3E6AE1', grad: ['#93C5FD', '#2563EB'] },
+      { color: '#10B981', grad: ['#6EE7B7', '#059669'] },
+      { color: '#E0A83E', grad: ['#FDE68A', '#D97706'] },
+      { color: '#7C5DFA', grad: ['#C4B5FD', '#6D28D9'] },
+      { color: '#E5484D', grad: ['#FDA4AF', '#E11D48'] }
+    ];
     const map = {};
     let totalOut = 0;
     transactions.forEach((t) => {
@@ -143,7 +149,8 @@ function renderDonut() {
       .map(([name, value], idx) => ({
         name,
         value,
-        color: palette[idx % palette.length]
+        color: palette[idx % palette.length].color,
+        grad: palette[idx % palette.length].grad
       }));
   }
 
@@ -158,22 +165,24 @@ function renderDonut() {
     return;
   }
 
+  // Susun gradasi melingkar di setiap irisan segmen
   let currentDeg = 0;
   const stops = slices.map((s) => {
     const deg = (s.value / total) * 360;
     const start = currentDeg.toFixed(2);
+    const mid = (currentDeg + deg * 0.5).toFixed(2);
     currentDeg += deg;
     const end = currentDeg.toFixed(2);
-    return `${s.color} ${start}deg ${end}deg`;
+    return `${s.grad[0]} ${start}deg, ${s.grad[1]} ${mid}deg ${end}deg`;
   });
-  ring.style.backgroundImage = `conic-gradient(${stops.join(', ')})`;
+  ring.style.backgroundImage = `conic-gradient(from -90deg, ${stops.join(', ')})`;
 
   legendEl.innerHTML = slices.map((s) => {
     const pct = Math.round((s.value / total) * 100);
     return `
       <div class="donut-row">
         <div class="donut-name">
-          <i class="dot" style="background:${s.color}"></i>
+          <i class="dot" style="background:linear-gradient(135deg, ${s.grad[0]}, ${s.grad[1]})"></i>
           <span>${esc(s.name)}</span>
         </div>
         <div class="donut-num">

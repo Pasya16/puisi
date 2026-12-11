@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  background: #7ec850;
+}
+
+.game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+}
+
+#farmCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* ─── HUD ATAS (ALA GAME MOBILE) ─────────────── */
+.hud-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.badge-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fffbeb;
+  border: 3px solid #78350f;
+  border-radius: 18px;
+  padding: 6px 14px 6px 8px;
+  box-shadow: 0 4px 0 #78350f;
+}
+
+.lvl-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: #38bdf8;
+  border: 2px solid #0369a1;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.lvl-meta strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #451a03;
+  line-height: 1.1;
+}
+
+.xp-bar {
+  width: 74px;
+  height: 7px;
+  background: #fde68a;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 3px;
+  border: 1px solid #b45309;
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0%;
+  background: #22c55e;
+  transition: width 0.3s ease;
+}
+
+.badge-pill, .hud-select, .hud-btn {
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #451a03;
+  background: #fffbeb;
+  border: 3px solid #78350f;
+  border-radius: 16px;
+  padding: 8px 14px;
+  box-shadow: 0 4px 0 #78350f;
+}
+
+.coin-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fef3c7;
+}
+
+.coin-icon {
+  color: #f59e0b;
+  font-size: 1rem;
+  text-shadow: 0 1px 0 #92400e;
+}
+
+.weather-pill {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #0369a1;
+  box-shadow: 0 4px 0 #0369a1;
+}
+
+.hud-select, .hud-btn {
+  cursor: pointer;
+}
+
+.hud-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #78350f;
+}
+
+/* ─── FLOATING TIP ───────────────────────────── */
+.floating-tip {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(69, 26, 3, 0.82);
+  color: #fffbeb;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 99px;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 9;
+}
+
+/* ─── HUD DOCK BAWAH ─────────────────────────── */
+.hud-dock {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 24px));
+  background: #fef3c7;
+  border: 3px solid #78350f;
+  border-radius: 24px;
+  padding: 10px 14px 12px;
+  box-shadow: 0 6px 0 #78350f, 0 12px 28px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+}
+
+.dock-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.dock-tab {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: rgba(120, 53, 15, 0.1);
+  color: #78350f;
+  cursor: pointer;
+}
+
+.dock-tab.active {
+  background: #78350f;
+  color: #fffbeb;
+}
+
+.dock-tab.danger {
+  margin-left: auto;
+  color: #b91c1c;
+}
+
+.dock-items {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.dock-items::-webkit-scrollbar {
+  display: none;
+}
+
+.slot-btn {
+  flex: none;
+  min-width: 96px;
+  background: #fffbeb;
+  border: 2.5px solid #b45309;
+  border-radius: 16px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.slot-btn:hover {
+  transform: translateY(-2px);
+}
+
+.slot-btn.active {
+  background: #dcfce7;
+  border-color: #15803d;
+  box-shadow: 0 3px 0 #15803d;
+}
+
+.slot-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.slot-btn strong {
+  font-size: 0.78rem;
+  color: #451a03;
+}
+
+.slot-btn small {
+  font-size: 0.68rem;
+  color: #92400e;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .floating-tip {
+    top: 112px;
+    font-size: 0.72rem;
+  }
+}
