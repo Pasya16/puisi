@@ -47,7 +47,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 }
 .pill:active { transform: scale(0.97); }
 
-/* Hero balance */
+/* Hero balance (100% asli) */
 .hero {
   position: relative; overflow: hidden; color: #fff;
   border-radius: 28px; padding: 24px 22px 22px;
@@ -67,7 +67,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .wallets strong { display: block; margin-top: 2px; font-size: 1.05rem; font-weight: 700; }
 
 /* Quick actions */
-.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 16px; }
 .act {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   min-height: 88px; padding: 14px 6px; border-radius: 20px; background: #fff;
@@ -78,6 +78,109 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .ic-pemasukan { background: #DFF5EC; color: var(--in); }
 .ic-pengeluaran { background: #FDE7E8; color: var(--out); }
 .ic-tabung, .ic-tarik { background: #E4ECFD; color: var(--save); }
+
+/* Summary / Donut Chart (Selaras dengan .history) */
+.summary-card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 20px 18px 22px;
+  margin-bottom: 18px;
+}
+.summary-card h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.donut-box {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+.donut {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #EEF2F8;
+}
+.donut-hole {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+}
+.donut-sub {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.15;
+}
+.donut-val {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 2px;
+  max-width: 68px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.donut-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.donut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #F0F3F8;
+}
+.donut-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.donut-row:first-child { padding-top: 0; }
+.donut-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.donut-name span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.donut-num {
+  text-align: right;
+  flex: none;
+}
+.donut-num strong {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.donut-num small {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.donut-empty {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
 
 /* History */
 .history { background: #fff; border-radius: 28px; padding: 20px 16px 8px; }
@@ -158,6 +261,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   .app { max-width: 1040px; padding: 32px 24px 48px; }
   .layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
   .side { position: sticky; top: 24px; }
+  .summary-card { margin-bottom: 0; padding: 22px 20px; }
   .fab { display: none; }
   .history { padding: 24px 24px 12px; }
   .sheet-wrap { align-items: center; }

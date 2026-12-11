@@ -19,6 +19,7 @@ const elTotal = $('saldo-total');
 let tipe = 'pengeluaran';
 let akun = 'gopay';
 let filter = 'semua';
+let chartMode = 'aset';
 
 const MODE = {
   pemasukan: { hint: 'Menambah saldo akun yang dipilih', label: 'Sumber pemasukan', ph: 'Contoh: Uang saku, transfer teman', icon: 'in', sign: '+', fallback: 'Pemasukan' },
@@ -32,6 +33,13 @@ const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
 
 function formatRupiah(number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Math.round(number));
+}
+
+function formatRingkas(number) {
+  const n = Math.round(number);
+  if (n >= 1_000_000) return 'Rp' + (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'jt';
+  if (n >= 1_000) return 'Rp' + Math.round(n / 1_000) + 'rb';
+  return 'Rp' + n;
 }
 
 // Titik ribuan otomatis saat ngetik nominal
@@ -88,6 +96,96 @@ function getBalances() {
   return b;
 }
 
+// Render Donut Chart
+function renderDonut() {
+  const ring = $('donut-ring');
+  const subEl = $('donut-sub');
+  const valEl = $('donut-val');
+  const legendEl = $('donut-legend');
+
+  let slices = [];
+  let centerLabel = '';
+  let centerVal = 0;
+
+  if (chartMode === 'aset') {
+    const { gopay, bni } = getBalances();
+    const g = Math.max(gopay, 0);
+    const b = Math.max(bni, 0);
+    centerLabel = 'Total aset';
+    centerVal = g + b;
+    if (g > 0) slices.push({ name: 'GoPay', value: g, color: '#0E9F6E' });
+    if (b > 0) slices.push({ name: 'Tabungan BNI', value: b, color: '#3E6AE1' });
+  } else if (chartMode === 'arus') {
+    let totalIn = 0;
+    let totalOut = 0;
+    transactions.forEach((t) => {
+      const n = Math.round(parseFloat(t.nominal) || 0);
+      if (t.tipe === 'pemasukan') totalIn += n;
+      else if (t.tipe === 'pengeluaran') totalOut += n;
+    });
+    centerLabel = 'Arus kas';
+    centerVal = totalIn + totalOut;
+    if (totalIn > 0) slices.push({ name: 'Pemasukan', value: totalIn, color: '#0E9F6E' });
+    if (totalOut > 0) slices.push({ name: 'Pengeluaran', value: totalOut, color: '#E5484D' });
+  } else if (chartMode === 'metode') {
+    const palette = ['#3E6AE1', '#0E9F6E', '#E0A83E', '#7C5DFA', '#E5484D'];
+    const map = {};
+    let totalOut = 0;
+    transactions.forEach((t) => {
+      if (t.tipe === 'pengeluaran') {
+        const n = Math.round(parseFloat(t.nominal) || 0);
+        const key = (t.tujuan || 'Lainnya').split(' (')[0];
+        map[key] = (map[key] || 0) + n;
+        totalOut += n;
+      }
+    });
+    centerLabel = 'Total keluar';
+    centerVal = totalOut;
+    slices = Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, value], idx) => ({
+        name,
+        value,
+        color: palette[idx % palette.length]
+      }));
+  }
+
+  subEl.textContent = centerLabel;
+  valEl.textContent = formatRingkas(centerVal);
+
+  const total = slices.reduce((acc, s) => acc + s.value, 0);
+  if (!total) {
+    ring.style.background = '#EEF2F8';
+    legendEl.innerHTML = `<p class="donut-empty">Belum ada data transaksi.</p>`;
+    return;
+  }
+
+  let currentDeg = 0;
+  const stops = slices.map((s) => {
+    const deg = (s.value / total) * 360;
+    const start = currentDeg.toFixed(2);
+    currentDeg += deg;
+    const end = currentDeg.toFixed(2);
+    return `${s.color} ${start}deg ${end}deg`;
+  });
+  ring.style.background = `conic-gradient(${stops.join(', ')})`;
+
+  legendEl.innerHTML = slices.map((s) => {
+    const pct = Math.round((s.value / total) * 100);
+    return `
+      <div class="donut-row">
+        <div class="donut-name">
+          <i class="dot" style="background:${s.color}"></i>
+          <span>${esc(s.name)}</span>
+        </div>
+        <div class="donut-num">
+          <strong>${pct}%</strong>
+          <small>${formatRingkas(s.value)}</small>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 // Saldo + simpan ke localStorage
 function updateDashboard() {
   const { gopay, bni } = getBalances();
@@ -102,6 +200,7 @@ function updateDashboard() {
   $('bar-gopay').style.width = sum ? (g / sum) * 100 + '%' : '0';
   $('bar-bni').style.width = sum ? (b / sum) * 100 + '%' : '0';
 
+  renderDonut();
   renderList();
   localStorage.setItem('my_finance_data', JSON.stringify(transactions));
 }
@@ -146,10 +245,8 @@ form.addEventListener('submit', (e) => {
     return;
   }
 
-  // Transfer dari BNI dicatat sebagai "tarik", dari GoPay sebagai "tabung"
   const jenis = tipe === 'tabung' && akun === 'bni' ? 'tarik' : tipe;
 
-  // Pengeluaran / transfer tidak boleh melebihi saldo sumbernya
   if (jenis !== 'pemasukan') {
     const saldo = getBalances()[akun];
     if (nominal > saldo) {
@@ -184,6 +281,13 @@ document.addEventListener('click', (e) => {
   const ak = e.target.closest('[data-akun]');
   if (ak) { akun = ak.dataset.akun; return refreshAkun(); }
 
+  const cTab = e.target.closest('[data-chart]');
+  if (cTab) {
+    chartMode = cTab.dataset.chart;
+    document.querySelectorAll('[data-chart]').forEach((b) => b.classList.toggle('on', b === cTab));
+    return renderDonut();
+  }
+
   const chip = e.target.closest('[data-filter]');
   if (chip) {
     filter = chip.dataset.filter;
@@ -215,20 +319,18 @@ btnPdf.addEventListener('click', () => {
   const pageH = doc.internal.pageSize.getHeight();
   const margin = 14;
 
-  // Palet warna senada UI Moneysyaa
   const C = {
-    navy: [18, 35, 61],        // #12233D
-    navyLight: [27, 58, 99],   // #1B3A63
-    blue: [62, 106, 225],      // #3E6AE1
-    zebra: [247, 249, 252],    // #F7F9FC
-    line: [228, 233, 242],     // #E4E9F2
-    ink: [14, 26, 43],         // #0E1A2B
-    muted: [107, 119, 140],    // #6B778C
-    in: [14, 159, 110],        // #0E9F6E
-    out: [229, 72, 77]         // #E5484D
+    navy: [18, 35, 61],
+    navyLight: [27, 58, 99],
+    blue: [62, 106, 225],
+    zebra: [247, 249, 252],
+    line: [228, 233, 242],
+    ink: [14, 26, 43],
+    muted: [107, 119, 140],
+    in: [14, 159, 110],
+    out: [229, 72, 77]
   };
 
-  // 1. Header Banner Biru Navy
   doc.setFillColor(...C.navy);
   doc.rect(0, 0, pageW, 34, 'F');
   doc.setFillColor(...C.blue);
@@ -253,7 +355,6 @@ btnPdf.addEventListener('click', () => {
   doc.text(`Dicetak: ${tglCetak}`, pageW - margin, 15, { align: 'right' });
   doc.text(`Total ${transactions.length} transaksi`, pageW - margin, 22, { align: 'right' });
 
-  // 2. Kartu Ringkasan Saldo (3 Kolom)
   const { gopay, bni } = getBalances();
   const cards = [
     { label: 'TOTAL ASET', val: formatRupiah(gopay + bni), accent: C.navy },
@@ -273,7 +374,6 @@ btnPdf.addEventListener('click', () => {
     doc.setLineWidth(0.3);
     doc.roundedRect(x, cardY, cardW, cardH, 2.5, 2.5, 'FD');
 
-    // Garis aksen kiri
     doc.setFillColor(...c.accent);
     doc.roundedRect(x, cardY, 1.8, cardH, 1, 1, 'F');
 
@@ -287,7 +387,6 @@ btnPdf.addEventListener('click', () => {
     doc.text(c.val, x + 5, cardY + 15);
   });
 
-  // 3. Tabel Transaksi
   const labelTipe = {
     pemasukan: 'Pemasukan',
     pengeluaran: 'Pengeluaran',

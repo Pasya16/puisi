@@ -59,6 +59,24 @@
             <span class="ic ic-tabung"><svg class="i"><use href="#i-save"/></svg></span>Transfer
           </button>
         </div>
+
+        <div class="summary-card">
+          <h2>Ringkasan</h2>
+          <div class="chips">
+            <button type="button" class="chip on" data-chart="aset">Aset</button>
+            <button type="button" class="chip" data-chart="arus">Arus kas</button>
+            <button type="button" class="chip" data-chart="metode">Pengeluaran</button>
+          </div>
+          <div class="donut-box">
+            <div class="donut" id="donut-ring">
+              <div class="donut-hole">
+                <span class="donut-sub" id="donut-sub">Total aset</span>
+                <strong class="donut-val" id="donut-val">Rp 0</strong>
+              </div>
+            </div>
+            <div class="donut-list" id="donut-legend"></div>
+          </div>
+        </div>
       </section>
 
       <section class="history">
