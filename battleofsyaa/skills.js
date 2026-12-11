@@ -275,16 +275,20 @@ function offLine(f, t, ang) {
   const dx = t.x - f.x, dy = t.y - f.y;
   return { along: dx * Math.cos(ang) + dy * Math.sin(ang), off: Math.abs(-Math.sin(ang) * dx + Math.cos(ang) * dy) };
 }
+const foes = (f) => fighters.filter(e => e.team !== f.team && e.hp > 0);
 function hit(f, t, dmg, o = {}) {
+  if (t.hp <= 0) return;
+  // serangan area: musuh lain yang berdekatan ikut kena (dipakai di 2 vs 2)
+  if (o.area) foes(f).filter(e => e !== t && gap(e, t) < o.area + e.radius).forEach(e => hit(f, e, Math.max(1, Math.round(dmg * 0.6)), { stun: o.stun }));
   const blocked = t.shieldT > 0;
-  applyDamage(t, dmg, o.color || f.color, o.label || '');
+  applyDamage(t, dmg, o.color || f.color, o.label || '', f);
   if (blocked) return;
   if (o.stun) t.stunTimer = Math.max(t.stunTimer, o.stun);
   if (o.push !== undefined) { const sp = Math.hypot(t.vx, t.vy); t.vx = Math.cos(o.push) * sp; t.vy = Math.sin(o.push) * sp; }
   if (o.shake) triggerShake(o.shake, 0.2);
 }
 const heal = (f, n) => {
-  if (gameState !== 'RUNNING') return;
+  if (gameState !== 'RUNNING' || f.hp <= 0) return;
   f.hp = Math.min(f.maxHp, f.hp + n);
   announce(f, `+${n} HP`);
   burst(f.x, f.y, 8, { kind: 'star', colors: ['#bbf7d0', '#4ade80'], speed: [20, 70], size: [2, 4], g: -120, add: true });
@@ -310,7 +314,7 @@ function missile(f, t, o) {
       m.trail.push({ x: m.x, y: m.y }); if (m.trail.length > (o.trail || 10)) m.trail.shift();
       if (o.tick) o.tick(m, dt);
       const R = (o.r || 10) * unit();
-      if (gap(m, t) < R + t.radius) { m.dead = true; o.onHit(m); }
+      if (t.hp > 0 && gap(m, t) < R + t.radius) { m.dead = true; o.onHit(m); }
       else if (m.x < 0 || m.x > logicalSize || m.y < 0 || m.y > logicalSize) {
         if ((o.bounces || 0) > 0) { o.bounces--; if (m.x < 0 || m.x > logicalSize) m.vx *= -1; else m.vy *= -1; m.x = clamp(m.x, 0, logicalSize); m.y = clamp(m.y, 0, logicalSize); }
         else { m.dead = true; if (o.onWall) o.onWall(m); }
@@ -595,7 +599,7 @@ window.SKILLS = {
         let d = Math.atan2(t.y - oy, t.x - ox) - ang; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
         if (!done && d < cone && r >= Math.hypot(t.x - ox, t.y - oy) - t.radius) {
           done = true;
-          hit(f, t, skillDmg(f, s.damage || [8, 10]), { label: big(s), stun: 0.3, push: ang, shake: 8 });
+          hit(f, t, skillDmg(f, s.damage || [8, 10]), { label: big(s), stun: 0.3, push: ang, area: 150 * u, shake: 8 });
           burst(t.x, t.y, 12, { kind: 'star5', colors: ['#fde68a', '#ffffff'], speed: [70, 200], size: [3, 5] });
         }
       },
@@ -647,7 +651,7 @@ window.SKILLS = {
           x: moon.x, y: moon.y, angle: aim(moon, t), speed: 1.05, homing: 3.5, r: 28, trail: 14,
           tick: (m) => burst(m.x, m.y, 1, { kind: 'heart', colors: ['#f9a8d4', '#fbcfe8'], speed: [20, 80], size: [3, 5], vr: 1 }),
           onHit: (m) => {
-            hit(f, t, skillDmg(f, s.damage || [10, 13]), { label: big(s), stun: 0.35, shake: 10 });
+            hit(f, t, skillDmg(f, s.damage || [10, 13]), { label: big(s), stun: 0.35, area: 90 * u, shake: 10 });
             flash('#fbcfe8', 0.55, 0.28);
             ring(m.x, m.y, '#f9a8d4', 130 * u, 0.55, 16); ring(m.x, m.y, '#ffffff', 80 * u, 0.35, 7);
             burst(m.x, m.y, 30, { kind: 'petal', colors: ['#f9a8d4', '#fbcfe8', '#ffffff'], speed: [80, 300], size: [4, 8], drag: 2.2, g: 70, life: [0.6, 1.2] });
@@ -754,7 +758,7 @@ window.SKILLS = {
       },
       at: [[freeze, () => {
         frozen = true;
-        hit(f, t, skillDmg(f, s.damage || [8, 10]), { label: big(s), stun: 0.8, shake: 8 });
+        hit(f, t, skillDmg(f, s.damage || [8, 10]), { label: big(s), stun: 0.8, area: 120 * u, shake: 8 });
         flash('#cffafe', 0.45, 0.25);
       }], [dur - 0.12, () => {
         burst(t.x, t.y, 24, { kind: 'shard', colors: ['#cffafe', '#67e8f9', '#ffffff'], face: true, speed: [90, 310], size: [3, 7], g: 260 });
@@ -790,7 +794,7 @@ window.SKILLS = {
         if (el < 0.28) { const a = rand(0, TAU), d = 80 * u; emit({ x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d, vx: -Math.cos(a) * d * 3.5, vy: -Math.sin(a) * d * 3.5, kind: 'glow', color: '#6366f1', size: 3 * u, life: 0.26, add: true }); }
         if (!done && r >= Math.hypot(t.x - ox, t.y - oy) - t.radius * 0.5) {
           done = true;
-          hit(f, t, skillDmg(f, s.damage || [8, 11]), { label: big(s), stun: 0.3, push: Math.atan2(t.y - oy, t.x - ox), shake: 9 });
+          hit(f, t, skillDmg(f, s.damage || [8, 11]), { label: big(s), stun: 0.3, area: 400 * u, push: Math.atan2(t.y - oy, t.x - ox), shake: 9 });
           burst(t.x, t.y, 20, { kind: 'ring', colors: ['#facc15', '#818cf8'], speed: [60, 220], size: [3, 7], add: true });
         }
       },
@@ -997,7 +1001,7 @@ window.SKILLS = {
       },
       at: [[pull, () => {
         boom = true;
-        if (Math.hypot(t.x - x, t.y - y) < 125 * u) hit(f, t, skillDmg(f, [13, 16]), { label: big(s), stun: 0.35, push: rand(0, TAU), shake: 12 });
+        if (Math.hypot(t.x - x, t.y - y) < 125 * u) hit(f, t, skillDmg(f, [13, 16]), { label: big(s), stun: 0.35, area: 130 * u, push: rand(0, TAU), shake: 12 });
         flash('#fbcfe8', 0.65, 0.3);
         ring(x, y, '#f472b6', 220 * u, 0.55, 18); ring(x, y, '#c084fc', 150 * u, 0.45, 10);
         burst(x, y, 40, { kind: 'star', colors: ['#f9a8d4', '#e9d5ff', '#ffffff'], speed: [120, 400], size: [3, 7], drag: 1.5, add: true });
@@ -1086,7 +1090,7 @@ window.SKILLS = {
             burst(p.x, p.y, 14, { kind: 'dot', colors: ['#f97316', '#fde047', '#ef4444'], angle: -Math.PI / 2, spread: 0.65, speed: [220, 430], size: [2.5, 6], g: 720, life: [0.5, 0.9], add: true });
             emit({ x: p.x, y: p.y - 70 * u, vy: -50, kind: 'smoke', color: '#44403c', size: 12 * u, grow: 22, life: 0.9 });
             triggerShake(7, 0.18);
-            if (!struck && gap(t, p) < t.radius + 30 * u) { struck = true; hit(f, t, skillDmg(f, [9, 12]), { label: big(s), stun: 0.35 }); }
+            if (!struck && gap(t, p) < t.radius + 30 * u) { struck = true; hit(f, t, skillDmg(f, [9, 12]), { label: big(s), stun: 0.35, area: 90 * u }); }
           }
         });
       },
@@ -1413,7 +1417,7 @@ window.SKILLS = {
         const p = offLine(f, t, ang);
         if (!struck && el > charge + 0.07 && p.along > 0 && p.off < t.radius + 26 * u) {
           struck = true;
-          hit(f, t, skillDmg(f, [11, 14]), { label: big(s), stun: 0.45, push: ang, shake: 11 });
+          hit(f, t, skillDmg(f, [11, 14]), { label: big(s), stun: 0.45, area: 60 * u, push: ang, shake: 11 });
           burst(t.x, t.y, 24, { kind: 'star', colors: ['#fef08a', '#ffffff', '#bef264'], speed: [120, 340], size: [3, 7], add: true });
         }
       },
@@ -1533,7 +1537,7 @@ window.SKILLS = {
         for (let i = 0; i < 3; i++) { const y = rand(0, L); emit({ x: edge(y, el, 0), y, vx: dir * rand(40, 180), vy: rand(-90, 40), g: 220, kind: rnd(['dot', 'drop', 'bubble']), face: false, color: rnd(['#e0f2fe', '#a5f3fc']), size: rand(2, 4.5) * u, life: 0.45 }); }
         if (!struck && (front(el) - t.x) * dir > -t.radius * 0.5) {
           struck = true;
-          hit(f, t, skillDmg(f, [10, 13]), { label: big(s), stun: 0.5, push: dir > 0 ? 0 : Math.PI, shake: 11 });
+          hit(f, t, skillDmg(f, [10, 13]), { label: big(s), stun: 0.5, area: 400 * u, push: dir > 0 ? 0 : Math.PI, shake: 11 });
           burst(t.x, t.y, 24, { kind: 'drop', colors: ['#ffffff', '#67e8f9'], face: true, speed: [120, 340], size: [3, 6], g: 420 });
         }
         if (struck && (front(el) - t.x) * dir < 70 * u) t.x = keepIn(t.x + dir * L * 0.4 * dt, t.radius);
@@ -1780,7 +1784,7 @@ window.SKILLS = {
       },
       at: [[run, () => {
         erupted = true;
-        if (gap(t, to) < t.radius + 46 * u) hit(f, t, skillDmg(f, [11, 13]), { label: big(s), stun: 0.55, push: rand(0, TAU), shake: 12 });
+        if (gap(t, to) < t.radius + 46 * u) hit(f, t, skillDmg(f, [11, 13]), { label: big(s), stun: 0.55, area: 90 * u, push: rand(0, TAU), shake: 12 });
         else triggerShake(9, 0.25);
         flash('#fdba74', 0.35, 0.2);
         ring(to.x, to.y, '#f59e0b', 120 * u, 0.45, 14, 0.55);
@@ -1804,6 +1808,768 @@ window.SKILLS = {
           c.fillStyle = '#a16207'; polyPath(c, [[p.x - p.w, base], tip, [p.x, base + 4]]); c.fill();
           c.fillStyle = '#57300c'; polyPath(c, [[p.x, base + 4], tip, [p.x + p.w, base]]); c.fill();
           c.strokeStyle = '#fcd34d'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(p.x - p.w, base); c.lineTo(tip[0], tip[1]); c.stroke();
+        });
+      }
+    });
+  },
+
+  /* ================= 20 POKÉMON BARU ================= */
+
+  /* MEW — lawan dikurung gelembung kosmik, diangkat, lalu meletus */
+  cosmic_bubble(f, t, s) {
+    const u = unit(), pop = 1.25;
+    let caught = false;
+    shout(f, s); dim('#1c0b2e', 0.55, 1.75);
+    const b = { x: f.x, y: f.y };
+    fx(1.75, {
+      update(dt, el) {
+        const k = easeIn(el / 0.4);
+        if (el < 0.4) { b.x = lerp(f.x, t.x, k); b.y = lerp(f.y, t.y, k); return; }
+        if (el < pop) {
+          caught = true; b.x = t.x; b.y = t.y;
+          t.stunTimer = Math.max(t.stunTimer, 0.06);
+          t.scale = 1 + 0.18 * Math.sin((el - 0.4) / (pop - 0.4) * Math.PI);
+          if (Math.random() < 0.5) emit({ x: b.x + rand(-45, 45) * u, y: b.y + rand(-45, 45) * u, vy: -40, kind: 'star', color: rnd(['#f9a8d4', '#a5f3fc', '#fde68a']), size: 3 * u, life: 0.5, add: true });
+        }
+      },
+      end() { t.scale = 1; },
+      at: [[pop, () => {
+        t.scale = 1;
+        hit(f, t, skillDmg(f, s.damage || [11, 13]), { label: big(s), stun: 0.3, push: rand(0, TAU), shake: 10 });
+        flash('#fbcfe8', 0.45, 0.22);
+        ring(b.x, b.y, '#f9a8d4', 120 * u, 0.45, 11); ring(b.x, b.y, '#a5f3fc', 80 * u, 0.35, 7);
+        burst(b.x, b.y, 26, { kind: 'bubble', colors: ['#f9a8d4', '#a5f3fc', '#ddd6fe'], speed: [60, 280], size: [3, 9], drag: 2, g: -50, life: [0.6, 1.1] });
+        burst(b.x, b.y, 14, { kind: 'star', color: '#ffffff', speed: [100, 300], size: [3, 6], add: true });
+      }]],
+      draw(c, el) {
+        if (el > pop) return;
+        const R = (el < 0.4 ? 10 + 36 * el / 0.4 : 46 + Math.sin(el * 11) * 3) * u;
+        glow(c, b.x, b.y, R * 1.8, '#f472b6', 0.55);
+        c.lineWidth = 3;
+        ['#f9a8d4', '#a5f3fc', '#fde68a'].forEach((col, i) => { c.strokeStyle = col; c.beginPath(); c.arc(b.x, b.y, R - i * 2.5, el * 5 + i * 2, el * 5 + i * 2 + 4.2); c.stroke(); });
+        shape(c, 'bubble', b.x, b.y, R, '#fbcfe8');
+        if (caught) for (let i = 0; i < 3; i++) { const a = el * 6 + i * TAU / 3; shape(c, 'ring', b.x + Math.cos(a) * R * 1.35, b.y + Math.sin(a) * R * 0.5, 6 * u, '#f472b6'); }
+      }
+    });
+  },
+
+  /* GIRATINA — masuk celah dimensi lalu menyergap dari portal */
+  shadow_force(f, t, s) {
+    const u = unit(), out = 0.8, from = { x: f.x, y: f.y }, p = { x: t.x, y: t.y };
+    let a = 0;
+    shout(f, s); dim('#0d0112', 0.7, 1.5);
+    f.hold = out + 0.3; f.air = out + 0.2;
+    const portal = (c, x, y, R, el) => {
+      if (R <= 0) return;
+      glow(c, x, y, R * 2, '#7e22ce', 0.8);
+      c.fillStyle = '#05000a'; c.beginPath(); c.ellipse(x, y, R, R * 1.15, 0, 0, TAU); c.fill();
+      ['#dc2626', '#facc15', '#a855f7'].forEach((col, i) => { c.strokeStyle = col; c.lineWidth = 3 - i * 0.6; c.beginPath(); c.ellipse(x, y, R * (1 - i * 0.2), R * 1.15 * (1 - i * 0.2), 0, el * (6 + i * 2), el * (6 + i * 2) + 3.8); c.stroke(); });
+    };
+    fx(1.5, {
+      update(dt, el) {
+        if (el < out) {
+          f.ghostA = clamp(1 - el / 0.3, 0, 1);
+          if (el < out - 0.12) { p.x = t.x; p.y = t.y; a = aim(from, t) + Math.PI * 0.8; }
+        }
+      },
+      end() { f.ghostA = 1; },
+      at: [[out, () => {
+        f.ghostA = 1;
+        f.x = keepIn(p.x + Math.cos(a) * (f.radius + t.radius + 4), f.radius); f.y = keepIn(p.y + Math.sin(a) * (f.radius + t.radius + 4), f.radius);
+        if (gap(t, p) < t.radius + 55 * u) hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.45, push: a + Math.PI, shake: 11 });
+        flash('#d8b4fe', 0.4, 0.2);
+        ring(p.x, p.y, '#dc2626', 100 * u, 0.4, 11);
+        burst(p.x, p.y, 28, { kind: 'shard', colors: ['#a855f7', '#dc2626', '#facc15'], face: true, speed: [130, 400], size: [3, 7], add: true });
+      }]],
+      under(c, el) {
+        portal(c, from.x, from.y, 44 * u * fade(el, 0.65, 0.15, 0.2), el);
+        portal(c, p.x, p.y, 58 * u * fade(el - 0.4, 0.8, 0.2, 0.3), el);
+      },
+      draw(c, el) {
+        if (el < out - 0.2) return;
+        const q = el - out + 0.2;
+        c.globalAlpha = fade(q, 0.75, 0.05, 0.3);
+        for (let i = 0; i < 6; i++) {
+          const base = i * TAU / 6 + 0.4, L = 85 * u * easeOut(q / 0.2);
+          const pts = Array.from({ length: 12 }, (_, j) => { const v = j / 11, w = base + Math.sin(v * 5 + el * 12 + i) * 0.35; return { x: p.x + Math.cos(w) * L * v, y: p.y + Math.sin(w) * L * v }; });
+          ribbon(c, pts.slice().reverse(), 13 * u, '#1a0525');
+          const tip = pts[pts.length - 1];
+          shape(c, 'shard', tip.x, tip.y, 6 * u, i % 2 ? '#dc2626' : '#facc15', Math.atan2(tip.y - p.y, tip.x - p.x));
+        }
+      }
+    });
+  },
+
+  /* KYOGRE — hujan sinar biru berputar */
+  origin_pulse(f, t, s) {
+    const u = unit(), N = 9, dur = 1.9;
+    shout(f, s); dim('#01122e', 0.65, dur);
+    let n = 0;
+    const beams = Array.from({ length: N }, (_, i) => ({ at: 0.35 + i * 0.1, a: i * 2.4, d: i % 3 === 0 ? 0 : (30 + i * 6) * u, x: 0, y: 0, on: false }));
+    fx(dur, {
+      update(dt, el) {
+        beams.forEach((b, i) => {
+          if (!b.on) { b.x = keepIn(t.x + Math.cos(b.a) * b.d, 18); b.y = keepIn(t.y + Math.sin(b.a) * b.d, 18); }
+          if (!b.on && el >= b.at) {
+            b.on = true;
+            ring(b.x, b.y, '#7dd3fc', 42 * u, 0.3, 7, 0.55);
+            burst(b.x, b.y, 8, { kind: 'drop', colors: ['#e0f2fe', '#38bdf8'], face: true, angle: -Math.PI / 2, spread: 1.2, speed: [120, 320], size: [2, 4], g: 600 });
+            triggerShake(4, 0.12);
+            if (i % 3 === 0 && gap(t, b) < t.radius + 30 * u) { n++; hit(f, t, Math.max(2, Math.round(4 * f.power)), { label: n === 3 ? big(s) : '', stun: 0.15, area: 70 * u }); }
+          }
+        });
+      },
+      under(c, el) { beams.forEach(b => { if (el > b.at - 0.3 && el < b.at + 0.3) glow(c, b.x, b.y, 30 * u, '#0ea5e9', 0.9); }); },
+      draw(c, el) {
+        glow(c, f.x, f.y, f.radius * 2.6, '#38bdf8', 0.5 * fade(el, dur));
+        c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        beams.forEach(b => {
+          const q = el - b.at + 0.08;
+          if (q < 0 || q > 0.42) return;
+          const k = q < 0.08 ? q / 0.08 : 1, w = 20 * u * (1 - clamp((q - 0.08) / 0.34, 0, 1));
+          const sx = b.x - 60 * u, sy = -30, ex = lerp(sx, b.x, k), ey = lerp(sy, b.y, k);
+          [[1.8, '#1d4ed8'], [1, '#38bdf8'], [0.4, '#f0f9ff']].forEach(([m, col]) => { c.strokeStyle = col; c.lineWidth = w * m + 1; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke(); });
+        });
+      }
+    });
+  },
+
+  /* GROUDON — deretan bilah batu merah menembus tanah */
+  precipice_blades(f, t, s) {
+    const u = unit(), N = 8, dur = 1.5;
+    const a = aim(f, t), blades = [];
+    let struck = false;
+    shout(f, s); dim('#2b0703', 0.55, dur);
+    fx(dur, {
+      update(dt, el) {
+        const next = blades.length;
+        if (next < N && el >= 0.3 + next * 0.065) {
+          const q = (next + 1) / (N - 1), d = Math.max(60 * u, gap(f, t)) * q;
+          const dir = aim(f, t);
+          const p = { x: keepIn(f.x + Math.cos(dir) * d, 14), y: keepIn(f.y + Math.sin(dir) * d, 14), born: el, h: (40 + next * 9) * u, side: next % 2 ? 1 : -1 };
+          blades.push(p);
+          triggerShake(5, 0.12);
+          burst(p.x, p.y, 7, { kind: 'rock', colors: ['#7c2d12', '#b91c1c'], angle: -Math.PI / 2, spread: 1.1, speed: [90, 240], size: [2, 6], g: 560 });
+          if (!struck && gap(t, p) < t.radius + 24 * u) { struck = true; hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.5, push: a, shake: 10, area: 70 * u }); flash('#fb923c', 0.35, 0.18); }
+        }
+      },
+      under(c, el) { blades.forEach(p => { c.globalAlpha = fade(el, dur, 0.01, 0.35); glow(c, p.x, p.y, 34 * u, '#f97316', 0.8); }); },
+      draw(c, el) {
+        c.globalAlpha = fade(el, dur, 0.01, 0.3);
+        blades.forEach(p => {
+          const h = p.h * easeOut((el - p.born) / 0.12), w = 15 * u, base = p.y + 14 * u;
+          const tip = [p.x + p.side * w * 0.5, base - h];
+          c.fillStyle = '#dc2626'; polyPath(c, [[p.x - w, base], [p.x - w * 0.55, base - h * 0.55], tip, [p.x, base + 5]]); c.fill();
+          c.fillStyle = '#7f1d1d'; polyPath(c, [[p.x, base + 5], tip, [p.x + w * 0.8, base - h * 0.4], [p.x + w, base]]); c.fill();
+          c.strokeStyle = '#fdba74'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(p.x - w * 0.55, base - h * 0.55); c.lineTo(tip[0], tip[1]); c.lineTo(p.x, base + 5); c.stroke();
+        });
+      }
+    });
+  },
+
+  /* ZAPDOS — kurungan listrik heksagonal */
+  thunder_cage(f, t, s) {
+    const u = unit(), close = 0.4, dur = 1.75;
+    const p = { x: t.x, y: t.y };
+    let n = 0;
+    shout(f, s); dim('#120f02', 0.55, dur);
+    const tick = every(0.28), jag = every(0.06);
+    let walls = [];
+    const corners = (el) => Array.from({ length: 6 }, (_, i) => {
+      const R = lerp(120, 48, easeOut(el / close)) * u, a = i * TAU / 6 + el * 1.8;
+      return { x: p.x + Math.cos(a) * R, y: p.y + Math.sin(a) * R };
+    });
+    fx(dur, {
+      update(dt, el) {
+        if (el < close * 0.8) { p.x = t.x; p.y = t.y; }
+        if (jag(dt)) { const C = corners(el); walls = C.map((q, i) => generateZigZagPoints(q.x, q.y, C[(i + 1) % 6].x, C[(i + 1) % 6].y, 5, 7 * u)); }
+        if (el > close && el < dur - 0.2 && gap(t, p) < 70 * u) {
+          t.x = lerp(t.x, p.x, dt * 6); t.y = lerp(t.y, p.y, dt * 6);
+          t.stunTimer = Math.max(t.stunTimer, 0.06);
+          if (n < 4 && tick(dt)) { n++; hit(f, t, Math.max(2, Math.round(3 * f.power)), { label: n === 4 ? big(s) : '', shake: 5 }); burst(t.x, t.y, 8, { kind: 'spark', colors: ['#fde047', '#ffffff'], speed: [120, 300], add: true }); }
+        }
+      },
+      draw(c, el) {
+        c.globalAlpha = fade(el, dur, 0.1, 0.2);
+        const C = corners(el);
+        walls.forEach(w => lightning(c, w, '#facc15', 3 * u));
+        C.forEach(q => { glow(c, q.x, q.y, 20 * u, '#fde047', 1); shape(c, 'dot', q.x, q.y, 4 * u, '#ffffff'); });
+        if (el > close) for (let i = 0; i < 6; i += 2) { const q = C[(i + Math.floor(el * 14)) % 6]; lightning(c, generateZigZagPoints(q.x, q.y, t.x, t.y, 5, 9 * u), '#fde047', 1.6 * u); }
+      }
+    });
+  },
+
+  /* ARTICUNO — sinar es yang meninggalkan jejak kristal */
+  ice_beam(f, t, s) {
+    const u = unit(), charge = 0.5, blast = 0.65;
+    let ang = aim(f, t), struck = false;
+    const crystals = [];
+    const grow = every(0.045);
+    shout(f, s); dim('#04202e', 0.55, charge + blast + 0.4);
+    const muzzle = () => ({ x: f.x + Math.cos(ang) * (f.radius + 8 * u), y: f.y + Math.sin(ang) * (f.radius + 8 * u) });
+    fx(charge + blast + 0.45, {
+      update(dt, el) {
+        const m = muzzle();
+        if (el < charge) {
+          ang = aim(f, t);
+          const a = rand(0, TAU), d = 60 * u;
+          emit({ x: m.x + Math.cos(a) * d, y: m.y + Math.sin(a) * d, vx: -Math.cos(a) * d * 3, vy: -Math.sin(a) * d * 3, kind: 'shard', face: true, rot: a, color: '#cffafe', size: 3 * u, life: 0.3 });
+          return;
+        }
+        if (el > charge + blast) return;
+        ang = track(ang, f, t, 1.2, dt);
+        if (grow(dt) && crystals.length < 14) {
+          const d = (crystals.length + 1) * 30 * u, side = crystals.length % 2 ? 1 : -1;
+          crystals.push({ x: m.x + Math.cos(ang) * d - Math.sin(ang) * side * 14 * u, y: m.y + Math.sin(ang) * d + Math.cos(ang) * side * 14 * u, a: ang + side * 1.1, born: el });
+        }
+        const p = offLine(f, t, ang);
+        if (!struck && el > charge + 0.1 && p.along > 0 && p.off < t.radius + 18 * u) {
+          struck = true;
+          hit(f, t, skillDmg(f, s.damage || [10, 13]), { label: big(s), stun: 0.8, shake: 8 });
+          burst(t.x, t.y, 22, { kind: 'shard', colors: ['#ffffff', '#67e8f9'], face: true, speed: [100, 300], size: [3, 6], g: 200 });
+        }
+      },
+      draw(c, el) {
+        const m = muzzle();
+        c.globalAlpha = fade(el, charge + blast + 0.45, 0.01, 0.3);
+        crystals.forEach(q => { const k = easeOut((el - q.born) / 0.12); shape(c, 'shard', q.x, q.y, 9 * u * k, '#a5f3fc', q.a); });
+        if (struck) { glow(c, t.x, t.y, t.radius * 2.2, '#67e8f9', 0.6); for (let i = 0; i < 6; i++) shape(c, 'shard', t.x + Math.cos(i * TAU / 6) * t.radius, t.y + Math.sin(i * TAU / 6) * t.radius, 9 * u, '#cffafe', i * TAU / 6); }
+        if (el < charge) { const r = (5 + 15 * el / charge) * u; glow(c, m.x, m.y, r * 2.5, '#67e8f9', 1); shape(c, 'star', m.x, m.y, r * 0.8, '#ffffff', el * 7); return; }
+        if (el > charge + blast) return;
+        const q = el - charge;
+        beamBody(c, m.x, m.y, ang, Math.min(logicalSize * 1.6, q * logicalSize * 4), 28 * u * fade(q, blast, 0.06, 0.2), ['#0891b2', '#67e8f9', '#ffffff'], q * 40, 1.5 * u);
+      }
+    });
+  },
+
+  /* MOLTRES — membentangkan sayap api lalu menukik */
+  sky_attack(f, t, s) {
+    const u = unit(), spread = 0.55, dive = 0.4;
+    const from = { x: f.x, y: f.y }, trail = [];
+    let a = aim(f, t), done = false;
+    shout(f, s); dim('#260a02', 0.55, 1.4);
+    f.hold = spread + dive; f.air = spread + dive;
+    const wing = (c, d, open, el) => {
+      for (let i = 0; i < 8; i++) {
+        const w = -0.15 - i * 0.19, L = (92 - i * 7) * u * open, flap = Math.sin(el * 13) * 0.12;
+        const ang = d > 0 ? w + flap : Math.PI - w - flap;
+        c.save(); c.translate(f.x + d * f.radius * 0.7, f.y); c.rotate(ang);
+        [['#dc2626', 1], ['#f97316', 0.72], ['#fef08a', 0.42]].forEach(([col, m]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(L * m * 0.55, -13 * u * m, L * m, 0); c.quadraticCurveTo(L * m * 0.55, 9 * u * m, 0, 0); c.fill(); });
+        c.restore();
+      }
+    };
+    fx(1.4, {
+      update(dt, el) {
+        if (el < spread) {
+          a = aim(f, t);
+          if (Math.random() < 0.8) emit({ x: f.x + rand(-80, 80) * u, y: f.y + rand(-40, 20) * u, vy: -rand(40, 130), kind: 'feather', color: rnd(['#fb923c', '#fde047', '#ef4444']), size: 4 * u, rot: rand(0, TAU), vr: 4, life: 0.6, add: true });
+        } else if (el < spread + dive && !done) {
+          a = track(a, f, t, 5, dt);
+          f.x = keepIn(f.x + Math.cos(a) * logicalSize * 1.8 * dt, f.radius); f.y = keepIn(f.y + Math.sin(a) * logicalSize * 1.8 * dt, f.radius);
+          trail.push({ x: f.x, y: f.y });
+          burst(f.x, f.y, 4, { kind: 'flame', colors: ['#fde047', '#fb923c', '#dc2626'], speed: [40, 160], size: [4, 9], add: true, life: [0.25, 0.5] });
+          if (gap(f, t) < f.radius + t.radius + 10) {
+            done = true;
+            hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.45, push: a, shake: 12 });
+            flash('#fed7aa', 0.5, 0.22);
+            ring(t.x, t.y, '#fde047', 140 * u, 0.45, 14);
+            burst(t.x, t.y, 30, { kind: 'feather', colors: ['#fde047', '#fb923c', '#ef4444'], face: true, speed: [140, 420], size: [4, 8], drag: 1.5, add: true });
+          }
+        } else if (trail.length) trail.shift();
+        if (trail.length > 14) trail.shift();
+      },
+      under(c) { c.globalCompositeOperation = 'lighter'; ribbon(c, trail, f.radius * 3, '#dc2626'); ribbon(c, trail, f.radius * 1.4, '#fde047'); },
+      draw(c, el) {
+        if (el > spread + dive || done) return;
+        const open = easeOut(el / 0.35) * (el < spread ? 1 : 1 - 0.35 * clamp((el - spread) / 0.2, 0, 1));
+        glow(c, f.x, f.y, 110 * u * open, '#ea580c', 0.7);
+        c.globalAlpha = 0.95; wing(c, 1, open, el); wing(c, -1, open, el);
+      }
+    });
+  },
+
+  /* NINETALES — sembilan api arwah mengelilingi lalu menyerbu */
+  will_o_wisp(f, t, s) {
+    const u = unit(), N = 9, dur = 2.0;
+    let n = 0;
+    shout(f, s); dim('#0b0724', 0.65, dur);
+    const w = Array.from({ length: N }, (_, i) => ({ i, at: 0.85 + i * 0.075, done: false, x: f.x, y: f.y, trail: [] }));
+    fx(dur, {
+      update(dt, el) {
+        w.forEach(p => {
+          if (p.done) return;
+          const a = p.i * TAU / N + el * 3.2, R = (48 + Math.sin(el * 5 + p.i) * 6) * u * easeOut(el / 0.45);
+          const ox = f.x + Math.cos(a) * R, oy = f.y + Math.sin(a) * R * 0.8;
+          const k = easeIn((el - p.at) / 0.32);
+          p.x = lerp(ox, t.x, k); p.y = lerp(oy, t.y, k) - Math.sin(k * Math.PI) * 55 * u * (p.i % 2 ? 1 : -1);
+          p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 8) p.trail.shift();
+          if (k >= 1) {
+            p.done = true; n++;
+            burst(p.x, p.y, 7, { kind: 'flame', colors: ['#93c5fd', '#c4b5fd', '#fb923c'], speed: [40, 150], size: [3, 7], add: true });
+            if (n % 2) hit(f, t, Math.max(1, Math.round(2.4 * f.power)), { label: n === N ? big(s) : '', stun: 0.14, shake: 4 });
+          }
+        });
+      },
+      draw(c, el) {
+        w.forEach(p => {
+          if (p.done) return;
+          const col = p.i % 3 === 0 ? '#fb923c' : p.i % 3 === 1 ? '#60a5fa' : '#a78bfa';
+          c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.75; ribbon(c, p.trail, 13 * u, col); c.restore();
+          glow(c, p.x, p.y, 20 * u, col, 1);
+          shape(c, 'flame', p.x, p.y, (6 + Math.sin(el * 20 + p.i)) * u, col);
+          shape(c, 'flame', p.x, p.y + 2, 3 * u, '#ffffff');
+        });
+      }
+    });
+  },
+
+  /* STEELIX — ekor baja bersegmen menyabet */
+  iron_tail(f, t, s) {
+    const u = unit(), dur = 1.1;
+    let base = aim(f, t), struck = false;
+    shout(f, s); dim('#0e131c', 0.4, dur);
+    f.hold = 0.8;
+    const chain = (el) => {
+      const swing = base - 1.9 + 3.1 * easeIn(clamp((el - 0.25) / 0.38, 0, 1));
+      const L = Math.min(logicalSize * 0.75, Math.max(gap(f, t), 90 * u)) * easeOut(el / 0.25);
+      return Array.from({ length: 9 }, (_, i) => { const q = (i + 1) / 9, a = swing - (1 - q) * 0.35 * Math.sin(clamp((el - 0.25) / 0.38, 0, 1) * Math.PI); return { x: f.x + Math.cos(a) * (f.radius + L * q), y: f.y + Math.sin(a) * (f.radius + L * q), a }; });
+    };
+    fx(dur, {
+      update(dt, el) {
+        if (el < 0.22) base = aim(f, t);
+        if (el > 0.3 && el < 0.7 && !struck) {
+          const hitSeg = chain(el).find(p => gap(p, t) < t.radius + 16 * u);
+          if (hitSeg) {
+            struck = true;
+            hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.45, push: base + 1.4, shake: 12 });
+            flash('#e2e8f0', 0.4, 0.18);
+            ring(t.x, t.y, '#e2e8f0', 95 * u, 0.4, 12);
+            burst(t.x, t.y, 24, { kind: 'spark', colors: ['#f8fafc', '#fbbf24'], speed: [160, 440], size: [3, 6], add: true });
+          }
+        }
+      },
+      draw(c, el) {
+        c.globalAlpha = fade(el, dur, 0.05, 0.3);
+        const P = chain(el);
+        if (el > 0.3 && el < 0.7) { c.save(); c.globalAlpha *= 0.5; crescent(c, f.x, f.y, gap(f, P[8]) - 12 * u, P[8].a - 0.55, 0.5, 18 * u, '#cbd5e1'); c.restore(); }
+        P.forEach((p, i) => {
+          const r = (9 + i * 1.25) * u;
+          c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+          const g = c.createLinearGradient(0, -r, 0, r);
+          g.addColorStop(0, '#f8fafc'); g.addColorStop(0.5, '#94a3b8'); g.addColorStop(1, '#334155');
+          c.fillStyle = g; c.strokeStyle = '#0f172a'; c.lineWidth = 1.5;
+          polyPath(c, [[-r, -r * 0.7], [r * 0.4, -r], [r, 0], [r * 0.4, r], [-r, r * 0.7]]); c.fill(); c.stroke();
+          if (i === 8) { c.fillStyle = '#e2e8f0'; polyPath(c, [[r * 0.6, -r * 0.7], [r * 2.6, 0], [r * 0.6, r * 0.7]]); c.fill(); c.stroke(); }
+          c.restore();
+        });
+      }
+    });
+  },
+
+  /* HERACROSS — menyeruduk dengan tanduk raksasa */
+  megahorn(f, t, s) {
+    const u = unit(), wind = 0.4, from = { x: f.x, y: f.y };
+    let a = aim(f, t), done = false;
+    const trail = [];
+    shout(f, s); dim('#0b1a06', 0.4, 1.2);
+    f.hold = 0.95; f.air = 0.8;
+    fx(1.2, {
+      update(dt, el) {
+        if (el < wind) {
+          a = aim(f, t);
+          const back = Math.sin(el / wind * Math.PI * 0.5) * 22 * u;
+          f.x = keepIn(from.x - Math.cos(a) * back, f.radius); f.y = keepIn(from.y - Math.sin(a) * back, f.radius);
+        } else if (el < 0.85 && !done) {
+          a = track(a, f, t, 4, dt);
+          f.x = keepIn(f.x + Math.cos(a) * logicalSize * 1.9 * dt, f.radius); f.y = keepIn(f.y + Math.sin(a) * logicalSize * 1.9 * dt, f.radius);
+          trail.push({ x: f.x, y: f.y });
+          if (gap(f, t) < f.radius + t.radius + 34 * u) {
+            done = true;
+            hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.45, push: a, shake: 12 });
+            flash('#d9f99d', 0.45, 0.2);
+            ring(t.x, t.y, '#a3e635', 115 * u, 0.4, 14);
+            burst(t.x, t.y, 24, { kind: 'shard', colors: ['#a3e635', '#fef08a', '#ffffff'], face: true, angle: a, spread: 1.1, speed: [180, 460], size: [3, 7], add: true });
+          }
+        } else if (trail.length) trail.shift();
+        if (trail.length > 10) trail.shift();
+      },
+      under(c) { c.globalAlpha = 0.6; ribbon(c, trail, f.radius * 2, '#65a30d'); },
+      draw(c, el) {
+        if (el > 0.95) return;
+        c.globalAlpha = fade(el, 0.95, 0.08, 0.2);
+        const k = easeOut(el / 0.3);
+        glow(c, f.x, f.y, f.radius * 2.2, '#84cc16', 0.5);
+        c.translate(f.x, f.y); c.rotate(a);
+        const r = f.radius, L = 62 * u * k;
+        c.fillStyle = '#1e3a8a'; c.strokeStyle = '#bfdbfe'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(r * 0.8, -11 * u);
+        c.quadraticCurveTo(r + L * 0.6, -13 * u, r + L, -22 * u); c.lineTo(r + L * 0.86, -6 * u); c.lineTo(r + L * 1.15, 0); c.lineTo(r + L * 0.86, 6 * u); c.lineTo(r + L, 22 * u);
+        c.quadraticCurveTo(r + L * 0.6, 13 * u, r * 0.8, 11 * u); c.closePath(); c.fill(); c.stroke();
+        c.globalCompositeOperation = 'lighter';
+        if (el > wind) { crescent(c, r + L * 0.5, 0, 26 * u, 0, 1.1, 14 * u, '#a3e635'); for (let i = -2; i <= 2; i++) { c.strokeStyle = 'rgba(217,249,157,0.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-r - 10, i * 11 * u); c.lineTo(-r - 55 * u - Math.abs(i) * -8, i * 11 * u); c.stroke(); } }
+      }
+    });
+  },
+
+  /* ABSOL — tiga sabit kegelapan melayang seperti bumerang */
+  night_slash(f, t, s) {
+    const u = unit();
+    let n = 0;
+    shout(f, s); dim('#08030f', 0.6, 1.5);
+    const blade = (c, m, r) => {
+      c.save(); c.globalAlpha = 0.6; ribbon(c, m.trail, r * 1.1, '#7f1d1d'); c.restore();
+      glow(c, m.x, m.y, r * 2, '#e11d48', 0.5);
+      c.translate(m.x, m.y); c.rotate(m.age * 21);
+      crescent(c, 0, 0, r * 0.55, 0, 1.9, r * 0.75, '#0b0412');
+      c.strokeStyle = '#fb7185'; c.lineWidth = 2; c.stroke();
+      crescent(c, 0, 0, r * 0.72, 0, 1.3, r * 0.2, '#fecdd3');
+    };
+    [-1, 0, 1].forEach((side, i) => fx(0.2 + i * 0.16, { end() {
+      missile(f, t, {
+        angle: aim(f, t) + side * 1.25 + (side ? 0 : 0.35), speed: 0.95, homing: 4.2, r: 20, trail: 12, bounces: 1,
+        onHit: (m) => {
+          n++;
+          hit(f, t, Math.max(2, Math.round((n === 3 ? 5 : 4) * f.power)), { label: n === 3 ? big(s) : '', stun: 0.2, shake: 7 });
+          fx(0.3, { draw(c, q) { c.globalAlpha = 1 - q / 0.3; c.lineCap = 'round'; const k = 55 * u, dx = Math.cos(m.a + 1.3) * k, dy = Math.sin(m.a + 1.3) * k; stroke(c, [{ x: t.x - dx, y: t.y - dy }, { x: t.x + dx, y: t.y + dy }], '#0b0412', 10); stroke(c, [{ x: t.x - dx, y: t.y - dy }, { x: t.x + dx, y: t.y + dy }], '#fecdd3', 3); } });
+          burst(m.x, m.y, 12, { kind: 'spark', colors: ['#fb7185', '#ffffff'], speed: [120, 320], add: true });
+        },
+        draw: (c, m) => blade(c, m, 22 * u)
+      });
+    } }));
+  },
+
+  /* GALLADE — pedang cahaya raksasa jatuh lalu menebas */
+  sacred_sword(f, t, s) {
+    const u = unit(), fall = 0.65, p = { x: t.x, y: t.y };
+    let landed = false;
+    shout(f, s); dim('#03211c', 0.6, 1.5);
+    const sword = (c, x, y, k) => {
+      c.save(); c.translate(x, y); c.scale(k, k);
+      glow(c, 0, -60 * u, 80 * u, '#5eead4', 0.7);
+      const g = c.createLinearGradient(-14 * u, 0, 14 * u, 0);
+      g.addColorStop(0, '#2dd4bf'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#14b8a6');
+      c.fillStyle = g; polyPath(c, [[0, 0], [-13 * u, -26 * u], [-11 * u, -118 * u], [11 * u, -118 * u], [13 * u, -26 * u]]); c.fill();
+      c.strokeStyle = '#f0fdfa'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#fbbf24'; polyPath(c, [[-36 * u, -116 * u], [0, -130 * u], [36 * u, -116 * u], [0, -122 * u]]); c.fill();
+      c.fillRect(-5 * u, -158 * u, 10 * u, 34 * u);
+      shape(c, 'dot', 0, -163 * u, 8 * u, '#f43f5e');
+      c.restore();
+    };
+    fx(1.5, {
+      update(dt, el) { if (el < fall - 0.04) { p.x = t.x; p.y = t.y; } },
+      at: [[fall, () => {
+        landed = true;
+        if (gap(t, p) < t.radius + 34 * u) hit(f, t, skillDmg(f, s.damage || [11, 14]), { label: big(s), stun: 0.6, push: rand(0, TAU), shake: 12 });
+        else triggerShake(8, 0.2);
+        flash('#ccfbf1', 0.55, 0.22);
+        crack(p.x, p.y, '#5eead4', 95 * u);
+        ring(p.x, p.y, '#99f6e4', 125 * u, 0.45, 13, 0.6);
+        burst(p.x, p.y, 28, { kind: 'star', colors: ['#ccfbf1', '#5eead4', '#fde68a'], speed: [110, 360], size: [3, 7], add: true });
+      }]],
+      draw(c, el) {
+        if (!landed) {
+          const k = el / fall;
+          c.globalAlpha = clamp(k * 4, 0, 1);
+          sword(c, p.x, p.y - (el < 0.4 ? 90 * u : 90 * u * (1 - easeIn((el - 0.4) / (fall - 0.4)))), 0.6 + 0.4 * easeOut(el / 0.35));
+          return;
+        }
+        c.globalAlpha = fade(el - fall, 1.5 - fall, 0.01, 0.35);
+        sword(c, p.x, p.y + 10 * u, 1);
+        const q = el - fall;
+        if (q < 0.3) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - q / 0.3; crescent(c, p.x, p.y, 60 * u, -Math.PI / 2 + q * 14, 1.6, 20 * u, '#5eead4'); crescent(c, p.x, p.y, 60 * u, Math.PI / 2 + q * 14, 1.6, 20 * u, '#fef9c3'); }
+      }
+    });
+  },
+
+  /* LEAFEON — badai daun berpusar menuju lawan */
+  leaf_storm(f, t, s) {
+    const u = unit(), go = 0.35, travel = 0.7, dur = 1.9;
+    const p = { x: f.x, y: f.y };
+    let n = 0;
+    shout(f, s); dim('#06210c', 0.5, dur);
+    const leaves = Array.from({ length: 60 }, (_, i) => ({ a: rand(0, TAU), r: rand(10, 62), w: rand(7, 13), s: rand(3.5, 7), col: rnd(['#4ade80', '#22c55e', '#a3e635', '#bbf7d0']) }));
+    const tick = every(0.2);
+    fx(dur, {
+      update(dt, el) {
+        const k = clamp((el - go) / travel, 0, 1);
+        if (el < go) { p.x = f.x; p.y = f.y; }
+        else if (k < 1) { p.x = lerp(f.x, t.x, easeIn(k)); p.y = lerp(f.y, t.y, easeIn(k)); }
+        else { p.x = lerp(p.x, t.x, dt * 4); p.y = lerp(p.y, t.y, dt * 4); }
+        if (el > go + travel * 0.7 && n < 5 && gap(p, t) < t.radius + 30 * u) {
+          t.stunTimer = Math.max(t.stunTimer, 0.06);
+          if (tick(dt)) { n++; hit(f, t, Math.max(2, Math.round(2.6 * f.power)), { label: n === 5 ? big(s) : '', shake: 4, area: n === 5 ? 80 * u : 0 }); }
+        }
+      },
+      draw(c, el) {
+        const k = fade(el, dur, 0.15, 0.4), grow = 0.55 + 0.45 * clamp((el - go) / travel, 0, 1) + (el > dur - 0.4 ? (el - dur + 0.4) * 2.5 : 0);
+        c.globalAlpha = k;
+        glow(c, p.x, p.y, 85 * u * grow, '#22c55e', 0.55);
+        c.strokeStyle = 'rgba(187,247,208,0.65)'; c.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(p.x, p.y, (18 + i * 14) * u * grow, el * (13 - i) + i * 2, el * (13 - i) + i * 2 + 2.4); c.stroke(); }
+        leaves.forEach(L => { const a = L.a + el * L.w, r = L.r * u * grow; shape(c, 'leaf', p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.85, L.s * u, L.col, a + Math.PI / 2); });
+      }
+    });
+  },
+
+  /* ESPEON — sinar pelangi berbentuk cincin */
+  psybeam(f, t, s) {
+    const u = unit(), charge = 0.4, blast = 0.9;
+    const cols = ['#f472b6', '#c084fc', '#60a5fa', '#34d399', '#facc15', '#fb7185'];
+    let ang = aim(f, t), n = 0;
+    const tick = every(0.22);
+    shout(f, s); dim('#150525', 0.55, charge + blast);
+    fx(charge + blast, {
+      update(dt, el) {
+        if (el < charge) { ang = aim(f, t); return; }
+        ang = track(ang, f, t, 1.7, dt);
+        const p = offLine(f, t, ang), front = (el - charge) * logicalSize * 2.6;
+        if (n < 3 && p.along > 0 && p.along < front && p.off < t.radius + 26 * u && tick(dt)) {
+          n++;
+          hit(f, t, Math.max(2, Math.round(4 * f.power)), { label: n === 3 ? big(s) : '', stun: 0.25, shake: 6 });
+          ring(t.x, t.y, rnd(cols), 60 * u, 0.3, 8);
+        }
+      },
+      draw(c, el) {
+        const mx = f.x + Math.cos(ang) * f.radius, my = f.y + Math.sin(ang) * f.radius;
+        const gx = f.x + Math.cos(ang) * f.radius * 0.5, gy = f.y + Math.sin(ang) * f.radius * 0.5 - f.radius * 0.4;
+        glow(c, gx, gy, 26 * u, '#f43f5e', 1); shape(c, 'star', gx, gy, 5 * u, '#ffffff', el * 4);
+        if (el < charge) { for (let i = 0; i < 3; i++) { c.strokeStyle = cols[i * 2]; c.lineWidth = 2.5; c.beginPath(); c.arc(gx, gy, (30 - i * 7) * u * (1 - el / charge) + 6, 0, TAU); c.stroke(); } return; }
+        const q = el - charge, len = Math.min(logicalSize * 1.6, q * logicalSize * 2.6);
+        c.globalAlpha = fade(q, blast, 0.05, 0.25);
+        c.translate(mx, my); c.rotate(ang); c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 4 * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(len, 0); c.stroke();
+        const step = 17 * u;
+        for (let x = (q * 260) % step; x < len; x += step) {
+          const i = Math.floor((x - q * 260) / step), R = (9 + 15 * x / logicalSize + 3 * Math.sin(x / 20 - q * 25)) * u;
+          c.strokeStyle = cols[((i % 6) + 6) % 6]; c.lineWidth = 4.5 * u;
+          c.beginPath(); c.ellipse(x, 0, R * 0.4, R, 0, 0, TAU); c.stroke();
+        }
+      }
+    });
+  },
+
+  /* DECIDUEYE — hujan panah arwah yang memaku bayangan */
+  spirit_shackle(f, t, s) {
+    const u = unit(), N = 7, dur = 2.0;
+    shout(f, s); dim('#071a12', 0.55, dur);
+    let landed = 0;
+    const arrows = Array.from({ length: N }, (_, i) => ({ at: 0.35 + i * 0.085, a: i * TAU / N, x: 0, y: 0, on: false }));
+    const arrow = (c, x, y, a) => {
+      c.save(); c.translate(x, y); c.rotate(a);
+      c.strokeStyle = '#a16207'; c.lineWidth = 3 * u; c.beginPath(); c.moveTo(-34 * u, 0); c.lineTo(0, 0); c.stroke();
+      shape(c, 'shard', 2 * u, 0, 5 * u, '#c4b5fd');
+      [[-32, -1], [-32, 1], [-25, -1], [-25, 1]].forEach(([dx, d]) => { c.fillStyle = '#4ade80'; polyPath(c, [[dx * u, 0], [(dx - 9) * u, d * 7 * u], [(dx - 4) * u, 0]]); c.fill(); });
+      c.restore();
+    };
+    fx(dur, {
+      update(dt, el) {
+        arrows.forEach((p, i) => {
+          if (p.on) return;
+          p.x = keepIn(t.x + Math.cos(p.a) * t.radius * 1.15, 8); p.y = keepIn(t.y + Math.sin(p.a) * t.radius * 1.15, 8);
+          if (el >= p.at + 0.22) {
+            p.on = true; landed++;
+            triggerShake(3, 0.08);
+            burst(p.x, p.y, 6, { kind: 'glow', colors: ['#a78bfa', '#4ade80'], speed: [40, 130], size: [3, 6], add: true });
+            if (i % 2 === 0) hit(f, t, Math.max(1, Math.round(2.6 * f.power)), { label: i === N - 1 ? big(s) : '', stun: i === N - 1 ? 0.9 : 0.1 });
+          }
+        });
+      },
+      under(c, el) {
+        if (el < 0.9) return;
+        c.globalAlpha = fade(el - 0.9, dur - 0.9, 0.1, 0.3);
+        c.strokeStyle = '#a78bfa'; c.lineWidth = 2;
+        c.fillStyle = 'rgba(46,16,101,0.7)'; c.beginPath(); c.arc(t.x, t.y, t.radius * 1.7, 0, TAU); c.fill(); c.stroke();
+        arrows.forEach((p, i) => { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(arrows[(i + 3) % N].x, arrows[(i + 3) % N].y); c.stroke(); });
+      },
+      draw(c, el) {
+        c.globalAlpha = fade(el, dur, 0.1, 0.3);
+        arrows.forEach(p => {
+          if (el < p.at) return;
+          const k = clamp((el - p.at) / 0.22, 0, 1), inward = p.a + Math.PI;
+          const x = p.x - Math.cos(inward) * 170 * u * (1 - k), y = p.y - Math.sin(inward) * 170 * u * (1 - k);
+          if (k < 1) glow(c, x, y, 22 * u, '#a78bfa', 0.9);
+          arrow(c, x, y, inward);
+        });
+      }
+    });
+  },
+
+  /* DIALGA — waktu berhenti di dalam lingkaran jam lalu meledak */
+  roar_of_time(f, t, s) {
+    const u = unit(), stop = 0.45, boom = 1.35;
+    const p = { x: t.x, y: t.y };
+    let frozen = false, done = false;
+    shout(f, s); dim('#050c26', 0.72, 1.9);
+    fx(1.9, {
+      update(dt, el) {
+        if (el < stop - 0.05) { p.x = t.x; p.y = t.y; }
+        if (el > stop && el < boom && gap(t, p) < 60 * u) { frozen = true; t.x = p.x; t.y = p.y; t.stunTimer = Math.max(t.stunTimer, 0.06); }
+      },
+      at: [[boom, () => {
+        done = true;
+        if (frozen || gap(t, p) < t.radius + 45 * u) hit(f, t, skillDmg(f, s.damage || [12, 15]), { label: big(s), stun: 0.35, push: rand(0, TAU), shake: 13, area: 85 * u });
+        flash('#bfdbfe', 0.65, 0.3);
+        ring(p.x, p.y, '#60a5fa', 200 * u, 0.55, 18); ring(p.x, p.y, '#ffffff', 120 * u, 0.4, 9);
+        burst(p.x, p.y, 36, { kind: 'square', colors: ['#bfdbfe', '#60a5fa', '#ffffff'], speed: [140, 440], size: [2.5, 6], drag: 1.5, add: true });
+      }]],
+      under(c, el) {
+        if (done) return;
+        const R = 74 * u * easeOut(el / stop);
+        glow(c, p.x, p.y, R * 1.7, '#2563eb', 0.65);
+        c.strokeStyle = '#bfdbfe'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, R, 0, TAU); c.stroke();
+        c.lineWidth = 1.5; c.beginPath(); c.arc(p.x, p.y, R * 0.82, 0, TAU); c.stroke();
+        for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.lineWidth = i % 3 ? 2 : 5; c.beginPath(); c.moveTo(p.x + Math.cos(a) * R * 0.84, p.y + Math.sin(a) * R * 0.84); c.lineTo(p.x + Math.cos(a) * R * 0.98, p.y + Math.sin(a) * R * 0.98); c.stroke(); }
+        // jarum jam berputar makin cepat lalu terhenti
+        const a = el < stop ? el * 4 : stop * 4 + easeOut((el - stop) / (boom - stop)) * 12;
+        c.lineCap = 'round';
+        [[a, 0.7, 5], [a * 2.6, 0.9, 2.5]].forEach(([ang, L, w]) => { c.strokeStyle = '#fef9c3'; c.lineWidth = w; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + Math.cos(ang - Math.PI / 2) * R * L, p.y + Math.sin(ang - Math.PI / 2) * R * L); c.stroke(); });
+      },
+      draw(c, el) {
+        if (done) return;
+        if (el > stop) { const r = (6 + 20 * (el - stop) / (boom - stop)) * u, mx = f.x, my = f.y - f.radius - 14 * u; glow(c, mx, my, r * 3, '#3b82f6', 1); shape(c, 'star', mx, my, r * 0.7, '#dbeafe', el * 9); }
+        if (el > boom - 0.18) { const k = (el - boom + 0.18) / 0.18, mx = f.x, my = f.y - f.radius - 14 * u; beamBody(c, mx, my, Math.atan2(p.y - my, p.x - mx), Math.hypot(p.x - mx, p.y - my) * k, 34 * u, ['#1d4ed8', '#60a5fa', '#ffffff'], el * 50, 3 * u); }
+      }
+    });
+  },
+
+  /* PALKIA — ruang terkoyak oleh sayatan dimensi */
+  spacial_rend(f, t, s) {
+    const u = unit(), dur = 1.55;
+    shout(f, s); dim('#1a0620', 0.65, dur);
+    const rifts = [];
+    const open = (i, ang, off) => () => {
+      const cx = t.x + off, cy = t.y - off * 0.6, L = 95 * u;
+      rifts.push({ born: 0.35 + i * 0.2, pts: generateZigZagPoints(cx - Math.cos(ang) * L, cy - Math.sin(ang) * L, cx + Math.cos(ang) * L, cy + Math.sin(ang) * L, 8, 9 * u), a: ang });
+      hit(f, t, Math.max(2, Math.round((i === 2 ? 6 : 3) * f.power)), { label: i === 2 ? big(s) : '', stun: 0.25, shake: i === 2 ? 12 : 7 });
+      burst(t.x, t.y, 14, { kind: 'star', colors: ['#f0abfc', '#ffffff', '#93c5fd'], speed: [100, 320], size: [2, 6], add: true });
+      flash('#f5d0fe', 0.3, 0.14);
+    };
+    fx(dur, {
+      at: [[0.35, open(0, 0.75, 0)], [0.55, open(1, -0.65, 0)], [0.75, open(2, 0.05, 0)]],
+      draw(c, el) {
+        if (el < 0.35) { const k = el / 0.35; crescent(c, f.x, f.y, f.radius + 10 * u, el * 20, 1.4, 16 * u * k, '#f0abfc'); glow(c, f.x, f.y, f.radius * 2.4 * k, '#d946ef', 0.8); }
+        rifts.forEach(r => {
+          const q = el - r.born, w = 15 * u * easeOut(q / 0.08) * fade(el, dur, 0.01, 0.4);
+          if (w <= 0) return;
+          const nx = -Math.sin(r.a), ny = Math.cos(r.a), n = r.pts.length - 1;
+          const side = (d) => r.pts.map((p, i) => [p.x + nx * w * d * Math.sin(Math.PI * i / n), p.y + ny * w * d * Math.sin(Math.PI * i / n)]);
+          const outline = side(1).concat(side(-1).reverse());
+          c.save(); polyPath(c, outline); c.lineWidth = 9; c.strokeStyle = 'rgba(217,70,239,0.55)'; c.stroke();
+          c.fillStyle = '#05010a'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#fae8ff'; c.stroke();
+          c.clip(); c.fillStyle = '#ffffff';
+          for (let i = 0; i < 18; i++) { const p = r.pts[i % r.pts.length]; c.fillRect(p.x + Math.sin(i * 7) * 10, p.y + Math.cos(i * 11) * 10, 2, 2); }
+          c.restore();
+        });
+      }
+    });
+  },
+
+  /* ZERAORA — tinju plasma melesat zig-zag berkali-kali */
+  plasma_fists(f, t, s) {
+    const u = unit(), N = 5, step = 0.14, dur = 0.2 + N * step + 0.4;
+    shout(f, s); dim('#04101f', 0.6, dur);
+    f.hold = 0.2 + N * step; f.air = 0.2 + N * step;
+    const dashes = [];
+    let n = 0;
+    const dash = () => {
+      const a = n * 2.5 + rand(-0.3, 0.3), from = { x: f.x, y: f.y };
+      const to = { x: keepIn(t.x + Math.cos(a) * (t.radius + f.radius + 12 * u), f.radius), y: keepIn(t.y + Math.sin(a) * (t.radius + f.radius + 12 * u), f.radius) };
+      dashes.push({ born: 0.2 + n * step, pts: generateZigZagPoints(from.x, from.y, to.x, to.y, 7, 16 * u) });
+      f.x = to.x; f.y = to.y; f.trail.length = 0;
+      n++;
+      hit(f, t, Math.max(2, Math.round((n === N ? 5 : 2) * f.power)), { label: n === N ? big(s) : '', stun: 0.2, shake: n === N ? 11 : 5 });
+      emit({ x: t.x + rand(-14, 14), y: t.y + rand(-14, 14), kind: 'star5', color: '#fde047', size: 11 * u, life: 0.18, vr: 8 });
+      burst(t.x, t.y, 10, { kind: 'spark', colors: ['#fde047', '#7dd3fc'], speed: [140, 360], add: true });
+      if (n === N) { ring(t.x, t.y, '#7dd3fc', 105 * u, 0.4, 13); flash('#bae6fd', 0.5, 0.2); }
+    };
+    fx(dur, {
+      at: Array.from({ length: N }, (_, i) => [0.2 + i * step, dash]),
+      draw(c, el) {
+        if (el < 0.2 + N * step) { glow(c, f.x, f.y, f.radius * 2.3, '#38bdf8', 0.8); [-1, 1].forEach(d => { glow(c, f.x + d * f.radius, f.y + 6, 17 * u, '#fde047', 1); shape(c, 'star', f.x + d * f.radius, f.y + 6, 5 * u, '#ffffff', el * 15); }); }
+        dashes.forEach(d => { const q = el - d.born; if (q > 0.35) return; c.globalAlpha = 1 - q / 0.35; lightning(c, d.pts, n % 2 ? '#38bdf8' : '#facc15', 6 * u); });
+      }
+    });
+  },
+
+  /* EXCADRILL — berubah jadi bor raksasa */
+  drill_run(f, t, s) {
+    const u = unit(), spin = 0.4, from = { x: f.x, y: f.y };
+    let a = aim(f, t), n = 0;
+    const tick = every(0.11);
+    shout(f, s); dim('#1c1206', 0.45, 1.5);
+    f.hold = 1.15; f.air = 1.0;
+    fx(1.4, {
+      update(dt, el) {
+        if (el < spin) { a = aim(f, t); return; }
+        if (el > 1.1) return;
+        const near = gap(f, t) < f.radius + t.radius + 28 * u;
+        a = track(a, f, t, 4, dt);
+        const v = logicalSize * (near ? 0.12 : 1.5);
+        f.x = keepIn(f.x + Math.cos(a) * v * dt, f.radius); f.y = keepIn(f.y + Math.sin(a) * v * dt, f.radius);
+        burst(f.x - Math.cos(a) * f.radius, f.y - Math.sin(a) * f.radius, 2, { kind: 'rock', colors: ['#92400e', '#a8a29e'], angle: a + Math.PI, spread: 0.7, speed: [90, 260], size: [2, 5] });
+        if (near && n < 5) {
+          t.x = keepIn(t.x + Math.cos(a) * logicalSize * 0.12 * dt, t.radius); t.y = keepIn(t.y + Math.sin(a) * logicalSize * 0.12 * dt, t.radius);
+          t.stunTimer = Math.max(t.stunTimer, 0.06);
+          if (tick(dt)) { n++; hit(f, t, Math.max(2, Math.round(2.4 * f.power)), { label: n === 5 ? big(s) : '', shake: 6 }); burst(t.x - Math.cos(a) * t.radius, t.y - Math.sin(a) * t.radius, 10, { kind: 'spark', colors: ['#fde047', '#ffffff'], angle: a + Math.PI, spread: 1.4, speed: [160, 380], add: true }); }
+        }
+      },
+      draw(c, el) {
+        if (el > 1.15) return;
+        c.globalAlpha = fade(el, 1.15, 0.12, 0.12);
+        c.translate(f.x, f.y); c.rotate(a);
+        const r = f.radius, L = 66 * u * easeOut(el / 0.3);
+        const cone = () => polyPath(c, [[r * 0.35, -r * 0.95], [r + L, 0], [r * 0.35, r * 0.95]]);
+        c.fillStyle = '#94a3b8'; cone(); c.fill();
+        c.save(); cone(); c.clip();
+        c.strokeStyle = '#334155'; c.lineWidth = 6 * u;
+        for (let x = (el * 190) % (17 * u); x < r + L + 30; x += 17 * u) { c.beginPath(); c.moveTo(x - 9 * u, -r); c.lineTo(x + 9 * u, r); c.stroke(); }
+        c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(0, -r * 0.5, r + L, r * 0.25);
+        c.restore();
+        c.strokeStyle = '#f1f5f9'; c.lineWidth = 2; cone(); c.stroke();
+        c.strokeStyle = 'rgba(253,230,138,0.8)';
+        for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(r * 0.5 + i * L * 0.3, 0, 6 * u, r * (1.1 - i * 0.25), 0, el * 20 + i, el * 20 + i + 4); c.stroke(); }
+      }
+    });
+  },
+
+  /* TOXTRICITY — konser listrik: bar equalizer dan gelombang suara */
+  overdrive(f, t, s) {
+    const u = unit(), dur = 1.7;
+    let n = 0;
+    shout(f, s); dim('#10041c', 0.65, dur);
+    const waves = [];
+    const beat = () => {
+      waves.push({ born: 0.25 + n * 0.28 });
+      n++;
+      triggerShake(6, 0.16);
+      burst(f.x, f.y, 6, { kind: 'note', colors: ['#fde047', '#c084fc', '#22d3ee'], speed: [100, 260], size: [5, 8], vr: 2, life: [0.6, 0.9] });
+      if (n > 1) {
+        hit(f, t, Math.max(2, Math.round(3.4 * f.power)), { label: n === 4 ? big(s) : '', stun: 0.2, area: 400 * u });
+        burst(t.x, t.y, 10, { kind: 'spark', colors: ['#fde047', '#c084fc'], speed: [120, 300], add: true });
+      }
+    };
+    fx(dur, {
+      at: [0, 1, 2, 3].map(i => [0.25 + i * 0.28, beat]),
+      under(c, el) {
+        const L = logicalSize, bars = 21, w = L / bars;
+        c.globalAlpha = 0.75 * fade(el, dur, 0.2, 0.35);
+        for (let i = 0; i < bars; i++) {
+          const h = (0.06 + 0.24 * Math.abs(Math.sin(i * 1.7 + el * 13) * Math.cos(i * 0.6 - el * 7))) * L;
+          c.fillStyle = i % 3 === 0 ? '#a855f7' : i % 3 === 1 ? '#facc15' : '#22d3ee';
+          for (let y = 0; y < h; y += 9 * u) c.fillRect(i * w + 2, L - y - 7 * u, w - 4, 6 * u);
+        }
+      },
+      draw(c, el) {
+        c.globalCompositeOperation = 'lighter';
+        glow(c, f.x, f.y, f.radius * 2.4, '#a855f7', 0.7 * fade(el, dur));
+        waves.forEach((wv, k) => {
+          const r = f.radius + (el - wv.born) * logicalSize * 1.15, al = clamp(1 - r / logicalSize, 0, 1);
+          if (!al) return;
+          c.globalAlpha = al;
+          c.strokeStyle = k % 2 ? '#fde047' : '#c084fc'; c.lineWidth = 4 * u;
+          c.beginPath();
+          for (let i = 0; i <= 90; i++) { const a = i / 90 * TAU, rr = r + (i % 3 === 0 ? 12 : -3) * u * Math.sin(i * 2.3 + el * 30); i ? c.lineTo(f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr) : c.moveTo(f.x + Math.cos(a) * rr, f.y + Math.sin(a) * rr); }
+          c.closePath(); c.stroke();
         });
       }
     });
@@ -1963,5 +2729,27 @@ window.SFX = {
     sound.noise({ kind: 'lowpass', dur: 0.6, f0: 150, f1: 400, vol: 0.22 });
     sound.noise({ kind: 'lowpass', dur: 0.55, f0: 1400, f1: 70, vol: 0.28, delay: 0.55 });
     sound.tone({ type: 'sawtooth', f0: 90, f1: 35, dur: 0.5, vol: 0.18, delay: 0.55 });
-  }
+  },
+
+  /* SFX 20 Pokémon baru */
+  mew: () => { sfxSeq([660, 880, 990, 1320], { dur: 0.25, gap: 0.12, vib: 8, vol: 0.09 }); sound.tone({ f0: 300, f1: 1800, dur: 0.12, vol: 0.18, delay: 1.25 }); },
+  giratina: () => { sound.tone({ type: 'sawtooth', f0: 180, f1: 35, dur: 0.8, vol: 0.16, vibrato: 11 }); sound.noise({ kind: 'lowpass', dur: 0.5, f0: 2500, f1: 80, vol: 0.28, delay: 0.8 }); },
+  kyogre: () => { for (let i = 0; i < 9; i++) { sound.tone({ f0: 900, f1: 180, dur: 0.18, vol: 0.09, delay: 0.35 + i * 0.1 }); sound.noise({ dur: 0.12, f0: 2000, f1: 600, vol: 0.09, delay: 0.38 + i * 0.1 }); } },
+  groudon: () => { for (let i = 0; i < 8; i++) sound.noise({ kind: 'lowpass', dur: 0.2, f0: 700 + i * 120, f1: 70, vol: 0.22, delay: 0.3 + i * 0.065 }); },
+  zapdos: () => { sound.noise({ kind: 'highpass', dur: 1.4, f0: 3000, f1: 7000, vol: 0.08 }); sfxSeq([1500, 1100, 1700, 1300], { type: 'sawtooth', dur: 0.1, gap: 0.28, vol: 0.09, delay: 0.45 }); },
+  articuno: () => { sfxSeq([2000, 2500, 3100], { type: 'triangle', dur: 0.12, gap: 0.12, vol: 0.07 }); sound.noise({ kind: 'highpass', dur: 0.65, f0: 8000, f1: 3500, vol: 0.14, delay: 0.5 }); },
+  moltres: () => { sound.noise({ dur: 0.6, f0: 400, f1: 2000, vol: 0.14 }); sound.tone({ type: 'sawtooth', f0: 700, f1: 1500, dur: 0.35, vol: 0.09, delay: 0.2, vibrato: 25 }); sound.noise({ kind: 'lowpass', dur: 0.5, f0: 3000, f1: 100, vol: 0.24, delay: 0.85 }); },
+  ninetales: () => { sfxSeq([392, 494, 587, 740, 880], { dur: 0.3, gap: 0.12, vib: 7, vol: 0.08 }); sfxSeq([900, 1000, 1100, 1200, 1300], { type: 'triangle', dur: 0.08, gap: 0.15, vol: 0.07, delay: 1.1 }); },
+  steelix: () => { sound.noise({ dur: 0.35, f0: 300, f1: 2500, q: 2, vol: 0.16, delay: 0.2 }); sfxSeq([520, 780, 1240], { type: 'square', dur: 0.35, gap: 0.01, vol: 0.06, delay: 0.55 }); },
+  heracross: () => { sound.tone({ type: 'sawtooth', f0: 220, f1: 260, dur: 0.4, vol: 0.1, vibrato: 45 }); sound.noise({ kind: 'lowpass', dur: 0.3, f0: 2600, f1: 100, vol: 0.26, delay: 0.55 }); },
+  absol: () => [0.2, 0.36, 0.52].forEach(d => sound.noise({ dur: 0.18, f0: 5000, f1: 900, q: 3, vol: 0.18, delay: d })),
+  gallade: () => { sound.tone({ type: 'triangle', f0: 400, f1: 1600, dur: 0.6, vol: 0.12 }); sound.noise({ kind: 'lowpass', dur: 0.35, f0: 3000, f1: 120, vol: 0.24, delay: 0.65 }); sfxSeq([1568, 2093], { dur: 0.5, gap: 0.02, vol: 0.07, delay: 0.66 }); },
+  leafeon: () => { sound.noise({ dur: 1.6, f0: 1500, f1: 3800, q: 1.2, vol: 0.13 }); sfxSeq([587, 740, 880], { type: 'triangle', dur: 0.2, gap: 0.1, vol: 0.08 }); },
+  espeon: () => { sound.tone({ f0: 500, f1: 1400, dur: 1.2, vol: 0.12, vibrato: 16 }); sound.tone({ type: 'triangle', f0: 750, f1: 2100, dur: 1.2, vol: 0.07, vibrato: 11 }); },
+  decidueye: () => { for (let i = 0; i < 7; i++) { sound.noise({ dur: 0.18, f0: 3500, f1: 900, q: 3, vol: 0.1, delay: 0.35 + i * 0.085 }); sound.tone({ type: 'square', f0: 220, f1: 90, dur: 0.07, vol: 0.08, delay: 0.57 + i * 0.085 }); } },
+  dialga: () => { for (let i = 0; i < 8; i++) sound.tone({ type: 'square', f0: 1500, f1: 1400, dur: 0.03, vol: 0.09, delay: 0.1 + i * (0.16 - i * 0.01) }); sound.tone({ type: 'sawtooth', f0: 400, f1: 40, dur: 0.7, vol: 0.2, delay: 1.35 }); sound.noise({ kind: 'lowpass', dur: 0.6, f0: 4000, f1: 90, vol: 0.26, delay: 1.35 }); },
+  palkia: () => [0.35, 0.55, 0.75].forEach((d, i) => { sound.noise({ dur: 0.2, f0: 7000, f1: 500, q: 4, vol: 0.2, delay: d }); sound.tone({ type: 'sawtooth', f0: 900 - i * 200, f1: 100, dur: 0.22, vol: 0.09, delay: d }); }),
+  zeraora: () => { for (let i = 0; i < 5; i++) { sound.tone({ type: 'sawtooth', f0: 1800, f1: 200, dur: 0.1, vol: 0.12, delay: 0.2 + i * 0.14 }); sound.noise({ kind: 'lowpass', dur: 0.1, f0: 1500, f1: 150, vol: 0.18, delay: 0.22 + i * 0.14 }); } },
+  excadrill: () => { sound.tone({ type: 'sawtooth', f0: 80, f1: 320, dur: 1.1, vol: 0.13, vibrato: 38 }); sound.noise({ dur: 0.7, f0: 900, f1: 2400, q: 2, vol: 0.12, delay: 0.4 }); },
+  toxtricity: () => { [0, 1, 2, 3].forEach(i => { sound.tone({ type: 'sawtooth', f0: [147, 147, 175, 196][i], dur: 0.24, vol: 0.18, delay: 0.25 + i * 0.28 }); sound.tone({ type: 'square', f0: [294, 294, 349, 392][i], dur: 0.24, vol: 0.07, delay: 0.25 + i * 0.28 }); sound.noise({ kind: 'lowpass', dur: 0.12, f0: 500, f1: 80, vol: 0.2, delay: 0.25 + i * 0.28 }); }); }
 };

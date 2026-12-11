@@ -156,6 +156,22 @@
             transition: width 0.22s ease-out;
         }
 
+        input { user-select: text; }
+
+        .chip {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #0f1213;
+            margin: 0 3px 3px 0;
+        }
+
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+
         /* Custom subtle scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
@@ -183,44 +199,17 @@
         <!-- Header & Judul Pertarungan (diisi otomatis dari karakter terpilih) -->
         <header class="text-center">
             <h1 id="matchTitle" class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white"></h1>
+            <div class="flex items-center justify-between gap-2 mt-2.5">
+                <div class="flex gap-1 p-1 rounded-xl bg-[#1c2123] border border-[#2c3336]">
+                    <button data-mode="1" class="modeBtn px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">1 vs 1</button>
+                    <button data-mode="2" class="modeBtn px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">2 vs 2</button>
+                </div>
+                <button id="btnNotes" class="btn-control px-3 py-2.5 rounded-xl text-[11px] font-bold cursor-pointer">📖 Catatan Kuat &amp; Lemah</button>
+            </div>
         </header>
 
-        <!-- Panel Status HP Kedua Karakter -->
-        <section class="grid grid-cols-2 gap-3 bg-[#1c2123]/90 p-3 rounded-2xl border border-[#2c3336]">
-            <div class="flex flex-col gap-1.5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                        <span id="p0Dot" class="w-2.5 h-2.5 rounded-full"></span>
-                        <span id="p0Name" class="text-xs font-bold tracking-wide text-slate-200 uppercase"></span>
-                    </div>
-                    <span id="p0Hp" class="font-display text-sm font-bold"></span>
-                </div>
-                <div class="w-full h-2.5 rounded-full hp-bar-bg">
-                    <div id="p0Bar" class="h-full rounded-full" style="width:100%;transition:width .22s ease-out"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-400">
-                    <span id="p0Skill"></span>
-                    <span id="p0Charge" class="font-semibold">0%</span>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-                <div class="flex items-center justify-between">
-                    <span id="p1Hp" class="font-display text-sm font-bold"></span>
-                    <div class="flex items-center gap-1.5">
-                        <span id="p1Name" class="text-xs font-bold tracking-wide text-slate-200 uppercase"></span>
-                        <span id="p1Dot" class="w-2.5 h-2.5 rounded-full"></span>
-                    </div>
-                </div>
-                <div class="w-full h-2.5 rounded-full hp-bar-bg flex justify-end">
-                    <div id="p1Bar" class="h-full rounded-full" style="width:100%;transition:width .22s ease-out"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-400">
-                    <span id="p1Charge" class="font-semibold">0%</span>
-                    <span id="p1Skill"></span>
-                </div>
-            </div>
-        </section>
+        <!-- Panel Status HP (diisi otomatis, 1 atau 2 petarung per tim) -->
+        <section id="hud" class="grid grid-cols-2 gap-3 bg-[#1c2123]/90 p-3 rounded-2xl border border-[#2c3336]"></section>
 
         <!-- Kotak Arena Pertarungan -->
         <div class="arena-wrapper" id="arenaContainer">
@@ -268,18 +257,17 @@
 
         <!-- Pemilih Karakter (data dari characters.js) -->
         <section class="bg-[#1c2123] p-3 rounded-2xl border border-[#2c3336] flex flex-col gap-2.5">
-            <div class="flex items-center justify-between gap-2">
-                <div id="slotTabs" class="flex gap-1.5"></div>
-                <div class="flex gap-1.5">
-                    <button id="btnSwap" class="btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Tukar</button>
-                    <button id="btnRandom" class="btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Acak</button>
-                </div>
+            <div id="slotTabs" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="flex gap-1.5">
+                <input id="rosterSearch" type="search" placeholder="Cari nama atau tipe..." class="flex-1 min-w-0 bg-[#141718] border border-[#2c3336] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-slate-500">
+                <button id="btnSwap" class="btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Tukar</button>
+                <button id="btnRandom" class="btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Acak</button>
             </div>
             <div id="roster" class="grid grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1 pt-1"></div>
         </section>
 
         <!-- Panel Kontrol Tambahan: Suara -->
-        <section class="flex items-center justify-center bg-[#1c2123] px-3.5 py-2.5 rounded-xl border border-[#2c3336]">
+        <section class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 bg-[#1c2123] px-3.5 py-2.5 rounded-xl border border-[#2c3336]">
             <button id="btnMute" class="text-xs font-medium text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer py-1">
                 <svg id="iconSoundOn" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
@@ -289,9 +277,35 @@
                 </svg>
                 <span id="textMute">Suara Aktif</span>
             </button>
+            <button id="btnMusic" class="text-xs font-medium text-slate-300 hover:text-white cursor-pointer py-1">🎵 Musik Aktif</button>
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-400">Volume musik
+                <input id="musicVol" type="range" min="0" max="100" value="45" class="w-24 accent-yellow-400">
+            </label>
+            <p id="musicHint" class="hidden w-full text-[10px] text-slate-500">backsound.mp3 belum ketemu. Taruh file-nya satu folder dengan index.html.</p>
         </section>
+        <audio id="bgm" src="backsound.mp3" loop preload="auto"></audio>
 
     </main>
+
+    <!-- Catatan Kuat & Lemah -->
+    <div id="notesModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3">
+        <div class="w-full max-w-[440px] max-h-[88dvh] flex flex-col bg-[#1c2123] border border-[#2c3336] rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-3.5 py-3 border-b border-[#2c3336]">
+                <h2 class="font-display font-bold text-white">Catatan Kuat &amp; Lemah</h2>
+                <button id="btnNotesClose" class="btn-control px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">Tutup</button>
+            </div>
+            <div class="flex gap-1.5 px-3.5 pt-3">
+                <button data-tab="match" class="noteTab btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Lawan sekarang</button>
+                <button data-tab="all" class="noteTab btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Semua Pokémon</button>
+                <button data-tab="types" class="noteTab btn-control px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">Tabel Tipe</button>
+            </div>
+            <p class="px-3.5 pt-2 text-[10px] leading-relaxed text-slate-500">Damage jurus: ×2 atau lebih = kuat, di bawah ×1 = kurang mempan. Yang dihitung tipe pertama si penyerang. Tabrakan biasa tidak terpengaruh tipe.</p>
+            <div class="px-3.5 pt-2" id="noteSearchWrap">
+                <input id="noteSearch" type="search" placeholder="Cari Pokémon atau tipe..." class="w-full bg-[#141718] border border-[#2c3336] rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-slate-500">
+            </div>
+            <div id="notesBody" class="p-3.5 overflow-y-auto flex flex-col gap-2"></div>
+        </div>
+    </div>
 
     <script src="skills.js"></script>
     <script src="characters.js"></script>
@@ -523,16 +537,11 @@
 
         // Elemen UI
         const matchTitle = document.getElementById('matchTitle');
-        const hud = [0, 1].map(i => ({
-            name: document.getElementById(`p${i}Name`),
-            dot: document.getElementById(`p${i}Dot`),
-            hp: document.getElementById(`p${i}Hp`),
-            bar: document.getElementById(`p${i}Bar`),
-            skill: document.getElementById(`p${i}Skill`),
-            charge: document.getElementById(`p${i}Charge`)
-        }));
+        const hudBox = document.getElementById('hud');
+        let hud = [];
         const slotTabs = document.getElementById('slotTabs');
         const roster = document.getElementById('roster');
+        const rosterSearch = document.getElementById('rosterSearch');
         const btnRandom = document.getElementById('btnRandom');
         const btnSwap = document.getElementById('btnSwap');
 
@@ -571,6 +580,9 @@
         let particles = [];
         let floatingTexts = [];
 
+        const TEAM_COLOR = ['#fbbf24', '#38bdf8'];
+        const fighterRadius = () => teamSize === 1 ? Math.max(26, logicalSize * 0.082) : Math.max(22, logicalSize * 0.068);
+
         function resizeCanvas() {
             const rect = arenaContainer.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -583,12 +595,12 @@
         window.addEventListener('resize', () => {
             const oldSize = logicalSize;
             resizeCanvas();
-            if (fighters.length === 2 && oldSize > 0) {
+            if (fighters.length && oldSize > 0) {
                 const ratio = logicalSize / oldSize;
                 fighters.forEach(f => {
                     f.x *= ratio;
                     f.y *= ratio;
-                    f.radius = Math.max(26, logicalSize * 0.082);
+                    f.radius = fighterRadius();
                 });
             }
         });
@@ -624,27 +636,45 @@
         }
 
         const DB = (window.CHARACTER_DB || []).map(normalizeChar);
-        let selection = [DB[0], DB[1]];
+        const byId = (id) => DB.find(c => c.id === id);
+        // slot 0,1 = Tim A; slot 2,3 = Tim B. Mode 1 vs 1 memakai slot 0 dan 2.
+        let picks = ['pikachu', 'eevee', 'piplup', 'charmander'].map((id, i) => byId(id) || DB[i % DB.length]);
+        let teamSize = 1;
         let activeSlot = 0;
         try {
-            const ids = JSON.parse(localStorage.getItem('arena.sel'));
-            const byId = (id) => DB.find(c => c.id === id);
-            if (ids && byId(ids[0]) && byId(ids[1])) selection = [byId(ids[0]), byId(ids[1])];
+            const saved = JSON.parse(localStorage.getItem('arena.sel2'));
+            const old = JSON.parse(localStorage.getItem('arena.sel'));
+            if (saved && saved.ids) {
+                teamSize = saved.size === 2 ? 2 : 1;
+                picks = picks.map((c, i) => byId(saved.ids[i]) || c);
+            } else if (old) {
+                picks[0] = byId(old[0]) || picks[0];
+                picks[2] = byId(old[1]) || picks[2];
+            }
         } catch (e) {}
 
+        const slots = () => teamSize === 1 ? [0, 2] : [0, 1, 2, 3];
+        const lineup = () => slots().map(i => picks[i]);
+        const slotLabel = (i) => teamSize === 1 ? (i ? 'P2' : 'P1') : (i < 2 ? 'A' : 'B') + (i % 2 + 1);
+
         function saveSelection() {
-            try { localStorage.setItem('arena.sel', JSON.stringify(selection.map(c => c.id))); } catch (e) {}
+            try { localStorage.setItem('arena.sel2', JSON.stringify({ size: teamSize, ids: picks.map(c => c.id) })); } catch (e) {}
         }
 
         function createFighters() {
-            const radius = Math.max(26, logicalSize * 0.082);
-            fighters = selection.map((c, i) => {
-                const angle = (i ? Math.PI : 0) + (Math.random() * 0.8 + 0.3) * (Math.random() < 0.5 ? 1 : -1);
+            const radius = fighterRadius();
+            fighters = lineup().map((c, i) => {
+                const team = teamSize === 1 ? i : Math.floor(i / 2);
+                const angle = (team ? Math.PI : 0) + (Math.random() * 0.8 + 0.3) * (Math.random() < 0.5 ? 1 : -1);
                 const spd = logicalSize * 0.62 * c.speed;
+                const px = teamSize === 1 ? (team ? 0.72 : 0.28) : (team ? 0.78 : 0.22);
+                const py = teamSize === 1 ? (team ? 0.52 : 0.48) : (i % 2 ? 0.72 : 0.28);
                 return {
                     id: c.id, name: c.name.toUpperCase(), skill: c.skill, types: c.types, power: c.power, speedMul: c.speed,
-                    chargeRate: c.chargeRate || 1,
-                    x: logicalSize * (i ? 0.72 : 0.28), y: logicalSize * (i ? 0.52 : 0.48),
+                    team,
+                    // 4 petarung = jurus sedikit lebih jarang supaya layar tidak terlalu ramai
+                    chargeRate: (c.chargeRate || 1) * (teamSize === 2 ? 0.85 : 1),
+                    x: logicalSize * px, y: logicalSize * py,
                     vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, radius,
                     hp: c.hp, maxHp: c.hp,
                     color: c.color, secondaryColor: tint(c.color, 0.55), glowColor: rgba(c.color, 0.55),
@@ -654,57 +684,84 @@
             });
         }
 
+        const teamNames = (t, sep = ' & ') => fighters.filter(f => f.team === t).map(f => f.name).join(sep);
+
         function prepareMatch() {
             gameState = 'IDLE';
+            music.stop();
             createFighters();
             particles = []; floatingTexts = []; shakeTime = 0;
             effects.length = 0; countdown = 0;
+            buildHUD();
             renderHeader();
             updateHUD();
             updatePauseUI();
             winnerBadge.classList.add('hidden');
             winnerBadge.style.cssText = '';
             overlayTitle.textContent = 'Siap Bertarung?';
-            overlayDesc.textContent = `${fighters[0].name} dan ${fighters[1].name} akan saling beradu di arena dengan serangan otomatis dan jurus khas.`;
+            overlayDesc.textContent = teamSize === 1
+                ? `${fighters[0].name} dan ${fighters[1].name} akan saling beradu di arena dengan serangan otomatis dan jurus khas.`
+                : `Tim A (${teamNames(0)}) melawan Tim B (${teamNames(1)}). Tim terakhir yang bertahan menang.`;
             overlayBtnText.textContent = 'Mulai Pertarungan';
             overlayScreen.classList.remove('opacity-0', 'pointer-events-none');
         }
 
         function pick(c) {
-            selection[activeSlot] = c;
-            activeSlot = 1 - activeSlot;
+            picks[activeSlot] = c;
+            const order = slots();
+            activeSlot = order[(order.indexOf(activeSlot) + 1) % order.length];
+            saveSelection();
+            renderRoster();
+            prepareMatch();
+        }
+
+        function setMode(size) {
+            teamSize = size;
+            activeSlot = 0;
             saveSelection();
             renderRoster();
             prepareMatch();
         }
 
         function renderRoster() {
+            document.querySelectorAll('.modeBtn').forEach(b => {
+                const on = Number(b.dataset.mode) === teamSize;
+                b.style.background = on ? '#facc15' : 'transparent';
+                b.style.color = on ? '#141718' : '#94a3b8';
+            });
+
             slotTabs.innerHTML = '';
-            selection.forEach((c, i) => {
-                const on = activeSlot === i;
+            // kolom kiri = tim A, kolom kanan = tim B
+            const order = teamSize === 1 ? [0, 2] : [0, 2, 1, 3];
+            order.forEach(i => {
+                const c = picks[i], on = activeSlot === i;
                 const b = document.createElement('button');
-                b.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border';
+                b.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer border truncate';
                 b.style.cssText = `color:${on ? '#141718' : c.color};background:${on ? c.color : 'transparent'};border-color:${c.color}`;
-                b.textContent = `P${i + 1} · ${c.name}`;
+                b.textContent = `${slotLabel(i)} · ${c.name}`;
                 b.onclick = () => { activeSlot = i; renderRoster(); };
                 slotTabs.appendChild(b);
             });
 
+            const q = rosterSearch.value.trim().toLowerCase();
+            const scroll = roster.scrollTop;
             roster.innerHTML = '';
-            DB.forEach(c => {
+            DB.filter(c => !q || c.name.toLowerCase().includes(q) || c.types.some(t => t.startsWith(q))).forEach(c => {
                 const a = assets.images[c.id];
                 const src = a && a.loaded ? a.img.src : c.image;
-                const picked = selection.indexOf(c);
+                const used = slots().filter(i => picks[i] === c).map(slotLabel).join(' ');
                 const b = document.createElement('button');
-                b.className = 'relative flex flex-col items-center gap-1 p-1.5 rounded-xl border cursor-pointer hover:bg-[#232a2d]';
-                b.style.borderColor = picked >= 0 ? c.color : '#2c3336';
+                b.className = 'relative flex flex-col items-center gap-1 p-1.5 rounded-xl border cursor-pointer hover:bg-[#232a2d] min-w-0';
+                b.style.borderColor = used ? c.color : '#2c3336';
                 b.innerHTML =
                     `<div class="relative w-11 h-11 rounded-full overflow-hidden flex items-center justify-center font-display font-bold text-lg text-white/80" style="background:radial-gradient(circle at 30% 30%,${tint(c.color, 0.3)},${shade(c.color, 0.5)})">${c.name[0]}<img src="${src}" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>` +
-                    `<span class="text-[10px] font-semibold text-slate-300 truncate max-w-full">${c.name}</span><span class="text-[9px] uppercase tracking-wide" style="color:${c.color}">${c.types.join('/')}</span>` +
-                    (picked >= 0 ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-bold text-[#141718] flex items-center justify-center" style="background:${c.color}">${picked + 1}</span>` : '');
+                    `<span class="text-[10px] font-semibold text-slate-300 truncate max-w-full">${c.name}</span><span class="text-[9px] uppercase tracking-wide truncate max-w-full" style="color:${c.color}">${c.types.join('/')}</span>` +
+                    (used ? `<span class="absolute top-0 right-0 px-1 rounded-md text-[9px] font-bold text-[#141718]" style="background:${c.color}">${used}</span>` : '');
                 b.onclick = () => pick(c);
                 roster.appendChild(b);
             });
+            if (!roster.children.length) roster.innerHTML = '<p class="col-span-4 text-center text-xs text-slate-500 py-4">Tidak ada yang cocok.</p>';
+            roster.scrollTop = scroll;
         }
 
         function startBattle() {
@@ -719,6 +776,9 @@
             effects.length = 0;
 
             gameState = 'RUNNING';
+            music.start();
+            buildHUD();
+            renderHeader();
             overlayScreen.classList.add('opacity-0', 'pointer-events-none');
             updatePauseUI();
             updateHUD();
@@ -790,16 +850,16 @@
             return Math.max(0.25, defTypes.reduce((m, d) => m * (row[d] ?? 1), 1));
         }
 
-        function applyDamage(target, amount, color, label = '', typed = true) {
-            if (gameState !== 'RUNNING') return;
+        // attacker = null untuk tabrakan biasa (tidak dipengaruhi tipe)
+        function applyDamage(target, amount, color, label = '', attacker = null) {
+            if (gameState !== 'RUNNING' || target.hp <= 0) return;
             if (target.shieldT > 0) {
                 announce(target, 'BLOCK');
                 spawnParticles(target.x, target.y, '#ffffff', 6, 100);
                 return;
             }
-            if (typed) {
-                const att = fighters[1 - fighters.indexOf(target)];
-                const m = typeMult(att.skill.element, target.types);
+            if (attacker) {
+                const m = typeMult(attacker.skill.element, target.types);
                 if (m !== 1) {
                     amount = Math.max(1, Math.round(amount * m));
                     label = m > 1 ? 'SUPER!' : 'RESIST';
@@ -808,34 +868,76 @@
             target.hp = Math.max(0, target.hp - amount);
             target.flashTimer = 0.15;
             spawnFloatingDamage(target.x, target.y, amount, color, label);
-            updateHUD();
 
             if (target.hp <= 0) {
-                endBattle(fighters[1 - fighters.indexOf(target)]);
+                if (fighters.some(f => f.team === target.team && f.hp > 0)) knockOut(target);
+                else endBattle(1 - target.team);
             }
+            updateHUD();
         }
 
-        function endBattle(winner) {
+        function knockOut(f) {
+            f.trail.length = 0;
+            f.charge = 0;
+            announce(f, 'KO!');
+            triggerShake(8, 0.3);
+            spawnParticles(f.x, f.y, f.color, 30, 260);
+            spawnShockwave(f.x, f.y, f.color, 90);
+        }
+
+        function endBattle(team) {
             gameState = 'GAMEOVER';
-            wins[winner.id] = (wins[winner.id] || 0) + 1;
+            const winners = fighters.filter(f => f.team === team);
+            const color = teamSize === 1 ? winners[0].color : TEAM_COLOR[team];
+            [...new Set(winners.map(f => f.id))].forEach(id => { wins[id] = (wins[id] || 0) + 1; });
             renderHeader();
+            music.fadeOut();
             sound.playVictory();
             triggerShake(9, 0.35);
-            spawnParticles(winner.x, winner.y, winner.color, 35, 250);
+            winners.filter(f => f.hp > 0).forEach(f => spawnParticles(f.x, f.y, f.color, 35, 250));
 
             winnerBadge.classList.remove('hidden');
-            winnerBadge.style.cssText = `color:${winner.color};border-color:${rgba(winner.color, 0.4)};background:${rgba(winner.color, 0.1)}`;
-            overlayTitle.innerHTML = `<span style="color:${winner.color}">${winner.name}</span> MENANG!`;
-
-            overlayDesc.textContent = `${winner.name} berhasil bertahan dengan sisa ${winner.hp} HP di arena pertarungan!`;
+            winnerBadge.style.cssText = `color:${color};border-color:${rgba(color, 0.4)};background:${rgba(color, 0.1)}`;
+            winnerBadge.textContent = teamSize === 1 ? 'Pemenang Arena' : `Tim ${team ? 'B' : 'A'} Menang`;
+            overlayTitle.innerHTML = winners.map(f => `<span style="color:${f.color}">${f.name}</span>`).join(' &amp; ') + ' MENANG!';
+            overlayDesc.textContent = teamSize === 1
+                ? `${winners[0].name} berhasil bertahan dengan sisa ${winners[0].hp} HP di arena pertarungan!`
+                : `Sisa HP: ${winners.map(f => `${f.name} ${f.hp > 0 ? f.hp : 'KO'}`).join(' · ')}`;
             overlayBtnText.textContent = 'Tanding Ulang';
             overlayScreen.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function buildHUD() {
+            hudBox.innerHTML = '';
+            hud = [];
+            [0, 1].forEach(team => {
+                const col = document.createElement('div');
+                col.className = 'flex flex-col gap-2.5 min-w-0';
+                const flip = team ? 'flex-row-reverse' : '';
+                fighters.forEach((f, i) => {
+                    if (f.team !== team) return;
+                    const box = document.createElement('div');
+                    box.className = 'flex flex-col gap-1.5 min-w-0';
+                    box.innerHTML =
+                        `<div class="flex items-center justify-between gap-1 ${flip}">
+                            <div class="flex items-center gap-1.5 min-w-0 ${flip}"><span class="dot w-2.5 h-2.5 rounded-full shrink-0"></span><span class="name text-xs font-bold tracking-wide text-slate-200 uppercase truncate"></span></div>
+                            <span class="hp font-display text-sm font-bold"></span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full hp-bar-bg flex ${team ? 'justify-end' : ''}"><div class="bar h-full rounded-full" style="width:100%;transition:width .22s ease-out"></div></div>
+                        <div class="flex justify-between items-center gap-1 text-[10px] text-slate-400 ${flip}"><span class="skill truncate"></span><span class="charge font-semibold"></span></div>`;
+                    col.appendChild(box);
+                    hud[i] = { box };
+                    ['name', 'dot', 'hp', 'bar', 'skill', 'charge'].forEach(k => { hud[i][k] = box.querySelector('.' + k); });
+                });
+                hudBox.appendChild(col);
+            });
         }
 
         function renderHeader() {
             fighters.forEach((f, i) => {
                 const h = hud[i];
-                h.name.textContent = f.name + (wins[f.id] ? ' (' + wins[f.id] + ' menang)' : '');
+                const w = wins[f.id] ? (teamSize === 1 ? ` (${wins[f.id]} menang)` : ` ★${wins[f.id]}`) : '';
+                h.name.textContent = f.name + w;
                 h.dot.style.cssText = `background:${f.color};box-shadow:0 0 8px ${f.color}`;
                 h.hp.style.color = f.color;
                 h.charge.style.color = f.color;
@@ -843,17 +945,19 @@
                 h.bar.style.background = `linear-gradient(90deg, ${shade(f.color, 0.35)}, ${f.color})`;
                 h.bar.style.boxShadow = `0 0 12px ${rgba(f.color, 0.5)}`;
             });
-            const [a, b] = fighters;
-            matchTitle.innerHTML = `<span style="color:${a.color}">${a.name}</span><span class="text-slate-500 text-lg sm:text-xl mx-1.5 font-normal">VS</span><span style="color:${b.color}">${b.name}</span>`;
-            document.title = `${a.name} VS ${b.name} - Arena Battle`;
+            const side = (t) => fighters.filter(f => f.team === t).map(f => `<span style="color:${f.color}">${f.name}</span>`).join(' <span class="text-slate-500">&amp;</span> ');
+            const vs = ' <span class="text-slate-500 text-lg sm:text-xl mx-0.5 font-normal">VS</span> ';
+            matchTitle.innerHTML = teamSize === 1 ? side(0) + vs + side(1) : `<span class="text-base sm:text-lg leading-snug">${side(0)}${vs}${side(1)}</span>`;
+            document.title = `${teamNames(0)} VS ${teamNames(1)} - Arena Battle`;
         }
 
         function updateHUD() {
             fighters.forEach((f, i) => {
                 const h = hud[i];
-                h.hp.textContent = f.hp;
+                h.hp.textContent = f.hp > 0 ? f.hp : 'KO';
                 h.bar.style.width = `${(f.hp / f.maxHp) * 100}%`;
-                h.charge.textContent = `${Math.min(100, Math.floor(f.charge))}%`;
+                h.charge.textContent = f.hp > 0 ? `${Math.min(100, Math.floor(f.charge))}%` : '-';
+                h.box.style.opacity = f.hp > 0 ? 1 : 0.4;
             });
         }
 
@@ -895,12 +999,9 @@
                 shakeTime = Math.max(0, shakeTime - scaledDt);
             }
 
-            const pika = fighters[0];
-            const pip = fighters[1];
-
-            // 1. Update Pergerakan & Charge Kedua Petarung
-            fighters.forEach((f, idx) => {
-                const opponent = fighters[1 - idx];
+            // 1. Update Pergerakan & Charge Semua Petarung
+            fighters.forEach(f => {
+                if (f.hp <= 0) return;
 
                 if (f.flashTimer > 0) f.flashTimer = Math.max(0, f.flashTimer - scaledDt);
 
@@ -966,73 +1067,85 @@
                 }
 
                 // Cek apakah energi jurus sudah penuh (100%)
-                if (f.charge >= 100 && gameState === 'RUNNING') {
-                    f.charge = 0;
-                    castSkill(f, opponent);
+                if (f.charge >= 100 && gameState === 'RUNNING' && f.hp > 0) {
+                    if (f.hold > 0 || f.air > 0) f.charge = 100; // tunggu jurus sebelumnya selesai
+                    else {
+                        f.charge = 0;
+                        castSkill(f, chooseTarget(f));
+                    }
                 }
             });
 
-            // 2. Deteksi Tabrakan Langsung Antar Kedua Bola
-            const dx = pip.x - pika.x;
-            const dy = pip.y - pika.y;
-            const dist = Math.hypot(dx, dy);
-            const minDist = pika.radius + pip.radius;
-
-            if (dist < minDist && dist > 0 && !pika.hold && !pip.hold && !pika.air && !pip.air) {
-                const overlap = (minDist - dist) * 0.5;
-                const nx = dx / dist;
-                const ny = dy / dist;
-
-                pika.x -= nx * overlap;
-                pika.y -= ny * overlap;
-                pip.x += nx * overlap;
-                pip.y += ny * overlap;
-
-                const dvx = pip.vx - pika.vx;
-                const dvy = pip.vy - pika.vy;
-                const velAlongNormal = dvx * nx + dvy * ny;
-
-                if (velAlongNormal < 0) {
-                    const restitution = 1.02;
-                    const impulse = -(1 + restitution) * velAlongNormal * 0.5;
-
-                    pika.vx -= impulse * nx;
-                    pika.vy -= impulse * ny;
-                    pip.vx += impulse * nx;
-                    pip.vy += impulse * ny;
-
-                    normalizeFighterSpeed(pika);
-                    normalizeFighterSpeed(pip);
-
-                    sound.playClash();
-                    hitStopFrames = 2;
-                    triggerShake(5, 0.16);
-
-                    const midX = (pika.x + pip.x) * 0.5;
-                    const midY = (pika.y + pip.y) * 0.5;
-                    spawnShockwave(midX, midY, '#ffffff', 55);
-                    spawnParticles(midX, midY, pika.color, 8, 160);
-                    spawnParticles(midX, midY, pip.color, 8, 160);
-
-                    const dealt = fighters.map(f => ({
-                        dash: f.dashT > 0,
-                        d: Math.round((Math.random() < 0.5 ? 2 : 3) * f.power * (f.dashT > 0 ? 2.5 : 1))
-                    }));
-                    fighters.forEach(f => { f.dashT = 0; });
-                    applyDamage(pip, dealt[0].d, pika.color, dealt[0].dash ? 'DASH!' : '', false);
-                    if (gameState === 'RUNNING') {
-                        applyDamage(pika, dealt[1].d, pip.color, dealt[1].dash ? 'DASH!' : '', false);
-                    }
-
-                    pika.charge += 12 * pika.chargeRate;
-                    pip.charge += 12 * pip.chargeRate;
-                }
+            // 2. Deteksi Tabrakan Langsung Antar Bola
+            for (let i = 0; i < fighters.length; i++) {
+                for (let j = i + 1; j < fighters.length; j++) collide(fighters[i], fighters[j]);
             }
 
             // 3. Partikel, teks damage, dan efek jurus
             updateVisuals(scaledDt);
 
             updateHUD();
+        }
+
+        // biasanya mengincar musuh terdekat, kadang yang lain
+        function chooseTarget(f) {
+            const list = fighters.filter(e => e.team !== f.team && e.hp > 0)
+                .sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y));
+            return Math.random() < 0.7 ? list[0] : rnd(list);
+        }
+
+        function collide(a, b) {
+            if (gameState !== 'RUNNING' || a.hp <= 0 || b.hp <= 0 || a.hold || b.hold || a.air || b.air) return;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius;
+            if (dist >= minDist || dist <= 0) return;
+
+            const overlap = (minDist - dist) * 0.5;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const velAlongNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (velAlongNormal >= 0) return;
+
+            const impulse = -(1 + 1.02) * velAlongNormal * 0.5;
+            a.vx -= impulse * nx;
+            a.vy -= impulse * ny;
+            b.vx += impulse * nx;
+            b.vy += impulse * ny;
+            normalizeFighterSpeed(a);
+            normalizeFighterSpeed(b);
+
+            // teman satu tim cuma memantul, tidak saling melukai
+            if (a.team === b.team) { sound.playBounce(); return; }
+
+            sound.playClash();
+            hitStopFrames = 2;
+            triggerShake(5, 0.16);
+
+            const midX = (a.x + b.x) * 0.5;
+            const midY = (a.y + b.y) * 0.5;
+            spawnShockwave(midX, midY, '#ffffff', 55);
+            spawnParticles(midX, midY, a.color, 8, 160);
+            spawnParticles(midX, midY, b.color, 8, 160);
+
+            const roll = (f) => ({
+                dash: f.dashT > 0,
+                d: Math.round((Math.random() < 0.5 ? 2 : 3) * f.power * (f.dashT > 0 ? 2.5 : 1))
+            });
+            const da = roll(a), db = roll(b);
+            a.dashT = 0;
+            b.dashT = 0;
+            applyDamage(b, da.d, a.color, da.dash ? 'DASH!' : '');
+            applyDamage(a, db.d, b.color, db.dash ? 'DASH!' : '');
+
+            a.charge += 12 * a.chargeRate;
+            b.charge += 12 * b.chargeRate;
         }
 
         function normalizeFighterSpeed(f) {
@@ -1057,9 +1170,11 @@
 
             effects.forEach(e => { ctx.save(); e.under(ctx); ctx.restore(); });
 
-            fighters.forEach(drawFighterTrail);
+            // di 2 vs 2 yang sudah KO hilang dari arena
+            const shown = fighters.filter(f => f.hp > 0 || teamSize === 1);
+            shown.forEach(drawFighterTrail);
             // yang sedang melompat digambar paling atas
-            [...fighters].sort((a, b) => a.scale - b.scale).forEach(drawFighter);
+            shown.sort((a, b) => a.scale - b.scale).forEach(drawFighter);
 
             effects.forEach(e => { ctx.save(); e.draw(ctx); ctx.restore(); });
             drawParticles(ctx);
@@ -1105,18 +1220,19 @@
         }
 
         function drawArenaBackground() {
-            if (fighters.length === 2) {
+            if (fighters.length) {
                 const t = performance.now() / 1000;
-                fighters.forEach((f, i) => {
+                const sides = teamSize === 1 ? fighters.map(f => f.color) : TEAM_COLOR;
+                sides.forEach((color, i) => {
                     const gx = i ? logicalSize : 0;
                     const g = ctx.createRadialGradient(gx, logicalSize / 2, 0, gx, logicalSize / 2, logicalSize * 0.8);
-                    g.addColorStop(0, rgba(f.color, 0.18));
-                    g.addColorStop(1, rgba(f.color, 0));
+                    g.addColorStop(0, rgba(color, 0.18));
+                    g.addColorStop(1, rgba(color, 0));
                     ctx.fillStyle = g;
                     ctx.fillRect(0, 0, logicalSize, logicalSize);
                 });
                 for (let i = 0; i < 26; i++) {
-                    ctx.fillStyle = rgba(fighters[i % 2].color, 0.22);
+                    ctx.fillStyle = rgba(sides[i % 2], 0.22);
                     const x = (i * 83 + Math.sin(t + i) * 12 + logicalSize) % logicalSize;
                     const y = logicalSize - ((t * (14 + (i % 5) * 4) + i * 47) % logicalSize);
                     ctx.beginPath();
@@ -1297,6 +1413,21 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillText(f.hp, 0, py + ph / 2 + 1);
 
+            // penanda tim (2 vs 2)
+            if (teamSize === 2) {
+                const tc = TEAM_COLOR[f.team];
+                ctx.strokeStyle = tc;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.arc(0, 0, r + 11, 0, Math.PI * 2); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = tc;
+                ctx.beginPath(); ctx.arc(-r * 0.82, -r * 0.82, r * 0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f1213';
+                ctx.font = `800 ${Math.round(r * 0.4)}px "Space Grotesk", sans-serif`;
+                ctx.fillText(f.team ? 'B' : 'A', -r * 0.82, -r * 0.82 + 1);
+            }
+
             // bintang berputar saat stun
             if (f.stunTimer > 0.08) {
                 for (let i = 0; i < 3; i++) {
@@ -1306,6 +1437,159 @@
             }
             ctx.restore();
         }
+
+        /**
+         * MUSIK LATAR (backsound.mp3)
+         */
+        const bgm = document.getElementById('bgm');
+        const btnMusic = document.getElementById('btnMusic');
+        const volSlider = document.getElementById('musicVol');
+        const musicHint = document.getElementById('musicHint');
+        const music = {
+            on: true,
+            fade: 0,
+            volume: () => volSlider.value / 100,
+            play() {
+                clearInterval(this.fade);
+                if (!this.on || sound.muted) return;
+                bgm.volume = this.volume();
+                const p = bgm.play();
+                if (p) p.catch(() => {});
+            },
+            start() {
+                try { bgm.currentTime = 0; } catch (e) {}
+                this.play();
+            },
+            pause() { clearInterval(this.fade); bgm.pause(); },
+            stop() {
+                this.pause();
+                try { bgm.currentTime = 0; } catch (e) {}
+            },
+            fadeOut() {
+                clearInterval(this.fade);
+                this.fade = setInterval(() => {
+                    bgm.volume = Math.max(0, bgm.volume - 0.03);
+                    // di sebagian HP volume tidak bisa diubah, jadi langsung berhenti
+                    if (bgm.volume <= 0.01 || bgm.volume > this.volume()) this.pause();
+                }, 100);
+                setTimeout(() => { if (gameState === 'GAMEOVER') this.pause(); }, 2500);
+            },
+            // dipanggil saat tombol suara/musik diubah
+            sync() {
+                btnMusic.textContent = this.on ? '🎵 Musik Aktif' : '🎵 Musik Mati';
+                btnMusic.style.opacity = this.on ? 1 : 0.55;
+                if (!this.on || sound.muted) this.pause();
+                else if (gameState === 'RUNNING') this.play();
+                try { localStorage.setItem('arena.audio', JSON.stringify({ on: this.on, vol: Number(volSlider.value) })); } catch (e) {}
+            }
+        };
+        try {
+            const a = JSON.parse(localStorage.getItem('arena.audio'));
+            if (a) { music.on = a.on !== false; volSlider.value = a.vol ?? 45; }
+        } catch (e) {}
+
+        const showMusicHint = () => musicHint.classList.remove('hidden');
+        bgm.addEventListener('error', showMusicHint);
+        if (bgm.error || bgm.networkState === 3) showMusicHint();
+        btnMusic.addEventListener('click', () => { music.on = !music.on; music.sync(); });
+        volSlider.addEventListener('input', () => { bgm.volume = music.volume(); music.sync(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) music.pause();
+            else if (gameState === 'RUNNING') music.play();
+        });
+
+        /**
+         * CATATAN KUAT & LEMAH
+         */
+        const notesModal = document.getElementById('notesModal');
+        const notesBody = document.getElementById('notesBody');
+        const noteSearch = document.getElementById('noteSearch');
+        const ALL_TYPES = Object.keys(window.TYPE_CHART || {});
+        let noteTab = 'match';
+        let pausedByNotes = false;
+
+        const chip = (t) => `<span class="chip" style="background:${(TYPE_LOOK[t] || TYPE_LOOK.normal).color}">${t}</span>`;
+        const chips = (list) => list.length ? list.map(chip).join('') : '<span class="text-slate-500">tidak ada</span>';
+        const names = (list) => list.length ? list.map(c => `<span style="color:${c.color}">${c.name}</span>`).join(', ') : '<span class="text-slate-500">tidak ada</span>';
+        const noteCard = (html) => `<div class="rounded-xl border border-[#2c3336] bg-[#141718] p-2.5 text-[11px] leading-relaxed text-slate-300">${html}</div>`;
+        const multBadge = (m) => {
+            const [color, word] = m > 1 ? ['#4ade80', 'kuat'] : m < 1 ? ['#fb7185', 'kurang mempan'] : ['#94a3b8', 'biasa'];
+            return `<span class="font-bold" style="color:${color}">×${m} ${word}</span>`;
+        };
+
+        function matchNotes() {
+            const list = lineup(), team = (i) => teamSize === 1 ? i : Math.floor(i / 2);
+            return list.map((c, i) => noteCard(
+                `<div class="font-bold text-xs mb-1" style="color:${c.color}">${c.name} menyerang pakai ${chip(c.skill.element)}</div>` +
+                list.filter((_, j) => team(j) !== team(i)).map(e =>
+                    `<div class="flex justify-between gap-2"><span>ke <span style="color:${e.color}">${e.name}</span></span>${multBadge(typeMult(c.skill.element, e.types))}</div>`
+                ).join('')
+            )).join('');
+        }
+
+        function allNotes(q) {
+            return DB.filter(c => !q || c.name.toLowerCase().includes(q) || c.types.some(t => t.startsWith(q))).map(c => {
+                const row = window.TYPE_CHART[c.skill.element] || {};
+                const strong = ALL_TYPES.filter(t => (row[t] ?? 1) > 1);
+                const weak = ALL_TYPES.filter(t => typeMult(t, c.types) > 1);
+                return `<details class="rounded-xl border border-[#2c3336] bg-[#141718] p-2.5 text-[11px] leading-relaxed text-slate-300">
+                    <summary>
+                        <div class="flex items-center justify-between gap-2 mb-1"><span class="font-bold text-xs" style="color:${c.color}">${c.name}</span><span>${c.types.map(chip).join('')}</span></div>
+                        <div><b class="text-emerald-400">Kuat lawan tipe:</b> ${chips(strong)}</div>
+                        <div><b class="text-rose-400">Lemah sama tipe:</b> ${chips(weak)}</div>
+                        <div class="text-[10px] text-slate-500">ketuk untuk lihat nama Pokémon-nya ▾</div>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-[#2c3336]">
+                        <div class="mb-1.5"><b class="text-emerald-400">Kuat lawan:</b> ${names(DB.filter(e => typeMult(c.skill.element, e.types) > 1))}</div>
+                        <div class="mb-1.5"><b class="text-rose-400">Lemah sama:</b> ${names(DB.filter(e => typeMult(e.skill.element, c.types) > 1))}</div>
+                        <div><b class="text-slate-400">Serangannya kurang mempan ke:</b> ${names(DB.filter(e => typeMult(c.skill.element, e.types) < 1))}</div>
+                    </div>
+                </details>`;
+            }).join('') || noteCard('Tidak ada yang cocok.');
+        }
+
+        function typeNotes(q) {
+            return ALL_TYPES.filter(t => !q || t.startsWith(q)).map(t => {
+                const row = window.TYPE_CHART[t] || {};
+                return noteCard(
+                    `<div class="mb-1">${chip(t)}</div>` +
+                    `<div><b class="text-emerald-400">Kuat lawan:</b> ${chips(ALL_TYPES.filter(d => (row[d] ?? 1) > 1))}</div>` +
+                    `<div><b class="text-rose-400">Lemah sama:</b> ${chips(ALL_TYPES.filter(a => ((window.TYPE_CHART[a] || {})[t] ?? 1) > 1))}</div>`
+                );
+            }).join('') || noteCard('Tidak ada yang cocok.');
+        }
+
+        function renderNotes() {
+            const q = noteSearch.value.trim().toLowerCase();
+            document.querySelectorAll('.noteTab').forEach(b => {
+                const on = b.dataset.tab === noteTab;
+                b.style.background = on ? '#facc15' : '';
+                b.style.color = on ? '#141718' : '';
+            });
+            document.getElementById('noteSearchWrap').classList.toggle('hidden', noteTab === 'match');
+            notesBody.innerHTML = noteTab === 'match' ? matchNotes() : noteTab === 'all' ? allNotes(q) : typeNotes(q);
+        }
+
+        document.getElementById('btnNotes').addEventListener('click', () => {
+            pausedByNotes = gameState === 'RUNNING';
+            if (pausedByNotes) togglePause();
+            renderNotes();
+            notesModal.classList.remove('hidden');
+        });
+        const closeNotes = () => {
+            notesModal.classList.add('hidden');
+            if (pausedByNotes && gameState === 'PAUSED') togglePause();
+            pausedByNotes = false;
+        };
+        document.getElementById('btnNotesClose').addEventListener('click', closeNotes);
+        notesModal.addEventListener('click', (e) => { if (e.target === notesModal) closeNotes(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNotes(); });
+        document.querySelectorAll('.noteTab').forEach(b => b.addEventListener('click', () => {
+            noteTab = b.dataset.tab;
+            renderNotes();
+            notesBody.scrollTop = 0;
+        }));
+        noteSearch.addEventListener('input', renderNotes);
 
         function gameLoop(timestamp) {
             if (!lastTimestamp) lastTimestamp = timestamp;
@@ -1331,16 +1615,19 @@
         overlayStartBtn.addEventListener('click', startBattle);
         btnRestart.addEventListener('click', startBattle);
 
-        btnPause.addEventListener('click', () => {
+        function togglePause() {
             if (gameState === 'RUNNING') {
                 gameState = 'PAUSED';
+                music.pause();
                 updatePauseUI();
             } else if (gameState === 'PAUSED') {
                 gameState = 'RUNNING';
                 lastTimestamp = performance.now();
+                music.play();
                 updatePauseUI();
             }
-        });
+        }
+        btnPause.addEventListener('click', togglePause);
 
         btnSpeed.addEventListener('click', () => {
             speedMultiplier = speedMultiplier === 1 ? 2 : 1;
@@ -1355,18 +1642,24 @@
             textMute.textContent = isMuted ? 'Suara Mati' : 'Suara Aktif';
             iconSoundOn.classList.toggle('hidden', isMuted);
             iconSoundOff.classList.toggle('hidden', !isMuted);
+            music.sync();
         });
 
         btnRandom.addEventListener('click', () => {
-            const a = rnd(DB);
-            selection = [a, rnd(DB.filter(c => c !== a))];
+            const pool = [...DB];
+            slots().forEach(i => {
+                picks[i] = pool.splice(Math.floor(Math.random() * pool.length), 1)[0] || rnd(DB);
+            });
             saveSelection(); renderRoster(); prepareMatch();
         });
 
         btnSwap.addEventListener('click', () => {
-            selection.reverse();
+            picks = [picks[2], picks[3], picks[0], picks[1]];
             saveSelection(); renderRoster(); prepareMatch();
         });
+
+        rosterSearch.addEventListener('input', renderRoster);
+        document.querySelectorAll('.modeBtn').forEach(b => b.addEventListener('click', () => setMode(Number(b.dataset.mode))));
 
         window.onload = () => {
             if (DB.length < 2) {
@@ -1378,6 +1671,7 @@
             }
             DB.forEach(c => assets.load(c));
             resizeCanvas();
+            music.sync();
             renderRoster();
             prepareMatch();
             requestAnimationFrame(gameLoop);

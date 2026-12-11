@@ -69,6 +69,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="u-title">Battle Of Syaa</span>
                   <span class="u-desc">Pertarungan Ring Pokémon</span>
                 </a>
+                <a href="${p}../syaarhythm/index.html" class="u-card">
+                  <span class="u-title">Syaarhythm</span>
+                  <span class="u-desc">Piano Music</span>
+                </a>
               </div>
 
               <div class="universe-head" style="margin-top: 16px;">Eksperimen & Hal Random</div>
