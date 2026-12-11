@@ -59,8 +59,22 @@
             <span class="ic ic-tabung"><svg class="i"><use href="#i-save"/></svg></span>Transfer
           </button>
         </div>
+      </section>
 
-        <div class="summary-card">
+      <div class="main-col">
+        <section class="history">
+          <h2>Riwayat transaksi</h2>
+          <div class="chips" id="chips">
+            <button type="button" class="chip on" data-filter="semua">Semua</button>
+            <button type="button" class="chip" data-filter="pemasukan">Masuk</button>
+            <button type="button" class="chip" data-filter="pengeluaran">Keluar</button>
+            <button type="button" class="chip" data-filter="transfer">Transfer</button>
+          </div>
+          <div id="transaction-list"></div>
+        </section>
+
+        <!-- Posisi di paling bawah di bawah transaksi -->
+        <section class="summary-card">
           <h2>Ringkasan</h2>
           <div class="chips">
             <button type="button" class="chip on" data-chart="aset">Aset</button>
@@ -76,19 +90,8 @@
             </div>
             <div class="donut-list" id="donut-legend"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="history">
-        <h2>Riwayat transaksi</h2>
-        <div class="chips" id="chips">
-          <button type="button" class="chip on" data-filter="semua">Semua</button>
-          <button type="button" class="chip" data-filter="pemasukan">Masuk</button>
-          <button type="button" class="chip" data-filter="pengeluaran">Keluar</button>
-          <button type="button" class="chip" data-filter="transfer">Transfer</button>
-        </div>
-        <div id="transaction-list"></div>
-      </section>
+        </section>
+      </div>
     </main>
   </div>
 

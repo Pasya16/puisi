@@ -42,13 +42,11 @@ function formatRingkas(number) {
   return 'Rp' + n;
 }
 
-// Titik ribuan otomatis saat ngetik nominal
 inputNominal.addEventListener('input', (e) => {
   const v = e.target.value.replace(/\D/g, '');
   e.target.value = v ? new Intl.NumberFormat('id-ID').format(parseInt(v, 10)) : '';
 });
 
-// Ganti jenis transaksi di form
 function refreshAkun() {
   document.querySelectorAll('[data-akun]').forEach((b) => b.classList.toggle('on', b.dataset.akun === akun));
   labelAkun.textContent = tipe === 'pemasukan' ? 'Masuk ke' : tipe === 'pengeluaran' ? 'Dibayar dari' : 'Ambil dari';
@@ -82,7 +80,6 @@ function closeSheet() {
   form.reset();
 }
 
-// Hitung saldo per akun (data lama tanpa field akun dianggap GoPay)
 function getBalances() {
   const b = { gopay: 0, bni: 0 };
   transactions.forEach((item) => {
@@ -96,12 +93,12 @@ function getBalances() {
   return b;
 }
 
-// Render Donut Chart
 function renderDonut() {
   const ring = $('donut-ring');
   const subEl = $('donut-sub');
   const valEl = $('donut-val');
   const legendEl = $('donut-legend');
+  if (!ring || !subEl || !valEl || !legendEl) return;
 
   let slices = [];
   let centerLabel = '';
@@ -155,7 +152,8 @@ function renderDonut() {
 
   const total = slices.reduce((acc, s) => acc + s.value, 0);
   if (!total) {
-    ring.style.background = '#EEF2F8';
+    ring.style.backgroundImage = 'none';
+    ring.style.backgroundColor = '#EEF2F8';
     legendEl.innerHTML = `<p class="donut-empty">Belum ada data transaksi.</p>`;
     return;
   }
@@ -168,7 +166,7 @@ function renderDonut() {
     const end = currentDeg.toFixed(2);
     return `${s.color} ${start}deg ${end}deg`;
   });
-  ring.style.background = `conic-gradient(${stops.join(', ')})`;
+  ring.style.backgroundImage = `conic-gradient(${stops.join(', ')})`;
 
   legendEl.innerHTML = slices.map((s) => {
     const pct = Math.round((s.value / total) * 100);
@@ -186,7 +184,6 @@ function renderDonut() {
   }).join('');
 }
 
-// Saldo + simpan ke localStorage
 function updateDashboard() {
   const { gopay, bni } = getBalances();
 
@@ -205,7 +202,6 @@ function updateDashboard() {
   localStorage.setItem('my_finance_data', JSON.stringify(transactions));
 }
 
-// Riwayat, dikelompokkan per tanggal
 function renderList() {
   const rows = transactions
     .map((item, i) => ({ item, i }))
@@ -234,7 +230,6 @@ function renderList() {
   }).join('');
 }
 
-// Simpan transaksi
 form.addEventListener('submit', (e) => {
   e.preventDefault();
 
@@ -268,7 +263,6 @@ form.addEventListener('submit', (e) => {
   updateDashboard();
 });
 
-// Semua klik lewat satu listener
 document.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]');
   if (open) return openSheet(open.dataset.open);
@@ -306,7 +300,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
 });
 
-// Export PDF
 btnPdf.addEventListener('click', () => {
   if (transactions.length === 0) {
     alert('Belum ada data transaksi untuk dicetak!');
@@ -473,6 +466,5 @@ btnPdf.addEventListener('click', () => {
   doc.save(`Laporan-Moneysyaa-${fileDate}.pdf`);
 });
 
-// Inisialisasi
 setTipe('pengeluaran');
 updateDashboard();
