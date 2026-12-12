@@ -81,6 +81,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="u-title">Farmsyaa</span>
                   <span class="u-desc">Pertanian Santai</span>
                 </a>
+                <a href="${p}../chat/index.html" class="u-card">
+                  <span class="u-title">Chatty Syaa</span>
+                  <span class="u-desc">Chatting</span>
+                </a>
               </div>
 
               <div class="universe-head" style="margin-top: 16px;">Eksperimen & Hal Random</div>
