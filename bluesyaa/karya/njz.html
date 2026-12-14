@@ -217,9 +217,6 @@
     }
     .js .show .l { opacity: 1; transform: none; filter: none; }
 
-    .js .name span, .js .quote, .js .finale p {
-      /* diatur lewat .reveal di bawah */
-    }
     .js .reveal { opacity: 0; transform: translateY(18px) scale(.98); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
     .js .reveal.show { opacity: 1; transform: none; }
 
@@ -392,8 +389,8 @@
     <span id="playLabel">Putar lagu</span>
   </button>
 
-  <audio id="audio" loop preload="metadata">
-    <source src="../musik/DariPlanetLain.mp3" type="audio/mpeg">
+  <audio id="audio" autoplay loop preload="auto">
+    <source src="../musik/Rewind.mp3" type="audio/mpeg">
   </audio>
 
   <script>
@@ -401,7 +398,7 @@
     const audio = document.getElementById('audio');
     const playBtn = document.getElementById('playBtn');
     const playLabel = document.getElementById('playLabel');
-    const REFF_START_TIME = 90;
+    const REFF_START_TIME = 51;
     let hasStarted = false;
 
     function setPlayState(p) {
@@ -409,13 +406,38 @@
       playBtn.setAttribute('aria-pressed', p);
       playLabel.textContent = p ? 'Jeda' : 'Putar lagu';
     }
+
+    function startAudio() {
+      if (!hasStarted && REFF_START_TIME > 0) {
+        audio.currentTime = REFF_START_TIME;
+      }
+      hasStarted = true;
+      audio.play().catch(() => {});
+    }
+
     playBtn.addEventListener('click', () => {
       if (!audio.paused) return audio.pause();
-      if (!hasStarted) { audio.currentTime = REFF_START_TIME; hasStarted = true; }
-      audio.play().catch(() => {});
+      startAudio();
     });
-    audio.addEventListener('play', () => setPlayState(true));
+
+    audio.addEventListener('play', () => {
+      if (!hasStarted && REFF_START_TIME > 0) {
+        audio.currentTime = REFF_START_TIME;
+      }
+      hasStarted = true;
+      setPlayState(true);
+    });
     audio.addEventListener('pause', () => setPlayState(false));
+
+    // Coba langsung putar saat metadata siap & cadangan saat layar disentuh/diklik
+    audio.addEventListener('loadedmetadata', startAudio);
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (audio.paused && !e.target.closest('#playBtn')) {
+          startAudio();
+        }
+      }, { once: true });
+    });
 
     /* ── Judul: huruf muncul satu-satu ── */
     const title = document.getElementById('title');
