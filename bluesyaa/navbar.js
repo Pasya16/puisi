@@ -31,59 +31,63 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="universe-grid">
                 <a href="${p}../playlistsyaa/myplaylist.html" class="u-card">
                   <span class="u-title">MyPlaylist</span>
-                  <span class="u-desc">Folder lagu</span>
+                  <span class="u-desc">Curated song folders</span>
                 </a>
                 <a href="${p}../newjeans/newjeans.html" class="u-card">
                   <span class="u-title">NewJeans</span>
-                  <span class="u-desc">Archive of Memories</span>
+                  <span class="u-desc">Archive of memories</span>
                 </a>
                 <a href="${p}kdrama.html" class="u-card" data-page="kdrama.html">
                   <span class="u-title">Kdrama</span>
-                  <span class="u-desc">Emotional Journeys</span>
+                  <span class="u-desc">Emotional journeys</span>
                 </a>
                 <a href="${p}quotes.html" class="u-card" data-page="quotes.html">
                   <span class="u-title">Quotes</span>
-                  <span class="u-desc">Kalimat membekas</span>
+                  <span class="u-desc">Memorable lines</span>
                 </a>
                 <a href="${p}../lattchas/lattcha.html" class="u-card">
                   <span class="u-title">Lattcha</span>
-                  <span class="u-desc">Cafe</span>
+                  <span class="u-desc">Cozy virtual cafe</span>
                 </a>
                 <a href="${p}../pokesyaa/pokemon.html" class="u-card">
                   <span class="u-title">Pokésyaa</span>
-                  <span class="u-desc">Data Pokémon</span>
+                  <span class="u-desc">Pokémon database</span>
                 </a>
                 <a href="${p}../web-ikan/templates/home.html" class="u-card">
                   <span class="u-title">InfoIkan</span>
-                  <span class="u-desc">Ensiklopedia ikan</span>
+                  <span class="u-desc">Fish encyclopedia</span>
                 </a>
                 <a href="${p}../moneysyaa/index.html" class="u-card">
                   <span class="u-title">Moneysyaa</span>
-                  <span class="u-desc">Catatan keuangan</span>
+                  <span class="u-desc">Personal finance tracker</span>
+                </a>
+                <a href="${p}../calcsyaa/index.html" class="u-card">
+                  <span class="u-title">Calcsyaa</span>
+                  <span class="u-desc">Pastel calculator</span>
                 </a>
                 <a href="${p}../paintsyaa/paintsyaa.html" class="u-card">
                   <span class="u-title">Paintsyaa</span>
-                  <span class="u-desc">Melukis</span>
+                  <span class="u-desc">Digital drawing canvas</span>
                 </a>
                 <a href="${p}../battleofsyaa/index.html" class="u-card">
                   <span class="u-title">Battle Of Syaa</span>
-                  <span class="u-desc">Pertarungan Ring Pokémon</span>
+                  <span class="u-desc">Pokémon arena battle</span>
                 </a>
                 <a href="${p}../syaarhythm/index.html" class="u-card">
                   <span class="u-title">Syaarhythm</span>
-                  <span class="u-desc">Piano Music</span>
+                  <span class="u-desc">Pastel piano rhythm</span>
                 </a>
                 <a href="${p}../pokemerge/index.html" class="u-card">
                   <span class="u-title">PokéMerge Syaa</span>
-                  <span class="u-desc">Pertandingan Pokémon</span>
+                  <span class="u-desc">Pokémon merge puzzle</span>
                 </a>
                 <a href="${p}../farmsyaa/index.html" class="u-card">
                   <span class="u-title">Farmsyaa</span>
-                  <span class="u-desc">Pertanian Santai</span>
+                  <span class="u-desc">Cozy idle farming</span>
                 </a>
                 <a href="${p}../chat/index.html" class="u-card">
                   <span class="u-title">Chatty Syaa</span>
-                  <span class="u-desc">Chatting</span>
+                  <span class="u-desc">AI character chat</span>
                 </a>
               </div>
 
@@ -91,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="universe-grid">
                 <a href="${p}../flowers/flower.html" class="u-card">
                   <span class="u-title">Vas Bunga</span>
-                  <span class="u-desc">ASCII 3D interaktif</span>
+                  <span class="u-desc">Interactive 3D ASCII art</span>
                 </a>
                 <a href="${p}../liriklagu/thecure/thecure.html" class="u-card">
                   <span class="u-title">The Cure</span>
