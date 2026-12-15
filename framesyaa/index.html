@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Framesyaa — Puisyaa</title>
+  <link rel="icon" type="image/png" href="../puisyaa/picture/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ornamen Cahaya Pastel Latar -->
+  <div class="ambient-orb orb-left"></div>
+  <div class="ambient-orb orb-right"></div>
+
+  <!-- Background Hero Besar Karakter Terpilih -->
+  <div class="hero-backdrop">
+    <img id="heroImg" src="" alt="">
+    <div class="hero-pastel-overlay"></div>
+  </div>
+
+  <!-- Bar Kontrol Ringkas di Atas -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <div class="brand-tag">
+        <span class="brand-dot"></span>
+        <span>Framesyaa</span>
+      </div>
+      <span class="archive-pill">VISUAL ARCHIVE</span>
+    </div>
+
+    <div class="selector-group">
+      <!-- Dropdown Folder / Seri -->
+      <div class="custom-select" id="folderSelect">
+        <button type="button" class="select-trigger" id="folderTrigger">
+          <span class="select-label">Folder</span>
+          <strong id="selectedFolderText">Aikatsu!</strong>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="select-menu" id="folderMenu"></div>
+      </div>
+
+      <!-- Dropdown Karakter / Member -->
+      <div class="custom-select" id="charSelect">
+        <button type="button" class="select-trigger" id="charTrigger">
+          <span class="select-label">Karakter</span>
+          <strong id="selectedCharText">Ichigo</strong>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="select-menu" id="charMenu"></div>
+      </div>
+
+      <!-- Tombol Acak Karakter -->
+      <button type="button" class="icon-action-btn" id="btnRandom" title="Acak Karakter">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Kartu Biodata Karakter (Glass Showcase Card) -->
+  <section class="profile-stage">
+    <article class="character-card">
+      <div class="card-glow"></div>
+
+      <div class="card-top-meta">
+        <span class="char-badge" id="charBadge">STAR★ANIS</span>
+        <span class="frame-counter" id="frameCounter">20 FRAMES · 02 TRACKS</span>
+      </div>
+
+      <h1 class="char-name" id="charName">Ichigo Hoshimiya</h1>
+      <p class="char-subtitle" id="charSubtitle">Cute Type · Angely Sugar</p>
+
+      <div class="card-divider"></div>
+
+      <p class="char-bio" id="charBio">
+        Siswi ceria Starlight Academy yang melangkah ke dunia idol penuh semangat dan senyuman hangat di setiap panggung.
+      </p>
+
+      <div class="card-footer-tags">
+        <span class="meta-chip" id="folderChip">Folder: aikatsu/ichigo</span>
+        <span class="meta-chip">Klik foto untuk perbesar</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- 2 Jalur Galeri Foto Berjalan Pelan (Dengan Jarak Lega dari Biodata) -->
+  <main class="marquee-showcase">
+    <div class="marquee-row">
+      <div class="marquee-track track-left" id="trackTop"></div>
+    </div>
+    <div class="marquee-row">
+      <div class="marquee-track track-right" id="trackBottom"></div>
+    </div>
+  </main>
+
+  <!-- Lightbox Preview -->
+  <div class="lightbox hidden" id="lightbox">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Tutup">✕</button>
+    <div class="lightbox-frame">
+      <img id="lightboxImg" src="" alt="Preview Foto">
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

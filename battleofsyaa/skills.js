@@ -9458,448 +9458,286 @@ window.SFX = {
     });
   },
 
-  doom_desire: () => {
-    sfxSeq([1319, 1568, 1976, 2349, 2637], {
-      dur: 0.3,
-      gap: 0.12,
-      vib: 5,
-      vol: 0.07,
+  ivysaur: () => {
+    sound.tone({ type: "sawtooth", f0: 170, f1: 280, dur: 0.35, vol: 0.14, vibrato: 14 });
+    sound.noise({ kind: "bandpass", dur: 0.3, f0: 900, f1: 1800, q: 2, vol: 0.1 });
+  },
+  charmeleon: () => {
+    sound.tone({ type: "sawtooth", f0: 210, f1: 110, dur: 0.42, vol: 0.15, vibrato: 18 });
+    sound.noise({ dur: 0.4, f0: 500, f1: 2100, q: 1.2, vol: 0.13 });
+  },
+  butterfree: () => {
+    sfxSeq([1175, 1480, 1760, 1568], { type: "triangle", dur: 0.12, gap: 0.06, vib: 12, vol: 0.09 });
+    sound.noise({ kind: "bandpass", dur: 0.45, f0: 2400, f1: 4200, vol: 0.06 });
+  },
+  wartortle: () => {
+    sound.tone({ type: "square", f0: 155, f1: 85, dur: 0.25, vol: 0.16 });
+    sfxSeq([620, 880, 740], { type: "triangle", dur: 0.14, gap: 0.07, vol: 0.09 });
+  },
+  clefairy: () => {
+    sfxSeq([784, 988, 1319, 1568], { type: "sine", dur: 0.16, gap: 0.08, vib: 8, vol: 0.1 });
+  },
+  psyduck: () => {
+    sound.tone({ type: "sawtooth", f0: 360, f1: 520, dur: 0.16, vol: 0.15, vibrato: 18 });
+    sound.tone({ type: "square", f0: 320, f1: 480, dur: 0.18, vol: 0.09, vibrato: 22, delay: 0.22 });
+    sound.tone({ type: "sawtooth", f0: 540, f1: 280, dur: 0.32, vol: 0.16, vibrato: 25, delay: 0.44 });
+  },
+  ditto: () => {
+    sound.tone({ type: "sine", f0: 260, f1: 520, dur: 0.16, vol: 0.14, vibrato: 20 });
+    sound.tone({ type: "sine", f0: 520, f1: 300, dur: 0.2, vol: 0.14, vibrato: 20, delay: 0.18 });
+  },
+  sunflora: () => {
+    sfxSeq([659, 880, 1047, 1319], { type: "triangle", dur: 0.14, gap: 0.06, vib: 10, vol: 0.1 });
+  },
+  wobbuffet: () => {
+    sound.tone({ type: "square", f0: 190, f1: 310, dur: 0.22, vol: 0.14, vibrato: 16 });
+    sound.tone({ type: "square", f0: 310, f1: 160, dur: 0.28, vol: 0.14, vibrato: 16, delay: 0.24 });
+  },
+  corsola: () => {
+    sfxSeq([740, 988, 1175], { type: "sine", dur: 0.15, gap: 0.08, vib: 9, vol: 0.1 });
+    sound.noise({ kind: "bandpass", dur: 0.35, f0: 1400, f1: 2800, vol: 0.06 });
+  },
+  miltank: () => {
+    sound.tone({ type: "sawtooth", f0: 165, f1: 135, dur: 0.55, vol: 0.16, vibrato: 10 });
+    sound.tone({ type: "triangle", f0: 330, f1: 270, dur: 0.55, vol: 0.08, delay: 0.05 });
+  },
+  celebi: () => {
+    sfxSeq([1319, 1568, 1976, 2349], { type: "sine", dur: 0.18, gap: 0.07, vib: 10, vol: 0.09 });
+    sound.noise({ kind: "highpass", dur: 0.5, f0: 5500, f1: 8500, vol: 0.04 });
+  },
+  altaria: () => {
+    sfxSeq([880, 1175, 1319, 1568, 1760], { type: "sine", dur: 0.22, gap: 0.08, vib: 8, vol: 0.09 });
+    sound.noise({ kind: "highpass", dur: 0.6, f0: 4500, f1: 8000, vol: 0.04 });
+  },
+  jirachi: () => {
+    sfxSeq([1568, 2093, 2349, 2637], { type: "triangle", dur: 0.16, gap: 0.06, vib: 9, vol: 0.09 });
+    sound.noise({ kind: "highpass", dur: 0.55, f0: 6000, f1: 9500, vol: 0.04 });
+  },
+  audino: () => {
+    sfxSeq([659, 880, 1175, 1047], { type: "sine", dur: 0.18, gap: 0.08, vib: 7, vol: 0.11 });
+    sound.tone({ type: "triangle", f0: 523, f1: 784, dur: 0.3, vol: 0.08, delay: 0.2 });
+  },
+  emolga: () => {
+    sfxSeq([1480, 1865, 2217, 1760], { type: "square", dur: 0.07, gap: 0.04, vol: 0.09 });
+    sound.tone({ type: "sawtooth", f0: 1600, f1: 900, dur: 0.16, vol: 0.11, delay: 0.35 });
+  },
+doom_desire() {
+    if (!sound.ok) return;
+    [1319, 1568, 1976, 2349, 2637].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.3, "sine", 0.07), i * 120)
+    );
+    sound.noise(0.9, 0.03, 5500, 1.5);
+    setTimeout(() => sound.tone(900, 0.35, "sine", 0.12, 120), 1450);
+    setTimeout(() => {
+      sound.tone(160, 0.6, "sine", 0.28, 40);
+      sound.noise(0.7, 0.18, 900, 1.2);
+    }, 1800);
+  },
+
+  psyshock() {
+    if (!sound.ok) return;
+    [0, 250, 500, 750].forEach((d, i) =>
+      setTimeout(() => sound.tone(180 + i * 40, 0.18, "sine", 0.14, 120 + i * 30), d)
+    );
+    setTimeout(() => {
+      sound.tone(1400, 0.5, "sawtooth", 0.2, 200);
+      sound.noise(0.6, 0.12, 1800, 2.0);
+    }, 1000);
+    [880, 1175, 1568, 1760].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.1, "triangle", 0.06), 1100 + i * 50)
+    );
+  },
+
+  time_ripple() {
+    if (!sound.ok) return;
+    [1568, 1319, 1175, 988, 784].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.2, "sine", 0.07), i * 100)
+    );
+    setTimeout(() => {
+      sound.tone(300, 0.5, "sine", 0.14, 1200);
+      sound.noise(0.7, 0.04, 6500, 1.5);
+    }, 800);
+    setTimeout(() => sound.tone(1760, 0.15, "triangle", 0.12, 440), 1150);
+    [1047, 1319, 1568, 2093].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.18, "sine", 0.08), 1850 + i * 60)
+    );
+  },
+
+  transform() {
+    if (!sound.ok) return;
+    sound.tone(200, 0.18, "sine", 0.14, 500);
+    setTimeout(() => sound.tone(500, 0.18, "sine", 0.14, 220), 180);
+    setTimeout(() => sound.tone(240, 0.2, "sine", 0.14, 700), 360);
+    sound.noise(0.5, 0.1, 800, 1.2);
+    setTimeout(() => sound.tone(300, 0.15, "triangle", 0.2, 1500), 650);
+    [784, 988, 1175].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.1, "sine", 0.07), 750 + i * 40)
+    );
+  },
+
+  sludge_bomb() {
+    if (!sound.ok) return;
+    sound.noise(0.8, 0.07, 3200, 2.0);
+    sound.tone(140, 0.7, "triangle", 0.12, 260);
+    [850, 1050, 1250].forEach((d) =>
+      setTimeout(() => sound.tone(400, 0.18, "sine", 0.14, 150), d)
+    );
+    [1400, 1650, 1950].forEach((d, i) =>
+      setTimeout(() => {
+        sound.noise(0.3, 0.14 + i * 0.05, 700, 1.2);
+        sound.tone(180, 0.3, "sawtooth", 0.18 + i * 0.05, 60);
+      }, d)
+    );
+  },
+
+  fire_fang() {
+    if (!sound.ok) return;
+    sound.noise(0.9, 0.09, 1200, 1.5);
+    sound.tone(120, 0.8, "sawtooth", 0.12, 260);
+    setTimeout(() => sound.tone(900, 0.3, "sawtooth", 0.2, 100), 750);
+    setTimeout(() => {
+      sound.noise(0.25, 0.2, 4500, 1.5);
+      sound.tone(140, 0.4, "sine", 0.28, 50);
+    }, 1050);
+    setTimeout(() => {
+      sound.noise(0.8, 0.22, 900, 1.2);
+      sound.tone(110, 0.7, "sine", 0.3, 35);
+    }, 1350);
+  },
+
+  aqua_tail() {
+    if (!sound.ok) return;
+    sound.noise(0.8, 0.09, 1800, 1.8);
+    [392, 523, 659, 784].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.14, "sine", 0.06), i * 60)
+    );
+    [800, 950, 1100].forEach((d, i) => {
+      setTimeout(() => {
+        sound.noise(0.22, 0.12, 3500, 1.5);
+        sound.tone(700, 0.2, "sine", 0.14, 200);
+      }, d);
+      setTimeout(() => sound.tone(180 - i * 20, 0.25, "sine", 0.18, 60), d + 250);
     });
-    sound.noise({ kind: "highpass", dur: 0.9, f0: 4000, f1: 9000, vol: 0.03 });
-    sound.tone({ f0: 900, f1: 120, dur: 0.35, vol: 0.12, delay: 1.45 });
-    sound.tone({ f0: 160, f1: 40, dur: 0.6, vol: 0.28, delay: 1.8 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "lowpass",
-          dur: 0.7,
-          f0: 2500,
-          f1: 150,
-          vol: 0.18,
-        }),
-      1.8 * 1000,
-    );
+    setTimeout(() => sound.noise(0.6, 0.18, 900, 1.2), 1350);
   },
 
-  psyshock: () => {
-    [0, 0.25, 0.5, 0.75].forEach((d, i) =>
-      sound.tone({
-        f0: 180 + i * 40,
-        f1: 120 + i * 30,
-        dur: 0.18,
-        vol: 0.14,
-        vib: 14,
-        delay: d,
-      }),
+  volt_switch() {
+    if (!sound.ok) return;
+    sound.noise(0.55, 0.06, 6500, 1.5);
+    sound.tone(300, 0.5, "sawtooth", 0.1, 1400);
+    [550, 800, 1050].forEach((d, i) =>
+      setTimeout(() => {
+        sound.tone(2400 + i * 300, 0.14, "sawtooth", 0.2, 300);
+        sound.noise(0.12, 0.16, 6000, 1.5);
+      }, d)
     );
-    sound.tone({ f0: 1400, f1: 200, dur: 0.5, vol: 0.2, delay: 1.0 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "bandpass",
-          dur: 0.6,
-          f0: 1200,
-          f1: 3000,
-          vol: 0.12,
-        }),
-      1.0 * 1000,
-    );
-    setTimeout(
-      () => sfxSeq([880, 1175, 1568, 1760], { dur: 0.1, gap: 0.05, vol: 0.06 }),
-      1100,
-    );
+    setTimeout(() => sound.tone(1800, 0.22, "triangle", 0.12, 400), 1200);
   },
 
-  time_ripple: () => {
-    sfxSeq([1568, 1319, 1175, 988, 784], {
-      dur: 0.2,
-      gap: 0.1,
-      vib: 6,
-      vol: 0.07,
-    });
-    sound.tone({ f0: 300, f1: 1200, dur: 0.5, vol: 0.14, delay: 0.8 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.7,
-          f0: 5000,
-          f1: 9000,
-          vol: 0.04,
-        }),
-      0.8 * 1000,
+  sleep_powder() {
+    if (!sound.ok) return;
+    setTimeout(() => sound.noise(0.8, 0.05, 4200, 2.0), 50);
+    [1319, 1175, 1047, 880, 784, 659].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.3, "sine", 0.07), 300 + i * 140)
     );
-    sound.tone({ f0: 1760, f1: 440, dur: 0.15, vol: 0.12, delay: 1.15 });
-    setTimeout(
-      () =>
-        sfxSeq([1047, 1319, 1568, 2093], { dur: 0.18, gap: 0.06, vol: 0.08 }),
-      1850,
+    [2093, 2349, 2637].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.16, "triangle", 0.04), 1100 + i * 80)
     );
+    setTimeout(() => sound.tone(330, 0.9, "sine", 0.1, 180), 1500);
   },
 
-  transform: () => {
-    sound.tone({ f0: 200, f1: 500, dur: 0.18, vol: 0.14, vib: 18 });
-    sound.tone({
-      f0: 500,
-      f1: 220,
-      dur: 0.18,
-      vol: 0.14,
-      vib: 18,
-      delay: 0.18,
-    });
-    sound.tone({ f0: 240, f1: 700, dur: 0.2, vol: 0.14, vib: 18, delay: 0.36 });
-    sound.noise({ kind: "lowpass", dur: 0.5, f0: 1500, f1: 400, vol: 0.1 });
-    sound.tone({ f0: 300, f1: 1500, dur: 0.15, vol: 0.2, delay: 0.65 });
-    setTimeout(
-      () => sfxSeq([784, 988, 1175], { dur: 0.1, gap: 0.04, vol: 0.07 }),
-      750,
+  mirror_coat() {
+    if (!sound.ok) return;
+    [1568, 1976, 2349, 2794, 3136].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.12, "triangle", 0.06), i * 50)
     );
+    setTimeout(() => sound.tone(200, 0.45, "sine", 0.14, 700), 500);
+    setTimeout(() => {
+      sound.noise(0.25, 0.22, 6000, 1.5);
+      sound.tone(2600, 0.3, "sine", 0.18, 900);
+    }, 950);
+    setTimeout(() => sound.tone(500, 0.25, "sawtooth", 0.2, 2400), 1150);
+    setTimeout(() => sound.noise(0.5, 0.2, 2800, 2.0), 1200);
+    setTimeout(() => sound.tone(150, 0.5, "sine", 0.3, 45), 1250);
   },
 
-  sludge_bomb: () => {
-    sound.noise({ kind: "bandpass", dur: 0.8, f0: 2500, f1: 5000, vol: 0.07 });
-    sound.tone({ f0: 140, f1: 260, dur: 0.7, vol: 0.12, vib: 10 });
-    [0.85, 1.05, 1.25].forEach((d) =>
-      sound.tone({ f0: 400, f1: 150, dur: 0.18, vol: 0.14, delay: d }),
-    );
-    [1.4, 1.65, 1.95].forEach((d, i) => {
-      setTimeout(
-        () =>
-          sound.noise({
-            kind: "lowpass",
-            dur: 0.3,
-            f0: 1800,
-            f1: 200,
-            vol: 0.14 + i * 0.05,
-          }),
-        d * 1000,
-      );
-      sound.tone({ f0: 180, f1: 60, dur: 0.3, vol: 0.18 + i * 0.05, delay: d });
-    });
-  },
-
-  fire_fang: () => {
-    sound.noise({ kind: "bandpass", dur: 0.9, f0: 600, f1: 2200, vol: 0.09 });
-    sound.tone({ f0: 120, f1: 260, dur: 0.8, vol: 0.12, vib: 12 });
-    sound.tone({ f0: 900, f1: 100, dur: 0.3, vol: 0.2, delay: 0.75 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.25,
-          f0: 3000,
-          f1: 8000,
-          vol: 0.2,
-        }),
-      1.05 * 1000,
-    );
-    sound.tone({ f0: 140, f1: 50, dur: 0.4, vol: 0.28, delay: 1.05 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "lowpass",
-          dur: 0.8,
-          f0: 3000,
-          f1: 200,
-          vol: 0.22,
-        }),
-      1.35 * 1000,
-    );
-    sound.tone({ f0: 110, f1: 35, dur: 0.7, vol: 0.3, delay: 1.35 });
-  },
-
-  aqua_tail: () => {
-    sound.noise({ kind: "bandpass", dur: 0.8, f0: 800, f1: 3500, vol: 0.09 });
-    sfxSeq([392, 523, 659, 784], { dur: 0.14, gap: 0.06, vol: 0.06, vib: 8 });
-    [0.8, 0.95, 1.1].forEach((d, i) => {
-      setTimeout(
-        () =>
-          sound.noise({
-            kind: "highpass",
-            dur: 0.22,
-            f0: 2000,
-            f1: 7000,
-            vol: 0.12,
-          }),
-        d * 1000,
-      );
-      sound.tone({ f0: 700, f1: 200, dur: 0.2, vol: 0.14, delay: d });
-      sound.tone({
-        f0: 180 - i * 20,
-        f1: 60,
-        dur: 0.25,
-        vol: 0.18,
-        delay: d + 0.25,
-      });
-    });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "lowpass",
-          dur: 0.6,
-          f0: 2200,
-          f1: 250,
-          vol: 0.18,
-        }),
-      1.35 * 1000,
-    );
-  },
-
-  volt_switch: () => {
-    sound.noise({ kind: "highpass", dur: 0.55, f0: 5000, f1: 9000, vol: 0.06 });
-    sound.tone({ f0: 300, f1: 1400, dur: 0.5, vol: 0.1, vib: 30 });
-    [0.55, 0.8, 1.05].forEach((d, i) => {
-      sound.tone({
-        f0: 2400 + i * 300,
-        f1: 300,
-        dur: 0.14,
-        vol: 0.2,
-        delay: d,
-      });
-      setTimeout(
-        () =>
-          sound.noise({
-            kind: "highpass",
-            dur: 0.12,
-            f0: 4000,
-            f1: 9000,
-            vol: 0.16,
-          }),
-        d * 1000,
-      );
-    });
-    sound.tone({ f0: 1800, f1: 400, dur: 0.22, vol: 0.12, delay: 1.2 });
-  },
-
-  sleep_powder: () => {
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "bandpass",
-          dur: 0.8,
-          f0: 3000,
-          f1: 6000,
-          vol: 0.05,
-        }),
-      0.05 * 1000,
-    );
-    setTimeout(
-      () =>
-        sfxSeq([1319, 1175, 1047, 880, 784, 659], {
-          dur: 0.3,
-          gap: 0.14,
-          vib: 7,
-          vol: 0.07,
-        }),
-      300,
-    );
-    setTimeout(
-      () => sfxSeq([2093, 2349, 2637], { dur: 0.16, gap: 0.08, vol: 0.04 }),
-      1100,
-    );
-    sound.tone({ f0: 330, f1: 180, dur: 0.9, vol: 0.1, vib: 5, delay: 1.5 });
-  },
-
-  mirror_coat: () => {
-    sfxSeq([1568, 1976, 2349, 2794, 3136], { dur: 0.12, gap: 0.05, vol: 0.06 });
-    sound.tone({ f0: 200, f1: 700, dur: 0.45, vol: 0.14, vib: 16, delay: 0.5 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.25,
-          f0: 4000,
-          f1: 9000,
-          vol: 0.22,
-        }),
-      0.95 * 1000,
-    );
-    sound.tone({ f0: 2600, f1: 900, dur: 0.3, vol: 0.18, delay: 0.95 });
-    sound.tone({ f0: 500, f1: 2400, dur: 0.25, vol: 0.2, delay: 1.15 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "bandpass",
-          dur: 0.5,
-          f0: 1500,
-          f1: 5000,
-          vol: 0.2,
-        }),
-      1.2 * 1000,
-    );
-    sound.tone({ f0: 150, f1: 45, dur: 0.5, vol: 0.3, delay: 1.25 });
-  },
-
-  metronome: () => {
+  metronome() {
+    if (!sound.ok) return;
     for (let i = 0; i < 6; i++)
-      sound.tone({
-        f0: i % 2 ? 880 : 1175,
-        f1: i % 2 ? 860 : 1150,
-        dur: 0.07,
-        vol: 0.12,
-        delay: i * 0.2,
-      });
-    setTimeout(
-      () =>
-        sfxSeq([1047, 1319, 1568, 1319, 1568, 2093], {
-          dur: 0.08,
-          gap: 0.03,
-          vol: 0.05,
-        }),
-      100,
+      setTimeout(
+        () => sound.tone(i % 2 ? 880 : 1175, 0.07, "triangle", 0.12, i % 2 ? 860 : 1150),
+        i * 200
+      );
+    [1047, 1319, 1568, 1319, 1568, 2093].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.08, "sine", 0.05), 100 + i * 30)
     );
-    setTimeout(
-      () =>
-        sfxSeq([1568, 1976, 2349, 3136], { dur: 0.14, gap: 0.05, vol: 0.09 }),
-      1200,
+    [1568, 1976, 2349, 3136].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.14, "sine", 0.09), 1200 + i * 50)
     );
   },
 
-  heal_pulse: () => {
-    sfxSeq([523, 659, 784, 1047], { dur: 0.35, gap: 0.15, vib: 5, vol: 0.08 });
-    setTimeout(
-      () =>
-        sfxSeq([784, 988, 1175, 1568, 1976], {
-          dur: 0.25,
-          gap: 0.08,
-          vol: 0.07,
-        }),
-      750,
+  heal_pulse() {
+    if (!sound.ok) return;
+    [523, 659, 784, 1047].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.35, "sine", 0.08), i * 150)
     );
-    sound.tone({ f0: 400, f1: 1000, dur: 0.3, vol: 0.12, delay: 1.2 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.6,
-          f0: 3000,
-          f1: 7000,
-          vol: 0.06,
-        }),
-      1.2 * 1000,
+    [784, 988, 1175, 1568, 1976].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.25, "triangle", 0.07), 750 + i * 80)
     );
-    sound.tone({ f0: 160, f1: 60, dur: 0.4, vol: 0.2, delay: 1.9 });
+    setTimeout(() => {
+      sound.tone(400, 0.3, "sine", 0.12, 1000);
+      sound.noise(0.6, 0.06, 4800, 1.5);
+    }, 1200);
+    setTimeout(() => sound.tone(160, 0.4, "sine", 0.2, 60), 1900);
   },
 
-  power_gem: () => {
-    sound.tone({ f0: 90, f1: 40, dur: 0.4, vol: 0.2, delay: 0.05 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "lowpass",
-          dur: 0.4,
-          f0: 1800,
-          f1: 300,
-          vol: 0.12,
-        }),
-      0.05 * 1000,
-    );
-    setTimeout(
-      () =>
-        sfxSeq([1175, 1480, 1760, 2093, 2349, 2794], {
-          dur: 0.16,
-          gap: 0.09,
-          vib: 6,
-          vol: 0.06,
-        }),
-      100,
+  power_gem() {
+    if (!sound.ok) return;
+    setTimeout(() => {
+      sound.tone(90, 0.4, "sine", 0.2, 40);
+      sound.noise(0.4, 0.12, 800, 1.2);
+    }, 50);
+    [1175, 1480, 1760, 2093, 2349, 2794].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.16, "triangle", 0.06), 100 + i * 90)
     );
     for (let i = 0; i < 6; i++)
-      sound.tone({
-        f0: 1800 + i * 150,
-        f1: 500,
-        dur: 0.1,
-        vol: 0.12,
-        delay: 1.0 + i * 0.1,
-      });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.4,
-          f0: 4000,
-          f1: 9000,
-          vol: 0.18,
-        }),
-      1.9 * 1000,
-    );
-    sound.tone({ f0: 160, f1: 50, dur: 0.5, vol: 0.26, delay: 1.9 });
+      setTimeout(() => sound.tone(1800 + i * 150, 0.1, "sine", 0.12, 500), 1000 + i * 100);
+    setTimeout(() => {
+      sound.noise(0.4, 0.18, 6000, 1.5);
+      sound.tone(160, 0.5, "sine", 0.26, 50);
+    }, 1900);
   },
 
-  petal_blizzard: () => {
-    sfxSeq([523, 659, 784, 1047, 1319], {
-      dur: 0.3,
-      gap: 0.13,
-      vol: 0.07,
-      vib: 4,
-    });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "bandpass",
-          dur: 1.2,
-          f0: 1800,
-          f1: 6000,
-          vol: 0.09,
-        }),
-      0.9 * 1000,
+  petal_blizzard() {
+    if (!sound.ok) return;
+    [523, 659, 784, 1047, 1319].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.3, "sine", 0.07), i * 130)
     );
-    sound.tone({ f0: 250, f1: 700, dur: 1.1, vol: 0.08, vib: 20, delay: 0.9 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "highpass",
-          dur: 0.5,
-          f0: 3000,
-          f1: 8000,
-          vol: 0.2,
-        }),
-      2.05 * 1000,
-    );
-    sound.tone({ f0: 180, f1: 55, dur: 0.5, vol: 0.26, delay: 2.05 });
+    setTimeout(() => {
+      sound.noise(1.2, 0.09, 3200, 2.0);
+      sound.tone(250, 1.1, "sine", 0.08, 700);
+    }, 900);
+    setTimeout(() => {
+      sound.noise(0.5, 0.2, 5200, 1.5);
+      sound.tone(180, 0.5, "sine", 0.26, 55);
+    }, 2050);
   },
 
-  rollout: () => {
-    sound.tone({ f0: 100, f1: 45, dur: 0.3, vol: 0.22, delay: 0.15 });
-    setTimeout(
-      () =>
-        sound.noise({
-          kind: "bandpass",
-          dur: 0.5,
-          f0: 600,
-          f1: 1800,
-          vol: 0.1,
-        }),
-      0.3 * 1000,
+  rollout() {
+    if (!sound.ok) return;
+    setTimeout(() => sound.tone(100, 0.3, "sine", 0.22, 45), 150);
+    setTimeout(() => sound.noise(0.5, 0.1, 1100, 1.8), 300);
+    [780, 990, 1200, 1410, 1650].forEach((d, i) =>
+      setTimeout(() => {
+        sound.tone(150 - i * 10, 0.18, "sine", 0.2 + i * 0.03, 50);
+        sound.noise(0.15, 0.14 + i * 0.03, 900, 1.2);
+      }, d)
     );
-    const hits = [0.78, 0.99, 1.2, 1.41, 1.65];
-    hits.forEach((d, i) => {
-      sound.tone({
-        f0: 150 - i * 10,
-        f1: 50,
-        dur: 0.18,
-        vol: 0.2 + i * 0.03,
-        delay: d,
-      });
-      setTimeout(
-        () =>
-          sound.noise({
-            kind: "lowpass",
-            dur: 0.15,
-            f0: 2500,
-            f1: 300,
-            vol: 0.14 + i * 0.03,
-          }),
-        d * 1000,
-      );
-    });
-    setTimeout(
-      () => sfxSeq([392, 330, 262], { dur: 0.1, gap: 0.05, vol: 0.08 }),
-      2000,
+    [392, 330, 262].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.1, "triangle", 0.08), 2000 + i * 50)
     );
-    setTimeout(
-      () => sfxSeq([784, 988, 1175], { dur: 0.1, gap: 0.05, vol: 0.06 }),
-      2200,
+    [784, 988, 1175].forEach((f, i) =>
+      setTimeout(() => sound.tone(f, 0.1, "sine", 0.06), 2200 + i * 50)
     );
   },
 
