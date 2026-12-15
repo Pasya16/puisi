@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Berbeda</title>
+  <title>Penasaran</title>
+  <link rel="icon" type="image/png" href="picture/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
@@ -16,16 +17,16 @@
     }
 
     :root {
-      --bg: #141712;                          /* Hitam pekat dengan sentuhan warm olive/forest */
-      --bg-soft: #1B2018;                     /* Dark moss untuk latar section */
-      --text: #EDECE6;                        /* Off-white lembut */
-      --text-muted: #88927F;                  /* Sage muted untuk label & timestamp */
-      --text-dim: rgba(237, 236, 230, 0.45);
-      --accent: #5F824E;                      /* Hijau earthy / matcha-moss untuk highlight */
-      --accent-dim: rgba(95, 130, 78, 0.16);  /* Transparan untuk box kutipan/turn */
-      --border: rgba(237, 236, 230, 0.09);
+      --bg: #1A1A21;
+      --bg-soft: #22222C;
+      --text: #E8E4DC;
+      --text-muted: #7C7A8A;
+      --text-dim: rgba(232, 228, 220, 0.45);
+      --accent: #7B6EAE;
+      --accent-dim: rgba(123, 110, 174, 0.25);
+      --border: rgba(232, 228, 220, 0.08);
     }
-    
+
     html { font-size: 18px; }
 
     body {
@@ -131,7 +132,7 @@
       font-size: 0.98rem;
       font-weight: 300;
       line-height: 2;
-      color: rgba(237, 236, 230, 0.75);
+      color: rgba(232, 228, 220, 0.72);
     }
 
     .stanza.turn {
@@ -148,7 +149,7 @@
       font-size: 1.05rem;
       font-weight: 300;
       font-style: italic;
-      color: rgba(237, 236, 230, 0.9);
+      color: rgba(232, 228, 220, 0.85);
       line-height: 1.9;
     }
 
@@ -172,7 +173,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(18, 22, 16, 0.94);     /* Dark forest bar dengan blur */
+      background: rgba(22, 22, 29, 0.94);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
@@ -185,7 +186,7 @@
     .progress-track {
       width: 100%;
       height: 1.5px;
-      background: rgba(237, 236, 230, 0.12);
+      background: rgba(232, 228, 220, 0.1);
       cursor: pointer;
       position: relative;
       margin-bottom: 14px;
@@ -196,7 +197,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), #89B375);
+      background: linear-gradient(90deg, var(--accent), #B8AEDD);
       width: 0%;
       transition: width 0.1s linear;
       pointer-events: none;
@@ -210,7 +211,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #89B375;
+      background: #B8AEDD;
       opacity: 0;
       transition: opacity 0.2s ease, left 0.1s linear;
       pointer-events: none;
@@ -219,14 +220,13 @@
 
     .progress-track:hover .progress-thumb { opacity: 1; }
 
-    /* Penanda visual posisi reff/marker musik */
     .progress-marker {
       position: absolute;
-      top: -3px;              
+      top: -3px;
       bottom: -3px;
-      width: 3px;             
-      background-color: var(--accent); 
-      box-shadow: 0 0 6px var(--accent); 
+      width: 3px;
+      background-color: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
       z-index: 2;
       pointer-events: none;
       display: block;
@@ -299,7 +299,7 @@
       appearance: none;
       width: 60px;
       height: 1.5px;
-      background: rgba(237, 236, 230, 0.15);
+      background: rgba(232, 228, 220, 0.15);
       border-radius: 2px;
       outline: none;
       cursor: pointer;
@@ -341,7 +341,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; }
     }
-</style>
+  </style>
 </head>
 <body>
 
@@ -355,43 +355,43 @@
     <div class="accent-bar"></div>
 
     <div class="title-block">
-      <h1 class="poem-title">Berbeda</h1>
-      <p class="poem-subtitle">Ternyata Tak Sesuai Harapan</p>
+      <h1 class="poem-title">Penasaran</h1>
+      <p class="poem-subtitle">Akanmu</p>
     </div>
 
     <div class="stanza" data-delay="0">
-      <p>Ternyata kamu tak sesuai harapanku.<br>
-      Benarkah cinta pada pandangan pertama itu nyata?<br>
-      Ataukah cerita yang kurangkai saat ini hanyalah bualan untukmu?</p>
+      <p>Mungkin ini tak seperti puisi-puisiku yang lalu.<br>
+      Tidak ada kata sedih, pun tidak ada majas yang mendayu.<br>
+      Hanya ada rasa—<br>
+      sebuah penasaran yang menggebu.</p>
     </div>
 
     <div class="stanza" data-delay="80">
-      <p>Kamu sama sekali berbeda,<br>
-      saat bukan aku yang merasakan hadirmu.<br>
-      Orang lain bilang kau brengsek.<br>
-      Orang lain bilang kau genit.</p>
+      <p>Pernahkah kamu ingin menjelajahi dunia?<br>
+      Menyusuri seluk-beluk kota,<br>
+      meraba gang-gang sempit yang sunyi,<br>
+      atau melompati sungai yang berbatu?<br>
+      Lalu ketika langkahmu terhenti,<br>
+      yang kamu temukan adalah sebuah kepuasan.<br>
+      Rasa genap yang tak 'kan bertamu,<br>
+      jika kamu tak berani melangkah maju.</p>
     </div>
 
     <div class="stanza turn" data-delay="160">
-      <p>Jadi, mana yang harus kupercaya?<br>
-      Hatiku, ataukah perkataan mereka?</p>
+      <p>Sepertinya, aku mulai tertarik padanya.<br>
+      Ah, tidak. Terdengar aneh, kurasa.<br>
+      Sebab untuk pertama kalinya,<br>
+      di usiaku yang tak lagi labil dan menerka-nerka,<br>
+      ada rasa lama yang tiba-tiba berulang kembali.<br>
+      Sebuah tanya yang mengganjal di hati.</p>
     </div>
 
-    <div class="stanza" data-delay="220">
-      <p>Memang banyak hal yang mengganjal,<br>
-      saat aku mencoba mengenalmu lebih dalam.<br>
-      Mereka yang lebih awal akrab denganmu membuatkan nama panggilan untukmu—<br>
-      tapi kenapa aku sangat membencinya?<br>
-      Ini memuakkan, sungguh.</p>
-    </div>
-
-    <div class="stanza final" data-delay="300">
-      <p>Kuharap kau tidak seperti yang mereka katakan.<br>
-      Karena jika iya,<br>
-      entah apakah aku masih bisa merasakan rasa ini lagi.</p>
+    <div class="stanza final" data-delay="240">
+      <p>Ternyata, aku tertarik padamu.</p>
     </div>
   </main>
 
+  <!-- Music Player -->
   <div class="player" id="player">
     <div class="progress-track" id="progressTrack">
       <div class="progress-fill" id="progressFill"></div>
@@ -410,7 +410,7 @@
       </button>
 
       <div class="player-info">
-        <div class="player-song" id="songName">From The Start | Laufey</div>
+        <div class="player-song" id="songName">Every Summertime | NIKI</div>
         <div class="player-time" id="timeDisplay">0:00 / 0:00</div>
       </div>
 
@@ -427,7 +427,7 @@
   </div>
 
   <audio id="audio" loop>
-    <source src="../musik/FromTheStart.mp3" type="audio/mpeg">
+    <source src="../musik/EverySummertime.mp3" type="audio/mpeg">
   </audio>
 
   <script>
@@ -461,8 +461,8 @@
     let hasStartedFromReff = false;
     audio.volume = 0.8;
 
-    // //penanda musik : TENTUKAN DETIK REFF DI SINI (Default saat ini di-set ke 50 detik)
-    const REFF_START_TIME = 1; 
+    // TENTUKAN DETIK REFF DI SINI
+    const REFF_START_TIME = 50; 
 
     function fmt(s) {
       return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`;
@@ -496,7 +496,6 @@
       progressThumb.style.left = pct + '%';
       timeDisplay.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
       
-      // //penanda musik : Logika matematika untuk menempatkan letak garis pembatas di track secara akurat
       const markerPct = (REFF_START_TIME / audio.duration) * 100;
       if (markerPct <= 100) {
         progressMarker.style.left = markerPct + '%';
@@ -508,7 +507,6 @@
       const name = src.split('/').pop().replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
       if (name) songName.textContent = name;
       
-      // //penanda musik : Memastikan penanda langsung terplot posisinya saat file audio pertama kali dimuat browser
       const markerPct = (REFF_START_TIME / audio.duration) * 100;
       if (markerPct <= 100) {
         progressMarker.style.left = markerPct + '%';
