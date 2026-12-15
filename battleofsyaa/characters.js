@@ -81,8 +81,6 @@ window.CHARACTER_DB = [
     skill: { type: 'dark_void', name: 'Dark Void' } },
   { id: 'nidoking', name: 'Nidoking', series: 'Pokémon', types: ['poison', 'ground'], image: 'nidoking.jpg', color: '#a855f7', hp: 105, speed: 0.96, power: 1.1,
     skill: { type: 'earth_power', name: 'Earth Power' } },
-
-  // ---------- 20 POKÉMON TAMBAHAN (GELOMBANG 2) ----------
   { id: 'mew', name: 'Mew', series: 'Pokémon', types: ['psychic'], image: 'mew.jpg', color: '#f9a8d4', hp: 108, speed: 1.08, power: 1.0,
     skill: { type: 'cosmic_bubble', name: 'Cosmic Bubble' } },
   { id: 'giratina', name: 'Giratina', series: 'Pokémon', types: ['ghost', 'dragon'], image: 'giratina.jpg', color: '#ca8a04', hp: 112, speed: 0.95, power: 0.93,
@@ -122,7 +120,37 @@ window.CHARACTER_DB = [
   { id: 'excadrill', name: 'Excadrill', series: 'Pokémon', types: ['ground', 'steel'], image: 'excadrill.jpg', color: '#b45309', hp: 105, speed: 1.0, power: 1.08,
     skill: { type: 'drill_run', name: 'Drill Run' } },
   { id: 'toxtricity', name: 'Toxtricity', series: 'Pokémon', types: ['electric', 'poison'], image: 'toxtricity.jpg', color: '#a855f7', hp: 100, speed: 1.04, power: 1.03,
-    skill: { type: 'overdrive', name: 'Overdrive' } }
+    skill: { type: 'overdrive', name: 'Overdrive' } },
+    { id: 'jirachi', name: 'Jirachi', series: 'Pokémon', types: ['steel', 'psychic'], image: 'jirachi.jpg', color: '#fde68a', hp: 100, speed: 1.0, power: 1.1,
+  skill: { type: 'doom_desire', name: 'Doom Desire', damage: [13, 16], stun: 0.45 } },
+{ id: 'psyduck', name: 'Psyduck', series: 'Pokémon', types: ['water', 'psychic'], image: 'psyduck.jpg', color: '#facc15', hp: 108, speed: 0.9, power: 0.95,
+  skill: { type: 'psyshock', name: 'Psyshock', damage: [11, 14], stun: 0.5 } },
+{ id: 'celebi', name: 'Celebi', series: 'Pokémon', types: ['psychic', 'grass'], image: 'celebi.jpg', color: '#a3e635', hp: 100, speed: 1.05, power: 1.0,
+  skill: { type: 'time_ripple', name: 'Time Ripple', damage: [10, 13], stun: 0.4, heal: 5 } },
+{ id: 'ditto', name: 'Ditto', series: 'Pokémon', types: ['normal'], image: 'ditto.jpg', color: '#f0abfc', hp: 105, speed: 0.95, power: 1.0,
+  skill: { type: 'transform', name: 'Transform' } },
+{ id: 'ivysaur', name: 'Ivysaur', series: 'Pokémon', types: ['grass', 'poison'], image: 'ivysaur.jpg', color: '#22c55e', hp: 118, speed: 0.9, power: 1.0,
+  skill: { type: 'sludge_bomb', name: 'Sludge Bomb', damage: [11, 14], stun: 0.4 } },
+{ id: 'charmeleon', name: 'Charmeleon', series: 'Pokémon', types: ['fire'], image: 'charmeleon.jpg', color: '#ef4444', hp: 108, speed: 1.0, power: 1.05,
+  skill: { type: 'fire_fang', name: 'Fire Fang', damage: [11, 14], stun: 0.4 } },
+{ id: 'wartortle', name: 'Wartortle', series: 'Pokémon', types: ['water'], image: 'wartortle.jpg', color: '#38bdf8', hp: 118, speed: 0.95, power: 1.0,
+  skill: { type: 'aqua_tail', name: 'Aqua Tail', damage: [11, 14], stun: 0.5 } },
+{ id: 'emolga', name: 'Emolga', series: 'Pokémon', types: ['electric', 'flying'], image: 'emolga.jpg', color: '#7dd3fc', hp: 92, speed: 1.25, power: 0.95,
+  skill: { type: 'volt_switch', name: 'Volt Switch', damage: [10, 13], stun: 0.45 } },
+{ id: 'butterfree', name: 'Butterfree', series: 'Pokémon', types: ['bug', 'flying'], image: 'butterfree.jpg', color: '#c084fc', hp: 98, speed: 1.1, power: 0.95,
+  skill: { type: 'sleep_powder', name: 'Sleep Powder', damage: [7, 9], stun: 1.6 } },
+{ id: 'wobbuffet', name: 'Wobbuffet', series: 'Pokémon', types: ['psychic'], image: 'wobbuffet.jpg', color: '#60a5fa', hp: 135, speed: 0.7, power: 1.0,
+  skill: { type: 'mirror_coat', name: 'Mirror Coat', damage: [13, 17], stun: 0.5 } },
+{ id: 'clefairy', name: 'Clefairy', series: 'Pokémon', types: ['fairy'], image: 'clefairy.jpg', color: '#fbcfe8', hp: 105, speed: 0.95, power: 1.0,
+  skill: { type: 'metronome', name: 'Metronome' } },
+{ id: 'audino', name: 'Audino', series: 'Pokémon', types: ['normal', 'fairy'], image: 'audino.jpg', color: '#fda4af', hp: 120, speed: 0.9, power: 0.95,
+  skill: { type: 'heal_pulse', name: 'Heal Pulse', damage: [8, 10], stun: 0.3, heal: 7 } },
+{ id: 'corsola', name: 'Corsola', series: 'Pokémon', types: ['water', 'rock'], image: 'corsola.jpg', color: '#fb7185', hp: 112, speed: 0.85, power: 1.0,
+  skill: { type: 'power_gem', name: 'Power Gem', damage: [11, 14], stun: 0.35 } },
+{ id: 'sunflora', name: 'Sunflora', series: 'Pokémon', types: ['grass'], image: 'sunflora.jpg', color: '#fbbf24', hp: 105, speed: 0.9, power: 1.05,
+  skill: { type: 'petal_blizzard', name: 'Petal Blizzard', damage: [12, 15], stun: 0.3 } },
+{ id: 'miltank', name: 'Miltank', series: 'Pokémon', types: ['normal'], image: 'miltank.jpg', color: '#ec4899', hp: 125, speed: 1.0, power: 1.0,
+  skill: { type: 'rollout', name: 'Rollout', damage: [12, 15], stun: 0.3, heal: 4 } }
 ];
 
 /* TABEL EFEKTIVITAS TIPE */
