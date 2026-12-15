@@ -4,7 +4,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const easeIn = (t) => Math.pow(clamp(t, 0, 1), 3);
-const unit = () => logicalSize / 420; // skala mengikuti ukuran arena
+const unit = () => logicalSize / 420; 
 const aim = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const keepIn = (v, m) => clamp(v, m, logicalSize - m);
@@ -8703,6 +8703,126 @@ window.SKILLS = {
       ],
     });
   },
+  moonblast(f, t, s) {
+    const u = unit(), FIRE = 1.15, total = skillDmg(f, s.damage || [12, 15]);
+    const puff = every(0.055), spark = every(0.045), trail = every(0.035);
+    const moonPos = () => ({ x: f.x, y: f.y - f.radius - 115 * u });
+    const clouds = Array.from({ length: 8 }, (_, i) => ({
+      a: i * TAU / 8,
+      rx: rand(1.15, 1.45),
+      ry: rand(0.75, 0.95),
+      r: rand(13, 19)
+    }));
+
+    shout(f, s);
+    dim('#0f172a', 0.58, 2.35);
+
+    fx(2.35, {
+      update(dt, el) {
+        const mp = moonPos();
+        if (el < 0.85 && puff(dt)) {
+          const a = rand(0, TAU);
+          burst(f.x + Math.cos(a) * f.radius * 1.1, f.y + Math.sin(a) * f.radius * 0.8, 1, {
+            kind: 'bubble', colors: ['#ffffff', '#e0f2fe', '#f8fafc'], angle: a + Math.PI, spread: 0.25,
+            speed: [50, 110], size: [6, 12], life: [0.5, 0.8], g: -25
+          });
+        }
+        if (el > 0.3 && el < FIRE && spark(dt)) {
+          const a = rand(0, TAU), d = rand(75, 130) * u;
+          burst(mp.x + Math.cos(a) * d, mp.y + Math.sin(a) * d, 1, {
+            kind: 'star5', colors: ['#fbcfe8', '#fde68a', '#bae6fd'], angle: a + Math.PI, spread: 0.15,
+            speed: [150, 230], size: [2.5, 5], life: [0.4, 0.55], add: true
+          });
+        }
+        if (el > FIRE && el < FIRE + 0.55 && trail(dt)) {
+          const k = rand(0.15, 0.9), bx = lerp(mp.x, t.x, k), by = lerp(mp.y, t.y, k);
+          burst(bx + rand(-18, 18) * u, by + rand(-18, 18) * u, 1, {
+            kind: 'feather', colors: ['#ffffff', '#e0f2fe', '#fbcfe8'], speed: [40, 120], size: [4, 8], life: [0.5, 0.8], vr: 7
+          });
+        }
+      },
+      under(c, el) {
+        if (el > 1.35) return;
+        const a = Math.min(1, el / 0.3) * (el > 1.05 ? Math.max(0, 1 - (el - 1.05) / 0.3) : 1);
+        const R = f.radius * (1.35 + 0.25 * Math.sin(el * 8));
+        c.save(); c.translate(f.x, f.y + f.radius * 0.65); c.scale(1, 0.38); c.globalAlpha = 0.65 * a;
+        c.strokeStyle = '#bae6fd'; c.lineWidth = 3 * u;
+        c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
+        c.strokeStyle = '#f9a8d4'; c.lineWidth = 1.5 * u;
+        c.beginPath(); c.arc(0, 0, R * 0.72, 0, TAU); c.stroke();
+        c.restore();
+      },
+      draw(c, el) {
+        const mp = moonPos();
+
+        if (el < 1.35) {
+          const k = easeOut(Math.min(1, el / 0.55));
+          const out = el > 0.95 ? Math.max(0, 1 - (el - 0.95) / 0.4) : 1;
+          glow(c, f.x, f.y, f.radius * 2.1, '#bae6fd', 0.35 * k * out);
+          clouds.forEach((cl, idx) => {
+            const ang = cl.a + el * 3.8;
+            const cx = f.x + Math.cos(ang) * f.radius * cl.rx * k;
+            const cy = f.y + Math.sin(ang) * f.radius * cl.ry * k;
+            const rr = cl.r * u * k * (0.92 + 0.08 * Math.sin(el * 12 + idx));
+            c.save(); c.globalAlpha = 0.92 * out;
+            glow(c, cx, cy, rr * 1.6, '#e0f2fe', 0.35);
+            shape(c, 'bubble', cx, cy, rr, idx % 3 === 0 ? '#f0f9ff' : '#ffffff');
+            c.restore();
+          });
+        }
+
+        if (el > 0.25 && el < FIRE + 0.5) {
+          const mk = easeOut(Math.min(1, (el - 0.25) / 0.65));
+          const mout = el > FIRE + 0.15 ? Math.max(0, 1 - (el - (FIRE + 0.15)) / 0.35) : 1;
+          const R = (16 + 26 * mk) * u * (1 + 0.04 * Math.sin(el * 14));
+          glow(c, mp.x, mp.y, R * 3.2, '#f472b6', 0.45 * mk * mout);
+          glow(c, mp.x, mp.y, R * 2.0, '#fde68a', 0.55 * mk * mout);
+          c.save(); c.globalAlpha = mout;
+          const g = c.createRadialGradient(mp.x - R * 0.25, mp.y - R * 0.25, R * 0.1, mp.x, mp.y, R);
+          g.addColorStop(0, '#fffbeb');
+          g.addColorStop(0.65, '#fbcfe8');
+          g.addColorStop(1, '#c4b5fd');
+          c.fillStyle = g; c.beginPath(); c.arc(mp.x, mp.y, R, 0, TAU); c.fill();
+          c.restore();
+        }
+
+        if (el > FIRE && el < FIRE + 0.55) {
+          const p = (el - FIRE) / 0.55;
+          const ang = Math.atan2(t.y - mp.y, t.x - mp.x);
+          const dist = Math.hypot(t.x - mp.x, t.y - mp.y);
+          const w = (16 + 52 * Math.sin(Math.min(1, p * 1.8) * Math.PI / 2)) * (1 - p * p) * u;
+          beamBody(c, mp.x, mp.y, ang, dist, Math.max(3, w), ['#fffbeb', '#f9a8d4', '#7dd3fc'], el * 24, 3);
+          glow(c, mp.x, mp.y, Math.max(4, w * 1.8), '#fbcfe8', 0.7);
+          glow(c, t.x, t.y, Math.max(4, w * 2.1), '#f472b6', 0.65);
+        }
+      },
+      at: [
+        [0.75, () => {
+          heal(f, s.heal || 4);
+          ring(f.x, f.y, '#bae6fd', 125 * u, 0.5, 8);
+          ring(f.x, f.y, '#fbcfe8', 85 * u, 0.4, 5, 0.5);
+          burst(f.x, f.y, 16, { kind: 'star', colors: ['#ffffff', '#bae6fd', '#fde68a'], speed: [50, 200], size: [2.5, 5], g: -40, add: true });
+        }],
+        [FIRE, () => {
+          const mp = moonPos();
+          flash('#fdf2f8', 0.5, 0.25);
+          ring(mp.x, mp.y, '#fbcfe8', 140 * u, 0.45, 10);
+          burst(mp.x, mp.y, 20, { kind: 'star5', colors: ['#fffbeb', '#f9a8d4', '#7dd3fc'], speed: [90, 320], size: [3, 6], add: true });
+        }],
+        [FIRE + 0.12, () => {
+          const ang = Math.atan2(t.y - moonPos().y, t.x - moonPos().x);
+          hit(f, t, total, { label: big(s), stun: s.stun || 0.45, push: ang, shake: 13, color: '#f9a8d4' });
+          flash('#fce7f3', 0.75, 0.35);
+          ring(t.x, t.y, '#f9a8d4', 185 * u, 0.6, 14);
+          ring(t.x, t.y, '#7dd3fc', 120 * u, 0.45, 8, 0.5);
+          crack(t.x, t.y, '#ec4899', 135 * u, 0.7);
+          burst(t.x, t.y, 28, { kind: 'star5', colors: ['#fffbeb', '#f9a8d4', '#7dd3fc', '#c4b5fd'], speed: [110, 460], size: [3, 8], life: [0.5, 1.1], add: true });
+          burst(t.x, t.y, 18, { kind: 'feather', colors: ['#ffffff', '#e0f2fe', '#fbcfe8'], speed: [90, 340], size: [5, 10], life: [0.6, 1.2], g: 80, vr: 8 });
+          burst(t.x, t.y, 12, { kind: 'bubble', colors: ['#ffffff', '#f0f9ff'], speed: [50, 220], size: [6, 14], life: [0.5, 0.9], g: -30 });
+        }]
+      ]
+    });
+  },
 };
 
 /* ==================================================================
@@ -9782,4 +9902,29 @@ window.SFX = {
       2200,
     );
   },
+
+  moonblast() {
+    if (!sound.ok) return;
+    sound.tone(392, 0.45, 'sine', 0.11, 523.25);
+    sound.tone(493.88, 0.45, 'triangle', 0.08, 659.25);
+    sfxSeq([
+      [0.3,  () => sound.tone(587.33, 0.25, 'sine', 0.1)],
+      [0.48, () => sound.tone(659.25, 0.25, 'sine', 0.11)],
+      [0.66, () => sound.tone(783.99, 0.28, 'sine', 0.12)],
+      [0.84, () => {
+        sound.tone(987.77, 0.35, 'sine', 0.13, 1174.66);
+        sound.tone(1318.5, 0.35, 'triangle', 0.08);
+      }],
+      [1.15, () => {
+        sound.tone(880, 0.45, 'sawtooth', 0.12, 220);
+        sound.tone(1174.66, 0.4, 'sine', 0.14, 587.33);
+        sound.noise(0.42, 0.12, 1600, 3.5);
+      }],
+      [1.27, () => {
+        sound.tone(160, 0.4, 'sine', 0.2, 48);
+        sound.noise(0.35, 0.18, 900, 1.8);
+        sound.tone(1046.5, 0.35, 'triangle', 0.1, 1567.98);
+      }]
+    ]);
+  }
 };
