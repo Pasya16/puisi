@@ -41,6 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="u-title">Kdrama</span>
                   <span class="u-desc">Emotional journeys</span>
                 </a>
+                <a href="${p}movies.html" class="u-card" data-page="movies.html">
+                  <span class="u-title">Movies</span>
+                  <span class="u-desc">Cinematic experiences</span>
+                </a>
                 <a href="${p}quotes.html" class="u-card" data-page="quotes.html">
                   <span class="u-title">Quotes</span>
                   <span class="u-desc">Memorable lines</span>

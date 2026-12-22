@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruang Layar — Puisyaa</title>
+  <link rel="icon" type="image/png" href="picture/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap">
+
+  <!-- Shared Navbar CSS -->
+  <link rel="stylesheet" href="navbar.css">
+
+  <style>
+    /* ─── RESET & VARS ───────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #1f293d;
+      --ink-soft: rgba(31, 41, 61, 0.72);
+      --ink-muted: rgba(31, 41, 61, 0.44);
+      --bg: #f5f7fc;
+      --surface: rgba(255, 255, 255, 0.72);
+      --blue: #6b8fb8;
+      --blue-soft: rgba(107, 143, 184, 0.14);
+      --pink: #d8a7c7;
+      --pink-soft: rgba(232, 206, 224, 0.35);
+      --line: rgba(107, 143, 184, 0.22);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Jost', system-ui, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    a,
+    button,
+    input,
+    select {
+      cursor: none;
+    }
+
+    /* Paper grain halus */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.024;
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* ─── AMBIENT WASH ───────────────────────────── */
+    .wash-blue {
+      position: fixed;
+      width: 720px;
+      height: 720px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(156, 184, 217, 0.25) 0%, transparent 68%);
+      top: -170px;
+      right: -130px;
+      pointer-events: none;
+      z-index: -1;
+      animation: floatWash 12s ease-in-out infinite;
+    }
+
+    .wash-pink {
+      position: fixed;
+      width: 640px;
+      height: 640px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 205, 226, 0.35) 0%, transparent 68%);
+      bottom: -140px;
+      left: -130px;
+      pointer-events: none;
+      z-index: -1;
+      animation: floatWash 14s ease-in-out infinite reverse;
+    }
+
+    @keyframes floatWash {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(-18px, 22px) scale(1.04);
+      }
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────── */
+    #cur {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: var(--blue);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 8000;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s, background .3s;
+    }
+
+    #cur-r {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(107, 143, 184, .42);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 7999;
+      transform: translate(-50%, -50%);
+      transition: width .4s cubic-bezier(.22, 1, .36, 1), height .4s cubic-bezier(.22, 1, .36, 1), border-color .3s;
+    }
+
+    body.hov #cur {
+      width: 9px;
+      height: 9px;
+      background: var(--ink);
+    }
+
+    body.hov #cur-r {
+      width: 50px;
+      height: 50px;
+      border-color: rgba(216, 167, 199, .75);
+    }
+
+    /* ─── MAIN CONTAINER ─────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 152px 48px 90px;
+    }
+
+    /* ─── HEADER ─────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto 44px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: .68em;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp .7s ease forwards;
+    }
+
+    .eyebrow-line {
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+    }
+
+    .page-title {
+      font-family: var(--serif);
+      font-size: clamp(3.1em, 6vw, 5.2em);
+      font-weight: 300;
+      line-height: 0.98;
+      color: var(--ink);
+      margin-bottom: 14px;
+      opacity: 0;
+      animation: fadeUp .8s cubic-bezier(.22, 1, .36, 1) .1s forwards;
+    }
+
+    .page-title em {
+      font-style: italic;
+      color: var(--blue);
+    }
+
+    .page-sub {
+      font-size: .92em;
+      font-weight: 300;
+      color: var(--ink-soft);
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: fadeUp .8s ease .18s forwards;
+    }
+
+    /* Search & Sort Bar */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto 22px;
+      opacity: 0;
+      animation: fadeUp .8s ease .24s forwards;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 22px 13px 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px rgba(31, 41, 61, 0.04);
+      font-family: var(--sans);
+      font-size: .85em;
+      color: var(--ink);
+      outline: none;
+      transition: all .3s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      background: #fff;
+      border-color: rgba(107, 143, 184, 0.45);
+      box-shadow: 0 14px 32px rgba(107, 143, 184, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--blue);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .sort-select {
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 28px rgba(31, 41, 61, 0.04);
+      font-family: var(--sans);
+      font-size: .8em;
+      color: var(--ink);
+      outline: none;
+      transition: all .3s ease;
+    }
+
+    .sort-select:hover,
+    .sort-select:focus {
+      background: #fff;
+      border-color: rgba(107, 143, 184, 0.45);
+    }
+
+    /* ─── TYPE FILTER TABS (FILM / SERIES) ───────── */
+    .type-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: fadeUp .8s ease .27s forwards;
+    }
+
+    .type-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: .72em;
+      font-weight: 500;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      transition: all .25s ease;
+    }
+
+    .type-btn:hover {
+      color: var(--ink);
+    }
+
+    .type-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(107, 143, 184, 0.28);
+    }
+
+    /* ─── GENRE FILTER PILLS ─────────────────────── */
+    .category-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 880px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeUp .8s ease .32s forwards;
+    }
+
+    .category-btn {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: .72em;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      transition: all .28s ease;
+    }
+
+    .category-btn.fav-btn-toggle {
+      border-color: rgba(225, 112, 134, 0.42);
+      color: #b84b66;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(31, 41, 61, 0.12);
+    }
+
+    .category-btn.fav-btn-toggle.active {
+      background: #c95270;
+      border-color: #c95270;
+      color: #fff;
+    }
+
+    .extra-genre {
+      display: none;
+    }
+
+    .category-container.expanded .extra-genre {
+      display: inline-block;
+    }
+
+    .more-genres-btn {
+      background: rgba(232, 206, 224, 0.35);
+      border: 1px dashed rgba(107, 143, 184, 0.4);
+      color: var(--ink);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: .72em;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transition: all .25s ease;
+    }
+
+    .more-genres-btn:hover {
+      background: rgba(232, 206, 224, 0.65);
+      border-style: solid;
+    }
+
+    /* ─── SECTION RULE & COUNTER ─────────────────── */
+    .s-rule {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 44px 0 36px;
+    }
+
+    .s-rule-label {
+      font-size: .66em;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .s-rule-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line), transparent);
+    }
+
+    .s-rule-count {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* ─── MEDIA GRID ─────────────────────────────── */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 32px 22px;
+    }
+
+    .media-card {
+      display: flex;
+      flex-direction: column;
+      transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+    }
+
+    .media-card:hover {
+      transform: translateY(-5px);
+    }
+
+    /* Poster Frame */
+    .poster-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 180 / 260;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.65);
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 28px rgba(31, 41, 61, 0.06);
+      transition: box-shadow .35s ease;
+    }
+
+    .media-card:hover .poster-frame {
+      box-shadow: 0 18px 38px rgba(31, 41, 61, 0.12);
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .media-card:hover .poster-img {
+      transform: scale(1.04);
+    }
+
+    /* Badges */
+    .badge-rating {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(31, 41, 61, 0.84);
+      color: #fbbf24;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .68em;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-type {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .6em;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-year {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(31, 41, 61, 0.78);
+      color: #f5f7fc;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .64em;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Tombol Love */
+    .love-btn {
+      position: absolute;
+      bottom: 9px;
+      right: 9px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .92em;
+      color: #94a3b8;
+      transition: transform .25s ease, color .25s ease, background .25s ease;
+      box-shadow: 0 4px 12px rgba(31, 41, 61, 0.14);
+      z-index: 10;
+    }
+
+    .love-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .love-btn.loved {
+      color: #e11d48 !important;
+      background: #fff;
+    }
+
+    /* Meta text bawah poster */
+    .media-genre {
+      font-size: .68em;
+      color: var(--blue);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-title {
+      font-family: var(--serif);
+      font-size: 1.22em;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.3em;
+      color: var(--ink-muted);
+      padding: 64px 20px;
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────── */
+    footer {
+      max-width: 1200px;
+      margin: 40px auto 0;
+      padding: 36px 48px 48px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.3em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .footer-copy {
+      font-size: .73em;
+      letter-spacing: 1.5px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 768px) {
+
+      #cur,
+      #cur-r {
+        display: none;
+      }
+
+      body,
+      a,
+      button,
+      input,
+      select {
+        cursor: auto;
+      }
+
+      .container {
+        padding: 120px 20px 64px;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .type-tabs {
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 16px;
+      }
+
+      .media-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 24px 14px;
+      }
+
+      footer {
+        padding: 28px 20px 36px;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cur"></div>
+  <div id="cur-r"></div>
+
+  <div class="wash-blue"></div>
+  <div class="wash-pink"></div>
+
+  <!-- SHARED NAVBAR -->
+  <div id="globalNavbar"></div>
+
+  <div class="container">
+
+    <header class="page-header">
+      <div class="eyebrow">
+        <span class="eyebrow-line"></span>
+        <span>Arsip Film & Series</span>
+      </div>
+      <h1 class="page-title">Ruang <em>Layar</em></h1>
+      <p class="page-sub">Kumpulan film, serial, dan animasi yang pernah ditonton beserta rating dan genre.</p>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="text" id="searchMediaInput" class="search-input"
+            placeholder="Cari judul film, series, atau genre...">
+        </div>
+
+        <select id="sortMediaSelect" class="sort-select" aria-label="Urutkan tontonan">
+          <option value="default">Urutan Awal</option>
+          <option value="rating-desc">Rating Tertinggi</option>
+          <option value="year-desc">Tahun Terbaru</option>
+          <option value="title-asc">Judul A – Z</option>
+        </select>
+      </div>
+
+      <!-- Filter Tipe: Film / Series / Animasi -->
+      <div class="type-tabs" id="typeTabs">
+        <button class="type-btn active" data-type="all">Semua Tipe</button>
+        <button class="type-btn" data-type="film">Film</button>
+        <button class="type-btn" data-type="series">Series</button>
+      </div>
+
+      <!-- Filter Genre Lebih Luas -->
+      <div class="category-container" id="categoryContainer">
+        <button class="category-btn active" data-target="all">Semua Genre</button>
+        <button class="category-btn fav-btn-toggle" data-target="favorite">♥ Favorit</button>
+
+        <button class="category-btn" data-target="drama">Drama</button>
+        <button class="category-btn" data-target="romance">Romance</button>
+        <button class="category-btn" data-target="comedy">Comedy</button>
+        <button class="category-btn" data-target="action">Action</button>
+        <button class="category-btn" data-target="thriller">Thriller</button>
+        <button class="category-btn" data-target="horror">Horror</button>
+        <button class="category-btn" data-target="sci-fi">Sci-Fi</button>
+        <button class="category-btn" data-target="fantasy">Fantasy</button>
+
+        <!-- Genre Tambahan (Expandable) -->
+        <button class="category-btn extra-genre" data-target="animation">Animation</button>
+        <button class="category-btn extra-genre" data-target="adventure">Adventure</button>
+        <button class="category-btn extra-genre" data-target="mystery">Mystery</button>
+        <button class="category-btn extra-genre" data-target="crime">Crime</button>
+        <button class="category-btn extra-genre" data-target="documentary">Documentary</button>
+        <button class="category-btn extra-genre" data-target="family">Family</button>
+        <button class="category-btn extra-genre" data-target="musical">Musical</button>
+        <button class="category-btn extra-genre" data-target="coming-of-age">Coming-of-Age</button>
+        <button class="category-btn extra-genre" data-target="psychological">Psychological</button>
+        <button class="category-btn extra-genre" data-target="historical">Historical</button>
+        <button class="category-btn extra-genre" data-target="supernatural">Supernatural</button>
+
+        <button type="button" class="more-genres-btn" id="toggleGenresBtn">+ Genre Lainnya</button>
+      </div>
+    </header>
+
+    <div class="s-rule">
+      <span class="s-rule-label">Daftar Tontonan</span>
+      <div class="s-rule-line"></div>
+      <span class="s-rule-count" id="mediaCountLabel">0 judul</span>
+    </div>
+
+    <main class="media-grid" id="mediaGrid">
+
+      <article class="media-card" data-title="His &amp; Hers" data-type="series" data-genres="thriller,mystery,drama"
+        data-id="hisandhers">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Series</span>
+          <span class="badge-year">2026</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/hisandhers.jpg" alt="His &amp; Hers" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Thriller, Mystery, Drama</span>
+        <h3 class="media-title">His &amp; Hers</h3>
+      </article>
+
+      <article class="media-card" data-title="La La Land" data-type="film" data-genres="romance,drama,musical"
+        data-id="lalaland">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/lalaland.jpg" alt="La La Land" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Romance, Drama, Musical</span>
+        <h3 class="media-title">La La Land</h3>
+      </article>
+
+      <article class="media-card" data-title="The Woman in the Yard" data-type="film"
+        data-genres="horror,thriller,psychological" data-id="thewomanintheyard">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thewomanintheyard.jpg" alt="The Woman in the Yard" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Psychological</span>
+        <h3 class="media-title">The Woman in the Yard</h3>
+      </article>
+
+      <article class="media-card" data-title="Demon Slayer: Kimetsu no Yaiba – The Movie: Infinity Castle"
+        data-type="film" data-genres="animation,action,fantasy" data-id="demonslayerinfinitycastle">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/demonslayerinfinitycastle.jpg"
+            alt="Demon Slayer: Kimetsu no Yaiba – The Movie: Infinity Castle" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Fantasy</span>
+        <h3 class="media-title">Demon Slayer: Kimetsu no Yaiba – The Movie: Infinity Castle</h3>
+      </article>
+
+      <article class="media-card" data-title="Mean Girls" data-type="film" data-genres="comedy,drama,coming-of-age"
+        data-id="meangirls">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2004</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/meangirls.jpg" alt="Mean Girls" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Comedy, Drama, Coming-of-Age</span>
+        <h3 class="media-title">Mean Girls</h3>
+      </article>
+
+      <article class="media-card" data-title="The Conjuring" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="theconjuring">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2013</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theconjuring.jpg" alt="The Conjuring" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Conjuring</h3>
+      </article>
+
+      <article class="media-card" data-title="The Conjuring 2" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="theconjuring2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theconjuring2.jpg" alt="The Conjuring 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Conjuring 2</h3>
+      </article>
+
+            <article class="media-card" data-title="The Conjuring: Last Rites" data-type="film" data-genres="horror,supernatural,mystery" data-id="theconjuringlastrites">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theconjuringlastrites.jpg" alt="The Conjuring: Last Rites" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Conjuring: Last Rites</h3>
+      </article>
+
+      <article class="media-card" data-title="The Conjuring: The Devil Made Me Do It" data-type="film" data-genres="horror,supernatural,mystery" data-id="theconjuringthedevilmademedoit">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2021</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theconjuringthedevilmademedoit.jpg" alt="The Conjuring: The Devil Made Me Do It" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Conjuring: The Devil Made Me Do It</h3>
+      </article>
+
+      <article class="media-card" data-title="Annabelle" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="annabelle">
+        <div class="poster-frame">
+          <span class="badge-rating">★ -</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2014</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/annabelle.jpg" alt="Annabelle" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Annabelle</h3>
+      </article>
+
+      <article class="media-card" data-title="Annabelle: Creation" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="annabellecreation">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/annabellecreation.jpg" alt="Annabelle: Creation" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Annabelle: Creation</h3>
+      </article>
+
+      <article class="media-card" data-title="Annabelle Comes Home" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="annabellecomeshome">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2019</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/annabellecomeshome.jpg" alt="Annabelle Comes Home" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Annabelle Comes Home</h3>
+      </article>
+
+      <article class="media-card" data-title="The Nun" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="thenun">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2018</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thenun.jpg" alt="The Nun" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Nun</h3>
+      </article>
+
+      <article class="media-card" data-title="The Nun II" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="thenun2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thenun2.jpg" alt="The Nun II" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">The Nun II</h3>
+      </article>
+
+      <article class="media-card" data-title="The Last House" data-type="film" data-genres="horror,thriller"
+        data-id="thelasthouse">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2026</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thelasthouse.jpg" alt="The Last House" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller</span>
+        <h3 class="media-title">The Last House</h3>
+      </article>
+
+      <article class="media-card" data-title="Abigail" data-type="film" data-genres="horror,thriller,comedy"
+        data-id="abigail">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/abigail.jpg" alt="Abigail" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Comedy</span>
+        <h3 class="media-title">Abigail</h3>
+      </article>
+
+      <article class="media-card" data-title="In the Tall Grass" data-type="film"
+        data-genres="horror,mystery,supernatural" data-id="inthetallgrass">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2019</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/inthetallgrass.jpg" alt="In the Tall Grass" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Supernatural</span>
+        <h3 class="media-title">In the Tall Grass</h3>
+      </article>
+
+      <article class="media-card" data-title="Scream" data-type="film" data-genres="horror,mystery,thriller"
+        data-id="scream">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1996</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/scream.jpg" alt="Scream" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Thriller</span>
+        <h3 class="media-title">Scream</h3>
+      </article>
+
+      <article class="media-card" data-title="Scream 2" data-type="film" data-genres="horror,mystery,thriller"
+        data-id="scream2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1997</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/scream2.jpg" alt="Scream 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Thriller</span>
+        <h3 class="media-title">Scream 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Scream (Scream 5)" data-type="film" data-genres="horror,mystery,thriller"
+        data-id="scream5">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2022</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/scream5.jpg" alt="Scream (Scream 5)" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Thriller</span>
+        <h3 class="media-title">Scream 5</h3>
+      </article>
+
+      <article class="media-card" data-title="Scream VI" data-type="film" data-genres="horror,mystery,thriller"
+        data-id="scream6">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/scream6.jpg" alt="Scream VI" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Thriller</span>
+        <h3 class="media-title">Scream 6</h3>
+      </article>
+
+      <article class="media-card" data-title="Ghost in the Shell" data-type="film" data-genres="sci-fi,action,crime"
+        data-id="ghostintheshell">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/ghostintheshell.jpg" alt="Ghost in the Shell" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Sci-Fi, Action, Crime</span>
+        <h3 class="media-title">Ghost in the Shell</h3>
+      </article>
+
+      <article class="media-card" data-title="The Call" data-type="film" data-genres="thriller,mystery,sci-fi"
+        data-id="thecall">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2020</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thecall.jpg" alt="The Call" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Thriller, Mystery, Sci-Fi</span>
+        <h3 class="media-title">The Call</h3>
+      </article>
+
+      <article class="media-card" data-title="The Great Flood" data-type="film" data-genres="sci-fi,thriller,drama"
+        data-id="thegreatflood">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thegreatflood.jpg" alt="The Great Flood" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Sci-Fi, Thriller, Drama</span>
+        <h3 class="media-title">The Great Flood</h3>
+      </article>
+
+      <article class="media-card" data-title="Under Paris" data-type="film" data-genres="thriller,action,horror"
+        data-id="underparis">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/underparis.jpg" alt="Under Paris" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Thriller, Action, Horror</span>
+        <h3 class="media-title">Under Paris</h3>
+      </article>
+
+      <article class="media-card" data-title="Unlocked" data-type="film" data-genres="thriller,crime,psychological"
+        data-id="unlocked">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/unlocked.jpg" alt="Unlocked" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Thriller, Crime, Psychological</span>
+        <h3 class="media-title">Unlocked</h3>
+      </article>
+
+      <article class="media-card" data-title="Nowhere" data-type="film" data-genres="thriller,drama" data-id="nowhere">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/nowhere.jpg" alt="Nowhere" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Thriller, Drama</span>
+        <h3 class="media-title">Nowhere</h3>
+      </article>
+
+      <article class="media-card" data-title="Train to Busan" data-type="film" data-genres="action,horror,thriller"
+        data-id="traintobusan">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/traintobusan.jpg" alt="Train to Busan" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Action, Horror, Thriller</span>
+        <h3 class="media-title">Train to Busan</h3>
+      </article>
+
+      <article class="media-card" data-title="Mamma Mia! Here We Go Again" data-type="film"
+        data-genres="musical,comedy,romance" data-id="mammamiaherewegoagain">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2018</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/mammamiaherewegoagain.jpg" alt="Mamma Mia! Here We Go Again" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Musical, Comedy, Romance</span>
+        <h3 class="media-title">Mamma Mia! Here We Go Again</h3>
+      </article>
+
+      <article class="media-card" data-title="Enola Holmes" data-type="film" data-genres="mystery,adventure,historical"
+        data-id="enolaholmes">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2020</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/enolaholmes.jpg" alt="Enola Holmes" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Mystery, Adventure, Historical</span>
+        <h3 class="media-title">Enola Holmes</h3>
+      </article>
+
+      <article class="media-card" data-title="Enola Holmes 2" data-type="film"
+        data-genres="mystery,adventure,historical" data-id="enolaholmes2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2022</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/enolaholmes2.jpg" alt="Enola Holmes 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Mystery, Adventure, Historical</span>
+        <h3 class="media-title">Enola Holmes 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Enola Holmes 3" data-type="film"
+        data-genres="mystery,adventure,historical" data-id="enolaholmes3">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2026</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/enolaholmes3.jpg" alt="Enola Holmes 3" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Mystery, Adventure, Historical</span>
+        <h3 class="media-title">Enola Holmes 3</h3>
+      </article>
+
+      <article class="media-card" data-title="Danur: I Can See Ghosts" data-type="film"
+        data-genres="horror,supernatural,drama" data-id="danur">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/danur.jpg" alt="Danur: I Can See Ghosts" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Drama</span>
+        <h3 class="media-title">Danur: I Can See Ghosts</h3>
+      </article>
+
+      <article class="media-card" data-title="Pemandi Jenazah" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="pemandijenazah">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/pemandijenazah.jpg" alt="Pemandi Jenazah" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Pemandi Jenazah</h3>
+      </article>
+
+      <article class="media-card" data-title="The Cabin in the Woods" data-type="film"
+        data-genres="horror,thriller,comedy" data-id="thecabininthewoods">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2011</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thecabininthewoods.jpg" alt="The Cabin in the Woods" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Comedy</span>
+        <h3 class="media-title">The Cabin in the Woods</h3>
+      </article>
+
+      <article class="media-card" data-title="Siksa Kubur" data-type="film"
+        data-genres="horror,supernatural,psychological" data-id="siksakubur">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/siksakubur.jpg" alt="Siksa Kubur" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Psychological</span>
+        <h3 class="media-title">Siksa Kubur</h3>
+      </article>
+
+      <article class="media-card" data-title="Sister Death" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="sisterdeath">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/sisterdeath.jpg" alt="Sister Death" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Sister Death</h3>
+      </article>
+
+      <article class="media-card" data-title="Pemukiman Setan" data-type="film" data-genres="horror,action,supernatural"
+        data-id="pemukimansetan">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 6</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/pemukimansetan.jpg" alt="Pemukiman Setan" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Action, Supernatural</span>
+        <h3 class="media-title">Pemukiman Setan</h3>
+      </article>
+
+      <article class="media-card" data-title="Kereta Berdarah" data-type="film"
+        data-genres="horror,thriller,supernatural" data-id="keretaberdarah">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 3</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/keretaberdarah.jpg" alt="Kereta Berdarah" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Supernatural</span>
+        <h3 class="media-title">Kereta Berdarah</h3>
+      </article>
+
+      <article class="media-card" data-title="Pengabdi Setan" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="pengabdisetan">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/pengabdisetan.jpg" alt="Pengabdi Setan" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Pengabdi Setan</h3>
+      </article>
+
+      <article class="media-card" data-title="Pengabdi Setan 2: Communion" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="pengabdisetan2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2022</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/pengabdisetan2.jpg" alt="Pengabdi Setan 2: Communion" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Pengabdi Setan 2: Communion</h3>
+      </article>
+
+      <article class="media-card" data-title="Ready or Not" data-type="film" data-genres="horror,thriller,comedy"
+        data-id="readyornot">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2019</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/readyornot.jpg" alt="Ready or Not" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Comedy</span>
+        <h3 class="media-title">Ready or Not</h3>
+      </article>
+
+      <article class="media-card" data-title="Exhuma" data-type="film" data-genres="horror,mystery,supernatural"
+        data-id="exhuma">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/exhuma.jpg" alt="Exhuma" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Supernatural</span>
+        <h3 class="media-title">Exhuma</h3>
+      </article>
+
+      <article class="media-card" data-title="Tarot" data-type="film" data-genres="horror,supernatural,thriller"
+        data-id="tarot">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/tarot.jpg" alt="Tarot" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Thriller</span>
+        <h3 class="media-title">Tarot</h3>
+      </article>
+
+      <article class="media-card" data-title="Evil Dead Rise" data-type="film"
+        data-genres="horror,supernatural,thriller" data-id="evildeadrise">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/evildeadrise.jpg" alt="Evil Dead Rise" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Thriller</span>
+        <h3 class="media-title">Evil Dead Rise</h3>
+      </article>
+
+      <article class="media-card" data-title="The Watchers" data-type="film" data-genres="horror,mystery,supernatural"
+        data-id="thewatchers">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thewatchers.jpg" alt="The Watchers" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Supernatural</span>
+        <h3 class="media-title">The Watchers</h3>
+      </article>
+
+      <article class="media-card" data-title="Badarawuhi di Desa Penari" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="badarawuhididesapenari">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/badarawuhididesapenari.jpg" alt="Badarawuhi di Desa Penari" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Badarawuhi di Desa Penari</h3>
+      </article>
+
+      <article class="media-card" data-title="KKN di Desa Penari" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="kkndidesapenari">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2022</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/kkndidesapenari.jpg" alt="KKN di Desa Penari" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">KKN di Desa Penari</h3>
+      </article>
+
+      <article class="media-card" data-title="Munkar" data-type="film" data-genres="horror,supernatural,mystery"
+        data-id="munkar">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/munkar.jpg" alt="Munkar" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Munkar</h3>
+      </article>
+
+      <article class="media-card" data-title="Jurnal Risa by Risa Saraswati" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="jurnalrisa">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 3</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/jurnalrisa.jpg" alt="Jurnal Risa by Risa Saraswati" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Jurnal Risa by Risa Saraswati</h3>
+      </article>
+
+      <article class="media-card" data-title="Kuyang: Sekutu Iblis yang Selalu Mengintai" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="kuyang">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 6</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/kuyang.jpg" alt="Kuyang: Sekutu Iblis yang Selalu Mengintai" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Kuyang: Sekutu Iblis yang Selalu Mengintai</h3>
+      </article>
+
+      <article class="media-card" data-title="Trinil: Kembalikan Tubuhku" data-type="film"
+        data-genres="horror,supernatural,drama" data-id="trinil">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 6</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/trinil.jpg" alt="Trinil: Kembalikan Tubuhku" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Drama</span>
+        <h3 class="media-title">Trinil: Kembalikan Tubuhku</h3>
+      </article>
+
+      <article class="media-card" data-title="Speak No Evil" data-type="film"
+        data-genres="horror,thriller,psychological" data-id="speaknoevil">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/speaknoevil.jpg" alt="Speak No Evil" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Psychological</span>
+        <h3 class="media-title">Speak No Evil</h3>
+      </article>
+
+      <article class="media-card" data-title="Kemah Terlarang: Kesurupan Massal" data-type="film"
+        data-genres="horror,supernatural,thriller" data-id="kemahterlarang">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/kemahterlarang.jpg" alt="Kemah Terlarang: Kesurupan Massal" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Thriller</span>
+        <h3 class="media-title">Kemah Terlarang: Kesurupan Massal</h3>
+      </article>
+
+      <article class="media-card" data-title="Sekawan Limo 2" data-type="film" data-genres="horror,comedy,supernatural"
+        data-id="sekawanlimo2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2026</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/sekawanlimo2.jpg" alt="Sekawan Limo 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Comedy, Supernatural</span>
+        <h3 class="media-title">Sekawan Limo 2</h3>
+      </article>
+
+      <article class="media-card" data-title="The Ritual" data-type="film" data-genres="horror,mystery,supernatural"
+        data-id="theritual">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theritual.jpg" alt="The Ritual" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Mystery, Supernatural</span>
+        <h3 class="media-title">The Ritual</h3>
+      </article>
+
+      <article class="media-card" data-title="Child's Play (Chucky)" data-type="film"
+        data-genres="horror,thriller,supernatural" data-id="chucky">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1988</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/chucky.jpg" alt="Child's Play (Chucky)" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Thriller, Supernatural</span>
+        <h3 class="media-title">Child's Play (Chucky)</h3>
+      </article>
+
+      <article class="media-card" data-title="Dosen Ghaib: Sudah Malam atau Sudah Tahu" data-type="film"
+        data-genres="horror,supernatural,mystery" data-id="dosenghaib">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/dosenghaib.jpg" alt="Dosen Ghaib: Sudah Malam atau Sudah Tahu" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Horror, Supernatural, Mystery</span>
+        <h3 class="media-title">Dosen Ghaib: Sudah Malam atau Sudah Tahu</h3>
+      </article>
+
+      <article class="media-card" data-title="Sore: Istri dari Masa Depan" data-type="film"
+        data-genres="romance,drama,fantasy" data-id="soreistridarimasadepan">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/soreistridarimasadepan.jpg" alt="Sore: Istri dari Masa Depan" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Romance, Drama, Fantasy</span>
+        <h3 class="media-title">Sore: Istri dari Masa Depan</h3>
+      </article>
+
+      <article class="media-card" data-title="Ancika: Dia yang Bersamaku 1995" data-type="film"
+        data-genres="romance,drama,coming-of-age" data-id="ancika">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/ancika.jpg" alt="Ancika: Dia yang Bersamaku 1995" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Romance, Drama, Coming-of-Age</span>
+        <h3 class="media-title">Ancika: Dia yang Bersamaku 1995</h3>
+      </article>
+
+      <article class="media-card" data-title="Cinderella" data-type="film"
+        data-genres="animation,family,fantasy,romance" data-id="cinderella">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1950</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/cinderella.jpg" alt="Cinderella" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Family, Fantasy, Romance</span>
+        <h3 class="media-title">Cinderella</h3>
+      </article>
+
+      <article class="media-card" data-title="Sleeping Beauty" data-type="film"
+        data-genres="animation,family,fantasy,romance" data-id="sleepingbeauty">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1959</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/sleepingbeauty.jpg" alt="Sleeping Beauty" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Family, Fantasy, Romance</span>
+        <h3 class="media-title">Sleeping Beauty</h3>
+      </article>
+
+      <article class="media-card" data-title="The Little Mermaid" data-type="film"
+        data-genres="animation,family,fantasy,musical,romance" data-id="thelittlemermaid">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1989</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thelittlemermaid.jpg" alt="The Little Mermaid" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Family, Fantasy, Musical, Romance</span>
+        <h3 class="media-title">The Little Mermaid</h3>
+      </article>
+
+      <article class="media-card" data-title="Beauty and the Beast" data-type="film"
+        data-genres="animation,family,fantasy,musical,romance" data-id="beautyandthebeast">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1991</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/beautyandthebeast.jpg" alt="Beauty and the Beast" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Family, Fantasy, Musical, Romance</span>
+        <h3 class="media-title">Beauty and the Beast</h3>
+      </article>
+
+      <article class="media-card" data-title="Aladdin" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy" data-id="aladdin">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1992</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/aladdin.jpg" alt="Aladdin" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy</span>
+        <h3 class="media-title">Aladdin</h3>
+      </article>
+
+      <article class="media-card" data-title="The Lion King" data-type="film"
+        data-genres="animation,adventure,drama,family,musical" data-id="thelionking">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1994</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thelionking.jpg" alt="The Lion King" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Drama, Family, Musical</span>
+        <h3 class="media-title">The Lion King</h3>
+      </article>
+
+      <article class="media-card" data-title="Tarzan" data-type="film" data-genres="animation,adventure,family,drama"
+        data-id="tarzan">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1999</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/tarzan.jpg" alt="Tarzan" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Family, Drama</span>
+        <h3 class="media-title">Tarzan</h3>
+      </article>
+
+      <article class="media-card" data-title="Lilo &amp; Stitch" data-type="film"
+        data-genres="animation,adventure,comedy,family,sci-fi" data-id="liloandstitch">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2002</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/liloandstitch.jpg" alt="Lilo &amp; Stitch" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Sci-Fi</span>
+        <h3 class="media-title">Lilo &amp; Stitch</h3>
+      </article>
+
+      <article class="media-card" data-title="Bolt" data-type="film" data-genres="animation,adventure,comedy,family"
+        data-id="bolt">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2008</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/bolt.jpg" alt="Bolt" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Bolt</h3>
+      </article>
+
+      <article class="media-card" data-title="Tangled" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,musical" data-id="tangled">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2010</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/tangled.jpg" alt="Tangled" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Tangled</h3>
+      </article>
+
+      <article class="media-card" data-title="Wreck-It Ralph" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="wreckitralph">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2012</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/wreckitralph.jpg" alt="Wreck-It Ralph" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Wreck-It Ralph</h3>
+      </article>
+
+      <article class="media-card" data-title="Frozen" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,musical" data-id="frozen">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2013</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/frozen.jpg" alt="Frozen" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Frozen</h3>
+      </article>
+
+      <article class="media-card" data-title="Big Hero 6" data-type="film"
+        data-genres="animation,action,adventure,family,sci-fi" data-id="bighero6">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2014</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/bighero6.jpg" alt="Big Hero 6" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Adventure, Family, Sci-Fi</span>
+        <h3 class="media-title">Big Hero 6</h3>
+      </article>
+
+      <article class="media-card" data-title="Zootopia" data-type="film"
+        data-genres="animation,adventure,comedy,crime,mystery" data-id="zootopia">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/zootopia.jpg" alt="Zootopia" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Crime, Mystery</span>
+        <h3 class="media-title">Zootopia</h3>
+      </article>
+
+      <article class="media-card" data-title="Moana" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,musical" data-id="moana">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/moana.jpg" alt="Moana" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Moana</h3>
+      </article>
+
+      <article class="media-card" data-title="Ralph Breaks the Internet" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="ralphbreakstheinternet">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2018</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/ralphbreakstheinternet.jpg" alt="Ralph Breaks the Internet" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Ralph Breaks the Internet</h3>
+      </article>
+
+      <article class="media-card" data-title="Frozen II" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,musical" data-id="frozen2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2019</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/frozen2.jpg" alt="Frozen II" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Frozen II</h3>
+      </article>
+
+      <article class="media-card" data-title="Raya and the Last Dragon" data-type="film"
+        data-genres="animation,action,adventure,family,fantasy" data-id="rayaandthelastdragon">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2021</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/rayaandthelastdragon.jpg" alt="Raya and the Last Dragon" class="poster-img"
+            loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Adventure, Family, Fantasy</span>
+        <h3 class="media-title">Raya and the Last Dragon</h3>
+      </article>
+
+      <article class="media-card" data-title="Encanto" data-type="film"
+        data-genres="animation,comedy,family,fantasy,musical" data-id="encanto">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2021</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/encanto.jpg" alt="Encanto" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Encanto</h3>
+      </article>
+
+      <article class="media-card" data-title="Wish" data-type="film"
+        data-genres="animation,adventure,family,fantasy,musical" data-id="wish">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/wish.jpg" alt="Wish" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Wish</h3>
+      </article>
+
+      <article class="media-card" data-title="Moana 2" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,musical" data-id="moana2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/moana2.jpg" alt="Moana 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Moana 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Zootopia 2" data-type="film"
+        data-genres="animation,adventure,comedy,crime,mystery" data-id="zootopia2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2025</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/zootopia2.jpg" alt="Zootopia 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Crime, Mystery</span>
+        <h3 class="media-title">Zootopia 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Toy Story" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="toystory">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1995</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/toystory.jpg" alt="Toy Story" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Toy Story</h3>
+      </article>
+
+      <article class="media-card" data-title="Toy Story 2" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="toystory2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">1999</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/toystory2.jpg" alt="Toy Story 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Toy Story 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Monsters, Inc." data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy" data-id="monstersinc">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2001</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/monstersinc.jpg" alt="Monsters, Inc." class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy</span>
+        <h3 class="media-title">Monsters, Inc.</h3>
+      </article>
+
+      <article class="media-card" data-title="Finding Nemo" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="findingnemo">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2003</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/findingnemo.jpg" alt="Finding Nemo" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Finding Nemo</h3>
+      </article>
+
+      <article class="media-card" data-title="The Incredibles" data-type="film"
+        data-genres="animation,action,adventure,family" data-id="theincredibles">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 7</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2004</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/theincredibles.jpg" alt="The Incredibles" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Adventure, Family</span>
+        <h3 class="media-title">The Incredibles</h3>
+      </article>
+
+      <article class="media-card" data-title="Cars" data-type="film" data-genres="animation,adventure,comedy,family"
+        data-id="cars">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2006</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/cars.jpg" alt="Cars" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Cars</h3>
+      </article>
+
+      <article class="media-card" data-title="Ratatouille" data-type="film" data-genres="animation,comedy,family,drama"
+        data-id="ratatouille">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2007</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/ratatouille.jpg" alt="Ratatouille" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Comedy, Family, Drama</span>
+        <h3 class="media-title">Ratatouille</h3>
+      </article>
+
+      <article class="media-card" data-title="Up" data-type="film" data-genres="animation,adventure,comedy,family,drama"
+        data-id="up">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2009</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/up.jpg" alt="Up" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Drama</span>
+        <h3 class="media-title">Up</h3>
+      </article>
+
+      <article class="media-card" data-title="Toy Story 3" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="toystory3">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2010</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/toystory3.jpg" alt="Toy Story 3" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Toy Story 3</h3>
+      </article>
+
+      <article class="media-card" data-title="Cars 2" data-type="film"
+        data-genres="animation,action,adventure,comedy,family" data-id="cars2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2011</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/cars2.jpg" alt="Cars 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Cars 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Brave" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy" data-id="brave">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2012</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/brave.jpg" alt="Brave" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy</span>
+        <h3 class="media-title">Brave</h3>
+      </article>
+
+      <article class="media-card" data-title="Monsters University" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy" data-id="monstersuniversity">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2013</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/monstersuniversity.jpg" alt="Monsters University" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy</span>
+        <h3 class="media-title">Monsters University</h3>
+      </article>
+
+      <article class="media-card" data-title="Inside Out" data-type="film"
+        data-genres="animation,adventure,comedy,family,drama" data-id="insideout">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2015</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/insideout.jpg" alt="Inside Out" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Drama</span>
+        <h3 class="media-title">Inside Out</h3>
+      </article>
+
+      <article class="media-card" data-title="The Good Dinosaur" data-type="film"
+        data-genres="animation,adventure,family,drama" data-id="thegooddinosaur">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2015</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/thegooddinosaur.jpg" alt="The Good Dinosaur" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Family, Drama</span>
+        <h3 class="media-title">The Good Dinosaur</h3>
+      </article>
+
+      <article class="media-card" data-title="Finding Dory" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="findingdory">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2016</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/findingdory.jpg" alt="Finding Dory" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Finding Dory</h3>
+      </article>
+
+      <article class="media-card" data-title="Cars 3" data-type="film" data-genres="animation,adventure,comedy,family"
+        data-id="cars3">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/cars3.jpg" alt="Cars 3" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Cars 3</h3>
+      </article>
+
+      <article class="media-card" data-title="Coco" data-type="film"
+        data-genres="animation,adventure,family,fantasy,musical" data-id="coco">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2017</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/coco.jpg" alt="Coco" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Family, Fantasy, Musical</span>
+        <h3 class="media-title">Coco</h3>
+      </article>
+
+      <article class="media-card" data-title="Incredibles 2" data-type="film"
+        data-genres="animation,action,adventure,family" data-id="incredibles2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2018</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/incredibles2.jpg" alt="Incredibles 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Action, Adventure, Family</span>
+        <h3 class="media-title">Incredibles 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Toy Story 4" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="toystory4">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2019</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/toystory4.jpg" alt="Toy Story 4" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Toy Story 4</h3>
+      </article>
+
+      <article class="media-card" data-title="Luca" data-type="film"
+        data-genres="animation,adventure,comedy,family,fantasy,coming-of-age" data-id="luca">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 8.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2021</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/luca.jpg" alt="Luca" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Fantasy, Coming-of-Age</span>
+        <h3 class="media-title">Luca</h3>
+      </article>
+
+      <article class="media-card" data-title="Turning Red" data-type="film"
+        data-genres="animation,comedy,family,fantasy,coming-of-age" data-id="turningred">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2022</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/turningred.jpg" alt="Turning Red" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Comedy, Family, Fantasy, Coming-of-Age</span>
+        <h3 class="media-title">Turning Red</h3>
+      </article>
+
+      <article class="media-card" data-title="Elemental" data-type="film"
+        data-genres="animation,comedy,family,fantasy,romance" data-id="elemental">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 9.5</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2023</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/elemental.jpg" alt="Elemental" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Comedy, Family, Fantasy, Romance</span>
+        <h3 class="media-title">Elemental</h3>
+      </article>
+
+      <article class="media-card" data-title="Inside Out 2" data-type="film"
+        data-genres="animation,adventure,comedy,family,drama,coming-of-age" data-id="insideout2">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2024</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/insideout2.jpg" alt="Inside Out 2" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family, Drama, Coming-of-Age</span>
+        <h3 class="media-title">Inside Out 2</h3>
+      </article>
+
+      <article class="media-card" data-title="Toy Story 5" data-type="film"
+        data-genres="animation,adventure,comedy,family" data-id="toystory5">
+        <div class="poster-frame">
+          <span class="badge-rating">★ 10</span>
+          <span class="badge-type">Film</span>
+          <span class="badge-year">2026</span>
+          <button class="love-btn" title="Tambah ke Favorit">♥</button>
+          <img src="moviepics/toystory5.jpg" alt="Toy Story 5" class="poster-img" loading="lazy">
+        </div>
+        <span class="media-genre">Animation, Adventure, Comedy, Family</span>
+        <h3 class="media-title">Toy Story 5</h3>
+      </article>
+
+      <div id="noMediaResults" class="no-results">Tidak ada film atau series yang cocok dengan filter ini...</div>
+    </main>
+  </div>
+
+  <footer>
+    <a href="index.html" class="footer-logo">Puisyaa</a>
+    <span class="footer-copy">© 2025–2026 — Jejak rasa yang tertinggal</span>
+  </footer>
+
+  <!-- Shared Navbar Script -->
+  <script src="navbar.js"></script>
+
+  <script>
+    // 1. Custom Cursor Loop & Event Delegation
+    const cur = document.getElementById('cur'), curR = document.getElementById('cur-r');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX;
+      my = e.clientY;
+      cur.style.left = mx + 'px';
+      cur.style.top = my + 'px';
+    });
+
+    (function loop() {
+      rx += (mx - rx) * .12;
+      ry += (my - ry) * .12;
+      curR.style.left = rx + 'px';
+      curR.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('a, button, input, select, .media-card')) {
+        document.body.classList.add('hov');
+      }
+    });
+
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest('a, button, input, select, .media-card')) {
+        document.body.classList.remove('hov');
+      }
+    });
+
+    // 2. Toggle Genre Tambahan
+    const categoryContainer = document.getElementById('categoryContainer');
+    const toggleGenresBtn = document.getElementById('toggleGenresBtn');
+
+    toggleGenresBtn.addEventListener('click', () => {
+      const isExpanded = categoryContainer.classList.toggle('expanded');
+      toggleGenresBtn.textContent = isExpanded ? '− Ringkas Genre' : '+ Genre Lainnya';
+    });
+
+    // 3. Filter Kombinasi (Tipe + Genre + Search + Favorit) & Sorting
+    const mediaGrid = document.getElementById('mediaGrid');
+    const searchInput = document.getElementById('searchMediaInput');
+    const sortSelect = document.getElementById('sortMediaSelect');
+    const mediaCards = Array.from(document.querySelectorAll('.media-card'));
+    const noResults = document.getElementById('noMediaResults');
+    const typeButtons = document.querySelectorAll('.type-btn');
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    const mediaCountLabel = document.getElementById('mediaCountLabel');
+
+    // Ekstrak metadata urutan, rating, dan tahun
+    mediaCards.forEach((card, index) => {
+      card.dataset.order = index;
+      const ratingText = card.querySelector('.badge-rating')?.textContent.replace('★', '').trim() || '0';
+      const yearRaw = card.querySelector('.badge-year')?.textContent || '0';
+      const yearMatch = yearRaw.match(/\d{4}/g);
+      card.dataset.rating = parseFloat(ratingText) || 0;
+      card.dataset.year = yearMatch ? parseInt(yearMatch[yearMatch.length - 1], 10) : 0;
+    });
+
+    let activeType = 'all';
+    let activeCategory = 'all';
+    let favoriteMovies = JSON.parse(localStorage.getItem('favoriteMovies')) || [];
+
+    function saveFavorites() {
+      localStorage.setItem('favoriteMovies', JSON.stringify(favoriteMovies));
+    }
+
+    function restoreFavoriteButtons() {
+      mediaCards.forEach(card => {
+        const cardId = card.getAttribute('data-id');
+        if (favoriteMovies.includes(cardId)) {
+          const btn = card.querySelector('.love-btn');
+          if (btn) btn.classList.add('loved');
+        }
+      });
+    }
+    restoreFavoriteButtons();
+
+    function sortMedia() {
+      const mode = sortSelect.value;
+      const sorted = [...mediaCards].sort((a, b) => {
+        if (mode === 'rating-desc') return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+        if (mode === 'year-desc') return parseInt(b.dataset.year, 10) - parseInt(a.dataset.year, 10);
+        if (mode === 'title-asc') return a.dataset.title.localeCompare(b.dataset.title);
+        return parseInt(a.dataset.order, 10) - parseInt(b.dataset.order, 10);
+      });
+
+      sorted.forEach(card => mediaGrid.insertBefore(card, noResults));
+    }
+
+    function filterMedia() {
+      const searchFilter = searchInput.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      mediaCards.forEach(card => {
+        const titleFull = card.getAttribute('data-title').toLowerCase();
+        const typeVal = (card.getAttribute('data-type') || '').toLowerCase();
+        const genreRaw = card.getAttribute('data-genres').toLowerCase();
+        const genreList = genreRaw.split(',').map(g => g.trim());
+        const cardId = card.getAttribute('data-id');
+        const isCardLoved = favoriteMovies.includes(cardId);
+
+        const matchesSearch = titleFull.includes(searchFilter) || genreRaw.includes(searchFilter) || typeVal.includes(searchFilter);
+        const matchesType = activeType === 'all' || typeVal === activeType;
+
+        let matchesCategory = false;
+        if (activeCategory === 'all') {
+          matchesCategory = true;
+        } else if (activeCategory === 'favorite') {
+          matchesCategory = isCardLoved;
+        } else {
+          matchesCategory = genreList.includes(activeCategory.toLowerCase());
+        }
+
+        if (matchesSearch && matchesType && matchesCategory) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      mediaCountLabel.textContent = `${visibleCount} judul`;
+      noResults.style.display = visibleCount > 0 ? 'none' : 'block';
+    }
+
+    searchInput.addEventListener('input', filterMedia);
+    sortSelect.addEventListener('change', () => {
+      sortMedia();
+      filterMedia();
+    });
+
+    typeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        typeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.getAttribute('data-type');
+        filterMedia();
+      });
+    });
+
+    categoryButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        categoryButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.getAttribute('data-target');
+        filterMedia();
+      });
+    });
+
+    // 4. Interaksi Tombol Love
+    document.querySelectorAll('.love-btn').forEach(button => {
+      button.addEventListener('click', e => {
+        e.stopPropagation();
+        const card = button.closest('.media-card');
+        const cardId = card.getAttribute('data-id');
+
+        if (button.classList.contains('loved')) {
+          button.classList.remove('loved');
+          favoriteMovies = favoriteMovies.filter(id => id !== cardId);
+        } else {
+          button.classList.add('loved');
+          favoriteMovies.push(cardId);
+        }
+
+        saveFavorites();
+        filterMedia();
+      });
+    });
+
+    // Hitung jumlah awal otomatis saat halaman dimuat
+    filterMedia();
+  </script>
+</body>
+
+</html>
