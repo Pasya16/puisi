@@ -176,8 +176,7 @@ const galleryData = {
       minji: {
         name: "Minji",
         subtitle: "Kim Min-ji · Vocalist",
-        bio: "Pesona klasik yang bersih dan menenangkan dengan karisma natural di setiap konsep pemotretan maupun panggung.",
-        theme: {
+        bio: "흔들리지 않고, 언제나 내 속도대로.<br><em>\"Unshaken, always at my own pace.\"</em>", theme: {
           bgTop: "#edf4ff",
           bgBottom: "#d6e6ff",
           bgTopRgb: "237, 244, 255",
@@ -196,8 +195,7 @@ const galleryData = {
       hanni: {
         name: "Hanni",
         subtitle: "Hanni Pham · Vocalist",
-        bio: "Ekspresif, cerah, dan penuh warna dengan karakter vokal lembut yang langsung mencuri perhatian.",
-        theme: {
+        bio: "그냥 솔직한 게 제일 좋잖아.<br><em>\"Just being honest feels the best.\"</em>", theme: {
           bgTop: "#fff0f6",
           bgBottom: "#ffd6e7",
           bgTopRgb: "255, 240, 246",
@@ -216,7 +214,7 @@ const galleryData = {
       danielle: {
         name: "Danielle",
         subtitle: "Danielle Marsh · Vocalist",
-        bio: "Energi hangat layaknya sinar matahari dengan senyuman cerah dan gaya panggung yang selalu hidup.",
+        bio: "모든 순간을 햇살처럼 따뜻하게.<br><em>\"Making every moment warm like sunshine.\"</em>",
         theme: {
           bgTop: "#fffbe8",
           bgBottom: "#fff0b8",
@@ -236,7 +234,7 @@ const galleryData = {
       haerin: {
         name: "Haerin",
         subtitle: "Kang Hae-rin · Vocalist",
-        bio: "Aura tenang dan tatapan khas menyerupai kucing dengan presisi gerakan yang halus dan memikat.",
+        bio: "조용히 있어도, 눈빛으로 다 전해져.<br><em>\"Even in silence, the eyes say it all.\"</em>",
         theme: {
           bgTop: "#eefaf0",
           bgBottom: "#d4f2da",
@@ -256,7 +254,7 @@ const galleryData = {
       hyein: {
         name: "Hyein",
         subtitle: "Lee Hye-in · Maknae",
-        bio: "Proporsi model dengan ekspresi dewasa dan warna suara unik yang memberi kedalaman di setiap lagu.",
+        bio: "나만의 색깔로 채워가는 이야기.<br><em>\"A story filled with my own colors.\"</em>",
         theme: {
           bgTop: "#f5f0ff",
           bgBottom: "#e3d6ff",
@@ -276,8 +274,8 @@ const galleryData = {
       ot5: {
         name: "NewJeans (All Members)",
         subtitle: "OT5 · Minji, Hanni, Danielle, Haerin, Hyein",
-        bio: "Arsip foto kebersamaan kelima member NewJeans dalam berbagai era dan pemotretan grup.",
-                theme: {
+        bio: "우리의 계절은 언제나 여기에.<br><em>\"Our season will always be right here.\"</em>",
+        theme: {
           bgTop: "#fffdf9",
           bgBottom: "#faf3e3",
           bgTopRgb: "255, 253, 249",
@@ -292,9 +290,6 @@ const galleryData = {
           accentRgb: "240, 226, 190",
           chipBg: "#faf3e1"
         }
-
-
-
       }
     }
   }
@@ -380,6 +375,9 @@ function loadCharacter(folderKey, charKey) {
   currentFolder = folderKey;
   currentChar = charKey;
 
+  localStorage.setItem("framesyaa_folder", folderKey);
+  localStorage.setItem("framesyaa_char", charKey)
+
   const folderObj = galleryData[folderKey];
   const charObj = folderObj.characters[charKey];
   const basePath = `img/${folderKey}/${charKey}`;
@@ -395,7 +393,7 @@ function loadCharacter(folderKey, charKey) {
   charBadge.textContent = folderObj.badge;
   charName.textContent = charObj.name;
   charSubtitle.textContent = charObj.subtitle;
-  charBio.textContent = charObj.bio;
+  charBio.innerHTML = charObj.bio;
   folderChip.textContent = `Folder: ${folderKey}/${charKey}`;
 
   const half = TOTAL_PHOTOS / 2;
@@ -472,5 +470,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") lightbox.classList.add("hidden");
 });
 
-// Inisialisasi Awal
-loadCharacter("aikatsu", "ichigo");
+const savedFolder = localStorage.getItem("framesyaa_folder");
+const savedChar = localStorage.getItem("framesyaa_char");
+
+if (
+  savedFolder &&
+  savedChar &&
+  galleryData[savedFolder] &&
+  galleryData[savedFolder].characters[savedChar]
+) {
+  loadCharacter(savedFolder, savedChar);
+} else {
+  loadCharacter("aikatsu", "ichigo");
+}
